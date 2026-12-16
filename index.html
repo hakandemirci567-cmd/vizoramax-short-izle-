@@ -395,9 +395,19 @@ detailView.style.display='none';
 mainSections.forEach(section=>section.style.display='');
 window.scrollTo({top:0,behavior:'smooth'});
 });
+
 function selectEpisode(number){
 document.querySelectorAll('.episode-button').forEach(button=>{
 button.classList.toggle('active',Number(button.dataset.episode)===number);
+});
+
+const oynatici = document.querySelector('.episode-placeholder');
+
+if(oynatici){
+oynatici.textContent = 'Bölüm ' + number + ' seçildi. Gerçek video yayını yakında eklenecek.';
+}
+}
+
 });
 }function openDramaDetail(card){
 document.getElementById('detailTitle').textContent=card.dataset.title;
