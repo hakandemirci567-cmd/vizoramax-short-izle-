@@ -387,16 +387,7 @@ document.getElementById('privacyLink').addEventListener('click',e=>{e.preventDef
 const detailView=document.getElementById('detailView');
 const mainSections=[...document.querySelectorAll('main > section')].filter(section=>section!==detailView);
 
-function openDramaDetail(card){
-document.getElementById('detailTitle').textContent=card.dataset.title;
-document.getElementById('detailGenres').textContent=card.dataset.category.split(' ').join(' · ');
-const poster=card.querySelector('.poster');
-const detailPoster=document.getElementById('detailPoster');
-detailPoster.style.background=poster.getAttribute('style')||'linear-gradient(145deg,#30203e,#111019)';
-detailPoster.textContent=card.dataset.title;
-mainSections.forEach(section=>section.style.display='none');
-detailView.style.display='block';
-window.scrollTo({top:0,behavior:'smooth'});
+
 }
 
 document.getElementById('detailBack').addEventListener('click',()=>{
