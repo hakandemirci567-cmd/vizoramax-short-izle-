@@ -1,198 +1,391 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08070d">
-  <meta name="description" content="VizoraMax Short — Dikey dizilerin yeni adresi.">
-  <title>VizoraMax Short | Her Hikâye Bir Dünyadır</title>
-  <style>
-    :root{--bg:#08070d;--panel:#15121d;--panel2:#1d1828;--gold:#f5b82e;--gold2:#ffd978;--purple:#751bdb;--text:#f7f3fb;--muted:#aaa2b4;--line:rgba(255,255,255,.09);--radius:18px;--max:1240px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}
-    .topline{height:3px;background:linear-gradient(90deg,var(--purple),var(--gold),var(--purple))}
-    .header{position:sticky;top:0;z-index:20;background:rgba(8,7,13,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-    .nav{max-width:var(--max);margin:auto;padding:12px 24px;display:flex;align-items:center;gap:28px}
-    .brand{display:flex;align-items:center;min-width:178px}.brand img{display:block;width:174px;height:62px;object-fit:contain;object-position:left center}
-    .brand-fallback{display:none;color:var(--gold);font-weight:950;letter-spacing:1.4px;font-size:19px}
-    .navlinks{display:flex;align-items:center;gap:23px;color:#d6cfdf;font-size:14px}.navlinks a:hover,.navlinks a.active{color:var(--gold)}
-    .navright{margin-left:auto;display:flex;align-items:center;gap:12px}.search{width:205px;position:relative}
-    .search input{width:100%;background:#17131f;border:1px solid var(--line);border-radius:999px;color:white;padding:11px 15px 11px 38px;outline:none}
-    .search input:focus{border-color:rgba(245,184,46,.65)}.search span{position:absolute;left:14px;top:9px;color:var(--muted)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font-weight:750;cursor:pointer;transition:.2s}
-    .btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#211504;box-shadow:0 6px 22px rgba(245,184,46,.16)}
-    .btn-gold:hover{transform:translateY(-2px);filter:brightness(1.06)}.btn-outline{background:transparent;border:1px solid rgba(245,184,46,.55);color:var(--gold)}
-    .btn-outline:hover{background:rgba(245,184,46,.09)}.mobile-menu{display:none;background:none;color:white;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
-    main{max-width:var(--max);margin:auto;padding:0 24px 70px}
-    .hero{margin:28px 0 42px;min-height:430px;border:1px solid rgba(245,184,46,.2);border-radius:26px;overflow:hidden;position:relative;display:flex;align-items:center;background:radial-gradient(ellipse at 76% 38%,rgba(117,27,219,.35),transparent 42%),radial-gradient(ellipse at 90% 100%,rgba(245,184,46,.13),transparent 35%),linear-gradient(110deg,#17111f 0%,#100c18 55%,#1b1027 100%)}
-    .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,13,.96) 0%,rgba(8,7,13,.78) 48%,rgba(8,7,13,.12) 100%);pointer-events:none}
-    .hero-art{position:absolute;right:3%;top:7%;height:86%;width:43%;border-radius:20px;background:linear-gradient(145deg,rgba(245,184,46,.18),rgba(117,27,219,.2)),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 23px 24px);border:1px solid rgba(255,255,255,.12);box-shadow:0 25px 70px #0008;display:grid;place-items:center}
-    .playmark{width:112px;height:112px;border-radius:50%;border:1px solid rgba(245,184,46,.7);display:grid;place-items:center;color:var(--gold);font-size:42px;background:#08070d88;box-shadow:0 0 60px #751bdb55}
-    .hero-content{position:relative;z-index:2;padding:54px;max-width:650px}.eyebrow{color:var(--gold);font-size:12px;font-weight:850;letter-spacing:2.2px;text-transform:uppercase}
-    h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-1.8px;margin:16px 0}.hero p{color:#c9c0d2;line-height:1.75;max-width:520px;margin:0 0 25px}
-    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}.trustline{display:flex;gap:18px;flex-wrap:wrap;margin-top:27px;color:#c1b9ca;font-size:12px}
-    .trustline span:before{content:"✦";color:var(--gold);margin-right:7px}.section{margin:46px 0}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.section-head h2{font-size:24px;margin:0;letter-spacing:-.5px}
-    .section-head p{margin:6px 0 0;color:var(--muted);font-size:13px}.text-link{font-size:13px;color:var(--gold);white-space:nowrap}
-    .category-row{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:thin}
-    .chip{flex:0 0 auto;border:1px solid var(--line);background:#15121d;color:#d9d1e1;border-radius:999px;padding:10px 17px;cursor:pointer;font-size:13px}
-    .chip:hover,.chip.selected{border-color:var(--gold);color:var(--gold);background:rgba(245,184,46,.08)}
-    .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.drama-card{min-width:0;cursor:pointer}
-    .poster{aspect-ratio:3/4.2;border-radius:15px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.1);background:radial-gradient(circle at 50% 28%,var(--glow,rgba(117,27,219,.4)),transparent 40%),linear-gradient(145deg,var(--poster1,#30203e),var(--poster2,#111019));display:flex;align-items:end;padding:13px;transition:.25s}
-    .poster:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.88) 100%)}
-    .poster:after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.1);border-radius:10px}
-    .poster-title{position:relative;z-index:1;font-weight:850;font-size:17px;line-height:1.15;text-shadow:0 2px 8px #000}
-    .poster-tag{position:absolute;z-index:2;top:11px;left:11px;background:var(--gold);color:#241707;font-size:9px;font-weight:900;letter-spacing:.7px;padding:5px 8px;border-radius:5px}
-    .poster-play{position:absolute;z-index:2;right:12px;top:12px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#08070d9c;border:1px solid #ffffff55;color:white;font-size:12px}
-    .drama-card:hover .poster{transform:translateY(-5px);border-color:rgba(245,184,46,.6);box-shadow:0 16px 35px #0008}
-    .card-meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11px;margin:9px 2px 0}.card-meta strong{color:#e8e1ed;font-weight:650}
-    .empty{display:none;color:var(--muted);padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px}
-    .vip-band{margin:55px 0;border-radius:22px;padding:30px 34px;border:1px solid rgba(245,184,46,.35);background:linear-gradient(105deg,#21172e,#17111f 60%,#261a16);display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .vip-band h2{margin:0 0 8px;font-size:25px}.vip-band p{margin:0;color:#c6bdce;font-size:14px;line-height:1.6}.vip-price{color:var(--gold);font-size:24px;font-weight:900;white-space:nowrap}
-    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#17131f,#100e16)}
-    .feature-icon{width:38px;height:38px;border-radius:11px;background:rgba(245,184,46,.1);color:var(--gold);display:grid;place-items:center;font-size:18px;margin-bottom:14px}
-    .feature h3{margin:0 0 7px;font-size:15px}.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-    .app-section{margin:58px 0 30px}.app-section-head{margin-bottom:18px}.app-section-head h2{margin:0 0 7px;font-size:25px}.app-section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-    .app-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .store-card{display:flex;align-items:center;gap:18px;padding:24px;border:1px solid rgba(245,184,46,.2);border-radius:18px;background:linear-gradient(145deg,#191421,#100e16);min-width:0}
-    .app-icon{width:82px;height:82px;object-fit:contain;border-radius:19px;background:#08070d;flex:0 0 auto;border:1px solid var(--line)}
-    .store-copy{min-width:0}.store-kicker{font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:850;text-transform:uppercase}
-    .store-copy h3{margin:5px 0 6px;font-size:19px}.store-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
-    .store-action{margin-left:auto;flex:0 0 auto;text-align:center}.store-action .btn{min-width:145px}
-    .store-status{display:block;margin-top:8px;font-size:10px;color:#b6aebe}
-    .store-status:before{content:"●";color:var(--gold);margin-right:5px}
-    .app-note{margin-top:12px;color:#898191;font-size:11px;line-height:1.6}
-    footer{border-top:1px solid var(--line);background:#07060b}.footer-inner{max-width:var(--max);margin:auto;padding:30px 24px;display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap;color:var(--muted);font-size:12px}
-    .footer-brand{color:#e8e0ed;font-weight:850;letter-spacing:1px}.footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a:hover{color:var(--gold)}
-    .notice{max-width:var(--max);margin:0 auto 22px;padding:0 24px;color:#8f8798;font-size:11px;line-height:1.6}
-    .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211a2b;border:1px solid rgba(245,184,46,.4);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;transition:.25s;font-size:13px;box-shadow:0 12px 35px #0009;max-width:calc(100% - 30px);text-align:center}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(max-width:1000px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.navlinks{gap:14px}.search{width:165px}}
-    @media(max-width:720px){
-      .nav{padding:10px 15px;gap:12px}.brand{min-width:0}.brand img{width:280px;height:54px}.navlinks{display:none;position:absolute;top:74px;left:12px;right:12px;padding:16px;background:#15121d;border:1px solid var(--line);border-radius:14px;flex-direction:column;align-items:stretch;gap:16px}
-      .navlinks.open{display:flex}.navright{gap:7px}.search{width:min(34vw,150px)}.search input{padding:10px 9px 10px 31px;font-size:12px}.search span{left:11px;top:8px}
-      .navright .btn{padding:10px 13px;font-size:12px}.mobile-menu{display:block}main{padding:0 15px 48px}
-      .hero{min-height:440px;margin:18px 0 32px;align-items:end}.hero-art{right:0;top:0;width:100%;height:100%;border:0;opacity:.55;border-radius:0}
-      .hero:after{background:linear-gradient(0deg,rgba(8,7,13,.98),rgba(8,7,13,.64) 70%,rgba(8,7,13,.22))}
-      .hero-content{padding:28px 22px;max-width:100%}.hero p{font-size:14px}.trustline{gap:10px}
-      .section{margin:36px 0}.section-head h2{font-size:21px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-      .poster{border-radius:12px;padding:9px}.poster-title{font-size:14px}.poster-tag{font-size:8px;top:8px;left:8px}.poster-play{top:8px;right:8px;width:27px;height:27px}
-      .vip-band{padding:23px;align-items:flex-start;flex-direction:column}.vip-price{font-size:22px}.features{grid-template-columns:1fr}
-      .app-grid{grid-template-columns:1fr}.store-card{padding:18px;gap:13px}.app-icon{width:65px;height:65px;border-radius:15px}.store-copy h3{font-size:16px}
-      .store-action .btn{min-width:0;padding:10px 12px;font-size:11px}.store-status{font-size:9px}
-      .footer-inner{padding:25px 15px}.notice{padding:0 15px}
-    }
-    @media(max-width:390px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.brand img{width:120px}.navright .btn{padding:9px 10px}.search{width:105px}.store-card{flex-wrap:wrap}.store-action{margin-left:78px;text-align:left}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08070d">
+<meta name="description" content="VizoraMax Short — Dikey dizilerin yeni adresi.">
+<title>VizoraMax Short | Her Hikâye Bir Dünyadır</title>
+<style>
+:root{--bg:#08070d;--panel:#15121d;--gold:#f5b82e;--gold2:#ffd978;--purple:#751bdb;--text:#f7f3fb;--muted:#aaa2b4;--line:rgba(255,255,255,.09);--max:1240px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+a{color:inherit;text-decoration:none}
+.topline{height:3px;background:linear-gradient(90deg,var(--purple),var(--gold),var(--purple))}
+.header{position:sticky;top:0;z-index:20;background:rgba(8,7,13,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{max-width:var(--max);margin:auto;padding:12px 24px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;min-width:178px}
+.brand img{display:block;width:174px;height:62px;object-fit:contain;object-position:left center}
+.brand-fallback{display:none;color:var(--gold);font-weight:950;letter-spacing:1.4px;font-size:19px}
+.navlinks{display:flex;align-items:center;gap:23px;color:#d6cfdf;font-size:14px}
+.navlinks a:hover,.navlinks a.active{color:var(--gold)}
+.navright{margin-left:auto;display:flex;align-items:center;gap:12px}
+.search{width:205px;position:relative}
+.search input{width:100%;background:#17131f;border:1px solid var(--line);border-radius:999px;color:white;padding:11px 15px 11px 38px;outline:none}
+.search input:focus{border-color:rgba(245,184,46,.65)}
+.search span{position:absolute;left:14px;top:9px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font-weight:750;cursor:pointer;transition:.2s}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#211504;box-shadow:0 6px 22px rgba(245,184,46,.16)}
+.btn-gold:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-outline{background:transparent;border:1px solid rgba(245,184,46,.55);color:var(--gold)}
+.btn-outline:hover{background:rgba(245,184,46,.09)}
+.mobile-menu{display:none;background:none;color:white;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+main{max-width:var(--max);margin:auto;padding:0 24px 70px}
+.hero{margin:28px 0 42px;min-height:430px;border:1px solid rgba(245,184,46,.2);border-radius:26px;overflow:hidden;position:relative;display:flex;align-items:center;background:radial-gradient(ellipse at 76% 38%,rgba(117,27,219,.35),transparent 42%),radial-gradient(ellipse at 90% 100%,rgba(245,184,46,.13),transparent 35%),linear-gradient(110deg,#17111f 0%,#100c18 55%,#1b1027 100%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,13,.96) 0%,rgba(8,7,13,.78) 48%,rgba(8,7,13,.12) 100%);pointer-events:none}
+.hero-art{position:absolute;right:3%;top:7%;height:86%;width:43%;border-radius:20px;background:linear-gradient(145deg,rgba(245,184,46,.18),rgba(117,27,219,.2)),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 23px 24px);border:1px solid rgba(255,255,255,.12);box-shadow:0 25px 70px #0008;display:grid;place-items:center}
+.playmark{width:112px;height:112px;border-radius:50%;border:1px solid rgba(245,184,46,.7);display:grid;place-items:center;color:var(--gold);font-size:42px;background:#08070d88;box-shadow:0 0 60px #751bdb55}
+.hero-content{position:relative;z-index:2;padding:54px;max-width:650px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:850;letter-spacing:2.2px;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-1.8px;margin:16px 0}
+.hero p{color:#c9c0d2;line-height:1.75;max-width:520px;margin:0 0 25px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.trustline{display:flex;gap:18px;flex-wrap:wrap;margin-top:27px;color:#c1b9ca;font-size:12px}
+.trustline span:before{content:"✦";color:var(--gold);margin-right:7px}
+.section{margin:46px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.section-head h2{font-size:24px;margin:0;letter-spacing:-.5px}
+.section-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.text-link{font-size:13px;color:var(--gold);white-space:nowrap}
+.category-row{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#15121d;color:#d9d1e1;border-radius:999px;padding:10px 17px;cursor:pointer;font-size:13px}
+.chip:hover,.chip.selected{border-color:var(--gold);color:var(--gold);background:rgba(245,184,46,.08)}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.drama-card{min-width:0;cursor:pointer}
+.poster{aspect-ratio:3/4.2;border-radius:15px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.1);background:radial-gradient(circle at 50% 28%,var(--glow,rgba(117,27,219,.4)),transparent 40%),linear-gradient(145deg,var(--poster1,#30203e),var(--poster2,#111019));display:flex;align-items:end;padding:13px;transition:.25s}
+.poster:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.88) 100%)}
+.poster:after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.1);border-radius:10px}
+.poster-title{position:relative;z-index:1;font-weight:850;font-size:17px;line-height:1.15;text-shadow:0 2px 8px #000}
+.poster-tag{position:absolute;z-index:2;top:11px;left:11px;background:var(--gold);color:#241707;font-size:9px;font-weight:900;letter-spacing:.7px;padding:5px 8px;border-radius:5px}
+.poster-play{position:absolute;z-index:2;right:12px;top:12px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#08070d9c;border:1px solid #ffffff55;color:white;font-size:12px}
+.drama-card:hover .poster{transform:translateY(-5px);border-color:rgba(245,184,46,.6);box-shadow:0 16px 35px #0008}
+.card-meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11px;margin:9px 2px 0}
+.card-meta strong{color:#e8e1ed;font-weight:650}
+.empty{display:none;color:var(--muted);padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.vip-band{margin:55px 0;border-radius:22px;padding:30px 34px;border:1px solid rgba(245,184,46,.35);background:linear-gradient(105deg,#21172e,#17111f 60%,#261a16);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.vip-band h2{margin:0 0 8px;font-size:25px}
+.vip-band p{margin:0;color:#c6bdce;font-size:14px;line-height:1.6}
+.vip-price{color:var(--gold);font-size:24px;font-weight:900;white-space:nowrap}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.feature{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#17131f,#100e16)}
+.feature-icon{width:38px;height:38px;border-radius:11px;background:rgba(245,184,46,.1);color:var(--gold);display:grid;place-items:center;font-size:18px;margin-bottom:14px}
+.feature h3{margin:0 0 7px;font-size:15px}
+.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.app-section{margin:58px 0 30px}
+.app-section-head{margin-bottom:18px}
+.app-section-head h2{margin:0 0 7px;font-size:25px}
+.app-section-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.store-card{display:flex;align-items:center;gap:18px;padding:24px;border:1px solid rgba(245,184,46,.2);border-radius:18px;background:linear-gradient(145deg,#191421,#100e16);min-width:0}
+.app-icon{width:82px;height:82px;object-fit:contain;border-radius:19px;background:#08070d;flex:0 0 auto;border:1px solid var(--line)}
+.store-copy{min-width:0}
+.store-kicker{font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:850;text-transform:uppercase}
+.store-copy h3{margin:5px 0 6px;font-size:19px}
+.store-copy p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.store-action{margin-left:auto;flex:0 0 auto;text-align:center}
+.store-action .btn{min-width:145px}
+.store-status{display:block;margin-top:8px;font-size:10px;color:#b6aebe}
+.store-status:before{content:"●";color:var(--gold);margin-right:5px}
+.app-note{margin-top:12px;color:#898191;font-size:11px;line-height:1.6}
+footer{border-top:1px solid var(--line);background:#07060b}
+.footer-inner{max-width:var(--max);margin:auto;padding:30px 24px;display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.footer-brand{color:#e8e0ed;font-weight:850;letter-spacing:1px}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+.footer-links a:hover{color:var(--gold)}
+.notice{max-width:var(--max);margin:0 auto 22px;padding:0 24px;color:#8f8798;font-size:11px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211a2b;border:1px solid rgba(245,184,46,.4);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;transition:.25s;font-size:13px;box-shadow:0 12px 35px #0009;max-width:calc(100% - 30px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.detail-view{display:none;margin:28px 0 50px}
+.detail-top{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.detail-back{border:1px solid rgba(245,184,46,.5);background:#15121d;color:var(--gold);border-radius:999px;padding:10px 16px;font-weight:750;cursor:pointer}
+.detail-layout{display:grid;grid-template-columns:minmax(190px,300px) 1fr;gap:28px;align-items:start}
+.detail-poster{min-height:390px;border-radius:18px;border:1px solid rgba(245,184,46,.25);background:linear-gradient(145deg,#30203e,#111019);display:flex;align-items:end;padding:22px;font-size:28px;font-weight:900;line-height:1.15;box-shadow:0 18px 45px #0007}
+.detail-copy h1{font-size:clamp(30px,4vw,44px);margin:0 0 12px}
+.detail-genres{color:var(--gold);font-size:13px;margin-bottom:18px}
+.detail-copy p{color:#c9c0d2;line-height:1.8}
+.episode-panel{margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:16px;background:#15121d}
+.episode-panel h2{margin:0 0 10px;font-size:21px}
+.episode-placeholder{color:var(--muted);font-size:13px;line-height:1.7}
+.detail-note{margin-top:18px;padding:13px 15px;border-radius:12px;background:rgba(245,184,46,.07);border:1px solid rgba(245,184,46,.18);color:#d9c99e;font-size:12px;line-height:1.6}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.navlinks{gap:14px}.search{width:165px}}
+@media(max-width:720px){
+.detail-view{margin:18px 0 38px}
+.detail-layout{grid-template-columns:1fr;gap:20px}
+.detail-poster{min-height:300px;max-width:100%}
+.detail-copy h1{font-size:30px}
+.episode-panel{padding:17px}
+.nav{padding:10px 15px;gap:12px}
+.brand{min-width:0}
+.brand img{width:280px;height:54px}
+.navlinks{display:none;position:absolute;top:74px;left:12px;right:12px;padding:16px;background:#15121d;border:1px solid var(--line);border-radius:14px;flex-direction:column;align-items:stretch;gap:16px}
+.navlinks.open{display:flex}
+.navright{gap:7px}
+.search{width:min(34vw,150px)}
+.search input{padding:10px 9px 10px 31px;font-size:12px}
+.search span{left:11px;top:8px}
+.navright .btn{padding:10px 13px;font-size:12px}
+.mobile-menu{display:block}
+main{padding:0 15px 48px}
+.hero{min-height:440px;margin:18px 0 32px;align-items:end}
+.hero-art{right:0;top:0;width:100%;height:100%;border:0;opacity:.55;border-radius:0}
+.hero:after{background:linear-gradient(0deg,rgba(8,7,13,.98),rgba(8,7,13,.64) 70%,rgba(8,7,13,.22))}
+.hero-content{padding:28px 22px;max-width:100%}
+.hero p{font-size:14px}
+.trustline{gap:10px}
+.section{margin:36px 0}
+.section-head h2{font-size:21px}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.poster{border-radius:12px;padding:9px}
+.poster-title{font-size:14px}
+.poster-tag{font-size:8px;top:8px;left:8px}
+.poster-play{top:8px;right:8px;width:27px;height:27px}
+.vip-band{padding:23px;align-items:flex-start;flex-direction:column}
+.vip-price{font-size:22px}
+.features{grid-template-columns:1fr}
+.app-grid{grid-template-columns:1fr}
+.store-card{padding:18px;gap:13px}
+.app-icon{width:65px;height:65px;border-radius:15px}
+.store-copy h3{font-size:16px}
+.store-action .btn{min-width:0;padding:10px 12px;font-size:11px}
+.store-status{font-size:9px}
+.footer-inner{padding:25px 15px}
+.notice{padding:0 15px}
+}
+@media(max-width:390px){
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.brand img{width:140px}
+.navright .btn{padding:9px 10px}
+.search{width:105px}
+.store-card{flex-wrap:wrap}
+.store-action{margin-left:78px;text-align:left}
+}
+</style>
 </head>
 <body>
-  <div class="topline"></div>
-  <header class="header">
-    <nav class="nav">
-      <a class="brand" href="#anasayfa" aria-label="VizoraMax Short ana sayfa">
-        <img src="logo.png" alt="VizoraMax Short resmî ana logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-        <span class="brand-fallback">VIZORA MAX <small style="color:#fff;font-size:10px">SHORT</small></span>
-      </a>
-      <div class="navlinks" id="navLinks">
-        <a class="active" href="#anasayfa">Ana Sayfa</a><a href="#kesfet">Dizileri Keşfet</a><a href="#kategoriler">Kategoriler</a><a href="#vip">VIP</a><a href="#uygulama">Uygulamayı İndir</a>
-      </div>
-      <div class="navright">
-        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Dizi ara..." aria-label="Dizi ara"></label>
-        <button class="btn btn-gold" id="loginBtn">Giriş Yap</button>
-        <button class="mobile-menu" id="menuBtn" aria-label="Menüyü aç" aria-expanded="false">☰</button>
-      </div>
-    </nav>
-  </header>
+<div class="topline"></div>
+<header class="header">
+<nav class="nav">
+<a class="brand" href="#anasayfa" aria-label="VizoraMax Short ana sayfa">
+<img src="logo.png" alt="VizoraMax Short resmî ana logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+<span class="brand-fallback">VIZORA MAX <small style="color:#fff;font-size:10px">SHORT</small></span>
+</a>
+<div class="navlinks" id="navLinks">
+<a class="active" href="#anasayfa">Ana Sayfa</a>
+<a href="#kesfet">Dizileri Keşfet</a>
+<a href="#kategoriler">Kategoriler</a>
+<a href="#vip">VIP</a>
+<a href="#uygulama">Uygulamayı İndir</a>
+</div>
+<div class="navright">
+<label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Dizi ara..." aria-label="Dizi ara"></label>
+<button class="btn btn-gold" id="loginBtn">Giriş Yap</button>
+<button class="mobile-menu" id="menuBtn" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+</div>
+</nav>
+</header>
 
-  <main id="anasayfa">
-    <section class="hero">
-      <div class="hero-art"><div class="playmark">▶</div></div>
-      <div class="hero-content">
-        <div class="eyebrow">Yeni nesil dikey dizi platformu</div>
-        <h1>Her bölümde<br><span style="color:var(--gold)">yeni bir dünya.</span></h1>
-        <p>Güçlü hikâyeler, sürükleyici karakterler ve peş peşe izlemek isteyeceğiniz kısa diziler. VizoraMax Short dünyasını keşfedin.</p>
-        <div class="hero-actions"><a class="btn btn-gold" href="#kesfet">Dizileri Keşfet ▶</a><a class="btn btn-outline" href="#vip">VIP ayrıcalıklarını gör</a></div>
-        <div class="trustline"><span>Dikey dizi deneyimi</span><span>Her yerde izle</span><span>Yeni hikâyeler</span></div>
-      </div>
-    </section>
+<main id="anasayfa">
+<section class="hero">
+<div class="hero-art"><div class="playmark">▶</div></div>
+<div class="hero-content">
+<div class="eyebrow">Yeni nesil dikey dizi platformu</div>
+<h1>Her bölümde<br><span style="color:var(--gold)">yeni bir dünya.</span></h1>
+<p>Güçlü hikâyeler, sürükleyici karakterler ve peş peşe izlemek isteyeceğiniz kısa diziler. VizoraMax Short dünyasını keşfedin.</p>
+<div class="hero-actions">
+<a class="btn btn-gold" href="#kesfet">Dizileri Keşfet ▶</a>
+<a class="btn btn-outline" href="#vip">VIP ayrıcalıklarını gör</a>
+</div>
+<div class="trustline"><span>Dikey dizi deneyimi</span><span>Her yerde izle</span><span>Yeni hikâyeler</span></div>
+</div>
+</section>
 
-    <section class="section" id="kategoriler">
-      <div class="section-head"><div><h2>Kategoriler</h2><p>Ruh hâline uygun hikâyeyi seç.</p></div></div>
-      <div class="category-row" id="categoryRow">
-        <button class="chip selected" data-category="all">Tümü</button><button class="chip" data-category="Romantik">Romantik</button><button class="chip" data-category="Aksiyon">Aksiyon</button><button class="chip" data-category="Fantastik">Fantastik</button><button class="chip" data-category="Dram">Dram</button><button class="chip" data-category="Tarihî">Tarihî</button><button class="chip" data-category="İntikam">İntikam</button><button class="chip" data-category="Aile">Aile</button>
-      </div>
-    </section>
+<section class="section" id="kategoriler">
+<div class="section-head"><div><h2>Kategoriler</h2><p>Ruh hâline uygun hikâyeyi seç.</p></div></div>
+<div class="category-row" id="categoryRow">
+<button class="chip selected" data-category="all">Tümü</button>
+<button class="chip" data-category="Romantik">Romantik</button>
+<button class="chip" data-category="Aksiyon">Aksiyon</button>
+<button class="chip" data-category="Fantastik">Fantastik</button>
+<button class="chip" data-category="Dram">Dram</button>
+<button class="chip" data-category="Tarihî">Tarihî</button>
+<button class="chip" data-category="İntikam">İntikam</button>
+<button class="chip" data-category="Aile">Aile</button>
+</div>
+</section>
 
-    <section class="section" id="kesfet">
-      <div class="section-head"><div><h2>Öne Çıkan Diziler</h2><p>VizoraMax Short seçkisi</p></div><a class="text-link" href="#kesfet">Tümünü keşfet →</a></div>
-      <div class="cards" id="dramaCards">
-        <article class="drama-card" data-title="Küllerinden Doğan" data-category="Aksiyon İntikam Dram"><div class="poster" style="--poster1:#452a35;--poster2:#120e17;--glow:rgba(198,89,48,.4)"><span class="poster-tag">ÖNE ÇIKAN</span><span class="poster-play">▶</span><div class="poster-title">Küllerinden<br>Doğan</div></div><div class="card-meta"><strong>Aksiyon · Dram</strong><span>Yeni</span></div></article>
-        <article class="drama-card" data-title="Gizli Miras" data-category="Fantastik Tarihî"><div class="poster" style="--poster1:#26364c;--poster2:#100e1b;--glow:rgba(70,112,185,.48)"><span class="poster-tag">YENİ</span><span class="poster-play">▶</span><div class="poster-title">Gizli<br>Miras</div></div><div class="card-meta"><strong>Fantastik · Tarihî</strong><span>Yeni</span></div></article>
-        <article class="drama-card" data-title="Kalbimdeki Sır" data-category="Romantik Dram"><div class="poster" style="--poster1:#67394e;--poster2:#1b101d;--glow:rgba(205,92,139,.4)"><span class="poster-play">▶</span><div class="poster-title">Kalbimdeki<br>Sır</div></div><div class="card-meta"><strong>Romantik · Dram</strong><span>Popüler</span></div></article>
-        <article class="drama-card" data-title="Son Hükümdar" data-category="Aksiyon Tarihî"><div class="poster" style="--poster1:#5a4228;--poster2:#151018;--glow:rgba(220,157,59,.42)"><span class="poster-tag">POPÜLER</span><span class="poster-play">▶</span><div class="poster-title">Son<br>Hükümdar</div></div><div class="card-meta"><strong>Aksiyon · Tarihî</strong><span>Popüler</span></div></article>
-        <article class="drama-card" data-title="Karanlığın Ötesi" data-category="Fantastik Aksiyon"><div class="poster" style="--poster1:#352a58;--poster2:#0d0c17;--glow:rgba(126,74,218,.5)"><span class="poster-play">▶</span><div class="poster-title">Karanlığın<br>Ötesi</div></div><div class="card-meta"><strong>Fantastik · Aksiyon</strong><span>Yeni</span></div></article>
-        <article class="drama-card" data-title="Bir Aile Meselesi" data-category="Aile Dram"><div class="poster" style="--poster1:#38504b;--poster2:#101817;--glow:rgba(92,164,130,.4)"><span class="poster-play">▶</span><div class="poster-title">Bir Aile<br>Meselesi</div></div><div class="card-meta"><strong>Aile · Dram</strong><span>Yeni</span></div></article>
-      </div>
-      <div class="empty" id="emptyState">Aramanızla eşleşen dizi bulunamadı.</div>
-    </section>
+<section class="section" id="kesfet">
+<div class="section-head"><div><h2>Öne Çıkan Diziler</h2><p>VizoraMax Short seçkisi</p></div><a class="text-link" href="#kesfet">Tümünü keşfet →</a></div>
+<div class="cards" id="dramaCards">
+<article class="drama-card" data-title="Küllerinden Doğan" data-category="Aksiyon İntikam Dram">
+<div class="poster" style="--poster1:#452a35;--poster2:#120e17;--glow:rgba(198,89,48,.4)">
+<span class="poster-tag">ÖNE ÇIKAN</span><span class="poster-play">▶</span><div class="poster-title">Küllerinden<br>Doğan</div>
+</div><div class="card-meta"><strong>Aksiyon · Dram</strong><span>Yeni</span></div>
+</article>
+<article class="drama-card" data-title="Gizli Miras" data-category="Fantastik Tarihî">
+<div class="poster" style="--poster1:#26364c;--poster2:#100e1b;--glow:rgba(70,112,185,.48)">
+<span class="poster-tag">YENİ</span><span class="poster-play">▶</span><div class="poster-title">Gizli<br>Miras</div>
+</div><div class="card-meta"><strong>Fantastik · Tarihî</strong><span>Yeni</span></div>
+</article>
+<article class="drama-card" data-title="Kalbimdeki Sır" data-category="Romantik Dram">
+<div class="poster" style="--poster1:#67394e;--poster2:#1b101d;--glow:rgba(205,92,139,.4)">
+<span class="poster-play">▶</span><div class="poster-title">Kalbimdeki<br>Sır</div>
+</div><div class="card-meta"><strong>Romantik · Dram</strong><span>Popüler</span></div>
+</article>
+<article class="drama-card" data-title="Son Hükümdar" data-category="Aksiyon Tarihî">
+<div class="poster" style="--poster1:#5a4228;--poster2:#151018;--glow:rgba(220,157,59,.42)">
+<span class="poster-tag">POPÜLER</span><span class="poster-play">▶</span><div class="poster-title">Son<br>Hükümdar</div>
+</div><div class="card-meta"><strong>Aksiyon · Tarihî</strong><span>Popüler</span></div>
+</article>
+<article class="drama-card" data-title="Karanlığın Ötesi" data-category="Fantastik Aksiyon">
+<div class="poster" style="--poster1:#352a58;--poster2:#0d0c17;--glow:rgba(126,74,218,.5)">
+<span class="poster-play">▶</span><div class="poster-title">Karanlığın<br>Ötesi</div>
+</div><div class="card-meta"><strong>Fantastik · Aksiyon</strong><span>Yeni</span></div>
+</article>
+<article class="drama-card" data-title="Bir Aile Meselesi" data-category="Aile Dram">
+<div class="poster" style="--poster1:#38504b;--poster2:#101817;--glow:rgba(92,164,130,.4)">
+<span class="poster-play">▶</span><div class="poster-title">Bir Aile<br>Meselesi</div>
+</div><div class="card-meta"><strong>Aile · Dram</strong><span>Yeni</span></div>
+</article>
+</div>
+<div class="empty" id="emptyState">Aramanızla eşleşen dizi bulunamadı.</div>
+</section>
 
-    <section class="vip-band" id="vip">
-      <div><div class="eyebrow">VizoraMax VIP</div><h2>Hikâyene reklamsız devam et.</h2><p>VIP üyelikle reklam aralarını kaldır. Ayrıcalıklı izleme deneyiminin keyfini çıkar.</p></div>
-      <div><div class="vip-price">599 TL <span style="font-size:12px;color:#c7bdce;font-weight:500">/ ay</span></div><p style="font-size:11px;margin:4px 0 13px">Yıllık üyelik: 5.990 TL</p><button class="btn btn-gold" id="vipBtn">VIP'yi İncele</button></div>
-    </section>
+<section class="detail-view" id="detailView" aria-live="polite">
+<div class="detail-top"><button class="detail-back" id="detailBack" type="button">← Geri dön</button><span class="eyebrow">VIZORAMAX SHORT DİZİ KATALOĞU</span></div>
+<div class="detail-layout">
+<div class="detail-poster" id="detailPoster">Dizi posteri</div>
+<div class="detail-copy">
+<h1 id="detailTitle">Dizi adı</h1>
+<div class="detail-genres" id="detailGenres"></div>
+<p>Bu yapımın tanıtım metni ve hikâye özeti, resmî içerik bilgileri kataloğa eklendiğinde burada gösterilecektir.</p>
+<div class="detail-note">Bu sayfa şu anda katalog önizlemesidir. Lisanslı bölüm videoları ve yayın bilgileri henüz bağlanmamıştır.</div>
+</div>
+</div>
+<div class="episode-panel">
+<h2>Bölümler</h2>
+<div class="episode-placeholder">Bölüm listesi, bölüm süreleri ve izleme bağlantıları içerik kataloğu ve lisanslı video sistemi eklendiğinde burada görüntülenecektir.</div>
+</div>
+</section>
 
-    <section class="section">
-      <div class="section-head"><div><h2>VizoraMax Short ayrıcalıkları</h2><p>İzleme deneyiminin merkezinde sen varsın.</p></div></div>
-      <div class="features">
-        <div class="feature"><div class="feature-icon">▣</div><h3>Dikey izleme deneyimi</h3><p>Mobil ekrana uygun, kısa bölümlerle hikâyenin içinde kal.</p></div>
-        <div class="feature"><div class="feature-icon">✦</div><h3>Farklı türlerde hikâyeler</h3><p>Romantikten aksiyona, dramdan fantastik dünyalara uzanan seçki.</p></div>
-        <div class="feature"><div class="feature-icon">◈</div><h3>VIP ayrıcalığı</h3><p>VIP üyeler için reklamsız izleme deneyimi hedeflenmektedir.</p></div>
-      </div>
-    </section>
+<section class="vip-band" id="vip">
+<div><div class="eyebrow">VizoraMax VIP</div><h2>Hikâyene reklamsız devam et.</h2><p>VIP üyelikle reklam aralarını kaldır. Ayrıcalıklı izleme deneyiminin keyfini çıkar.</p></div>
+<div><div class="vip-price">599 TL <span style="font-size:12px;color:#c7bdce;font-weight:500">/ ay</span></div><p style="font-size:11px;margin:4px 0 13px">Yıllık üyelik: 5.990 TL</p><button class="btn btn-gold" id="vipBtn">VIP'yi İncele</button></div>
+</section>
 
-    <section class="app-section" id="uygulama">
-      <div class="app-section-head"><div class="eyebrow">VizoraMax Short mobil uygulaması</div><h2>Telefonunda, her an yanında.</h2><p>Android ve iPhone uygulamalarımız yayınlandığında resmî mağaza sayfalarından güvenle indirebilirsin.</p></div>
-      <div class="app-grid">
-        <div class="store-card">
-          <img class="app-icon" src="app-icon.png" alt="VizoraMax Short resmî uygulama ikonu" onerror="this.style.visibility='hidden'">
-          <div class="store-copy"><div class="store-kicker">Android uygulaması</div><h3>Google Play Store</h3><p>VizoraMax Short'u Android telefonuna indir ve dikey dizileri mobilde izle.</p></div>
-          <div class="store-action"><button class="btn btn-gold" id="androidBtn">Google Play <span aria-hidden="true">▶</span></button><span class="store-status">Yayın hazırlığında</span></div>
-        </div>
-        <div class="store-card">
-          <img class="app-icon" src="app-icon.png" alt="VizoraMax Short resmî uygulama ikonu" onerror="this.style.visibility='hidden'">
-          <div class="store-copy"><div class="store-kicker">iPhone uygulaması</div><h3>Apple App Store</h3><p>iOS uygulamamız hazır olduğunda App Store üzerinden erişime açılacak.</p></div>
-          <div class="store-action"><button class="btn btn-outline" id="iosBtn">App Store <span aria-hidden="true">↗</span></button><span class="store-status">Yayın hazırlığında</span></div>
-        </div>
-      </div>
-      <p class="app-note">Not: Mağaza sayfaları henüz yayımlanmadığı için indirme düğmeleri şu anda bilgilendirme gösterir. Uygulamalar onaylanıp yayınlandığında resmî Google Play ve App Store bağlantıları buraya eklenecek.</p>
-    </section>
-  </main>
+<section class="section">
+<div class="section-head"><div><h2>VizoraMax Short ayrıcalıkları</h2><p>İzleme deneyiminin merkezinde sen varsın.</p></div></div>
+<div class="features">
+<div class="feature"><div class="feature-icon">▣</div><h3>Dikey izleme deneyimi</h3><p>Mobil ekrana uygun, kısa bölümlerle hikâyenin içinde kal.</p></div>
+<div class="feature"><div class="feature-icon">✦</div><h3>Farklı türlerde hikâyeler</h3><p>Romantikten aksiyona, dramdan fantastik dünyalara uzanan seçki.</p></div>
+<div class="feature"><div class="feature-icon">◈</div><h3>VIP ayrıcalığı</h3><p>VIP üyeler için reklamsız izleme deneyimi hedeflenmektedir.</p></div>
+</div>
+</section>
 
-  <div class="notice">Bu sayfa şu an ön yüz taslağıdır. Gerçek üyelik, video oynatma, reklam sunumu, VIP ödeme ve mağaza bağlantıları; güvenli sunucu, içerik lisansları ve ilgili servisler kurulduktan sonra etkinleştirilmelidir.</div>
-  <footer><div class="footer-inner">
-    <div><div class="footer-brand">VIZORA MAX SHORT</div><p style="margin:8px 0 0">Her Hikâye Bir Dünyadır.</p><p style="margin:5px 0 0">© <span id="year"></span> VizoraMax Short</p></div>
-    <div class="footer-links"><a href="#anasayfa">Ana Sayfa</a><a href="#kesfet">Diziler</a><a href="#vip">VIP</a><a href="#" id="contactLink">İletişim</a><a href="#" id="privacyLink">Gizlilik</a></div>
-  </div></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section class="app-section" id="uygulama">
+<div class="app-section-head"><div class="eyebrow">VizoraMax Short mobil uygulaması</div><h2>Telefonunda, her an yanında.</h2><p>Android ve iPhone uygulamalarımız yayınlandığında resmî mağaza sayfalarından güvenle indirebilirsin.</p></div>
+<div class="app-grid">
+<div class="store-card">
+<img class="app-icon" src="app-icon.png" alt="VizoraMax Short resmî uygulama ikonu" onerror="this.style.visibility='hidden'">
+<div class="store-copy"><div class="store-kicker">Android uygulaması</div><h3>Google Play Store</h3><p>VizoraMax Short'u Android telefonuna indir ve dikey dizileri mobilde izle.</p></div>
+<div class="store-action"><button class="btn btn-gold" id="androidBtn">Google Play <span aria-hidden="true">▶</span></button><span class="store-status">Yayın hazırlığında</span></div>
+</div>
+<div class="store-card">
+<img class="app-icon" src="app-icon.png" alt="VizoraMax Short resmî uygulama ikonu" onerror="this.style.visibility='hidden'">
+<div class="store-copy"><div class="store-kicker">iPhone uygulaması</div><h3>Apple App Store</h3><p>iOS uygulamamız hazır olduğunda App Store üzerinden erişime açılacak.</p></div>
+<div class="store-action"><button class="btn btn-outline" id="iosBtn">App Store <span aria-hidden="true">↗</span></button><span class="store-status">Yayın hazırlığında</span></div>
+</div>
+</div>
+<p class="app-note">Not: Mağaza sayfaları henüz yayımlanmadığı için indirme düğmeleri şu anda bilgilendirme gösterir. Uygulamalar onaylanıp yayınlandığında resmî Google Play ve App Store bağlantıları buraya eklenecek.</p>
+</section>
+</main>
 
-  <script>
-    const toast=document.getElementById('toast');let toastTimer;
-    function showToast(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3000)}
-    document.getElementById('year').textContent=new Date().getFullYear();
-    const menuBtn=document.getElementById('menuBtn'),navLinks=document.getElementById('navLinks');
-    menuBtn.addEventListener('click',()=>{const opened=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));menuBtn.textContent=opened?'✕':'☰'});
-    document.querySelectorAll('.navlinks a').forEach(link=>link.addEventListener('click',()=>{navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰'}));
-    const cards=[...document.querySelectorAll('.drama-card')],searchInput=document.getElementById('searchInput');let activeCategory='all';
-    function filterCards(){const query=searchInput.value.trim().toLocaleLowerCase('tr');let visible=0;cards.forEach(card=>{const textMatch=card.dataset.title.toLocaleLowerCase('tr').includes(query);const categoryMatch=activeCategory==='all'||card.dataset.category.split(' ').includes(activeCategory);const show=textMatch&&categoryMatch;card.style.display=show?'':'none';if(show)visible++});document.getElementById('emptyState').style.display=visible?'none':'block'}
-    searchInput.addEventListener('input',filterCards);
-    document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));chip.classList.add('selected');activeCategory=chip.dataset.category;filterCards()}));
-    document.getElementById('loginBtn').addEventListener('click',()=>showToast('Üyelik sistemi güvenli sunucu bağlantısı kurulduğunda açılacak.'));
-    document.getElementById('vipBtn').addEventListener('click',()=>showToast('VIP ödeme sistemi henüz bağlanmadı.'));
-    document.getElementById('androidBtn').addEventListener('click',()=>showToast('Google Play Store sayfası uygulama yayınlandıktan sonra bağlanacak.'));
-    document.getElementById('iosBtn').addEventListener('click',()=>showToast('App Store sayfası uygulama yayınlandıktan sonra bağlanacak.'));
-    document.getElementById('contactLink').addEventListener('click',e=>{e.preventDefault();showToast('Resmî iletişim adresi belirlendiğinde eklenecek.')});
-    document.getElementById('privacyLink').addEventListener('click',e=>{e.preventDefault();showToast('Yayına çıkmadan önce gizlilik ve KVKK sayfası hazırlanmalı.')});
-    cards.forEach(card=>card.addEventListener('click',()=>showToast('Dizi detay ve bölüm sayfası içerik kataloğu bağlandığında açılacak.')));
-  </script>
+<div class="notice">Bu sayfa şu an ön yüz taslağıdır. Gerçek üyelik, video oynatma, reklam sunumu, VIP ödeme ve mağaza bağlantıları; güvenli sunucu, içerik lisansları ve ilgili servisler kurulduktan sonra etkinleştirilmelidir.</div>
+<footer><div class="footer-inner">
+<div><div class="footer-brand">VIZORA MAX SHORT</div><p style="margin:8px 0 0">Her Hikâye Bir Dünyadır.</p><p style="margin:5px 0 0">© <span id="year"></span> VizoraMax Short</p></div>
+<div class="footer-links"><a href="#anasayfa">Ana Sayfa</a><a href="#kesfet">Diziler</a><a href="#vip">VIP</a><a href="#" id="contactLink">İletişim</a><a href="#" id="privacyLink">Gizlilik</a></div>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const toast=document.getElementById('toast');
+let toastTimer;
+function showToast(message){
+toast.textContent=message;
+toast.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>toast.classList.remove('show'),3000);
+}
+document.getElementById('year').textContent=new Date().getFullYear();
+
+const menuBtn=document.getElementById('menuBtn');
+const navLinks=document.getElementById('navLinks');
+menuBtn.addEventListener('click',()=>{
+const opened=navLinks.classList.toggle('open');
+menuBtn.setAttribute('aria-expanded',String(opened));
+menuBtn.textContent=opened?'✕':'☰';
+});
+document.querySelectorAll('.navlinks a').forEach(link=>link.addEventListener('click',()=>{
+navLinks.classList.remove('open');
+menuBtn.setAttribute('aria-expanded','false');
+menuBtn.textContent='☰';
+}));
+
+const cards=[...document.querySelectorAll('.drama-card')];
+const searchInput=document.getElementById('searchInput');
+let activeCategory='all';
+
+function filterCards(){
+const query=searchInput.value.trim().toLocaleLowerCase('tr');
+let visible=0;
+cards.forEach(card=>{
+const textMatch=card.dataset.title.toLocaleLowerCase('tr').includes(query);
+const categoryMatch=activeCategory==='all'||card.dataset.category.split(' ').includes(activeCategory);
+const show=textMatch&&categoryMatch;
+card.style.display=show?'':'none';
+if(show)visible++;
+});
+document.getElementById('emptyState').style.display=visible?'none':'block';
+}
+searchInput.addEventListener('input',filterCards);
+
+document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{
+document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+chip.classList.add('selected');
+activeCategory=chip.dataset.category;
+filterCards();
+}));
+
+document.getElementById('loginBtn').addEventListener('click',()=>showToast('Üyelik sistemi güvenli sunucu bağlantısı kurulduğunda açılacak.'));
+document.getElementById('vipBtn').addEventListener('click',()=>showToast('VIP ödeme sistemi henüz bağlanmadı.'));
+document.getElementById('androidBtn').addEventListener('click',()=>showToast('Google Play Store sayfası uygulama yayınlandıktan sonra bağlanacak.'));
+document.getElementById('iosBtn').addEventListener('click',()=>showToast('App Store sayfası uygulama yayınlandıktan sonra bağlanacak.'));
+document.getElementById('contactLink').addEventListener('click',e=>{e.preventDefault();showToast('Resmî iletişim adresi belirlendiğinde eklenecek.')});
+document.getElementById('privacyLink').addEventListener('click',e=>{e.preventDefault();showToast('Yayına çıkmadan önce gizlilik ve KVKK sayfası hazırlanmalı.')});
+
+const detailView=document.getElementById('detailView');
+const mainSections=[...document.querySelectorAll('main > section')].filter(section=>section!==detailView);
+
+function openDramaDetail(card){
+document.getElementById('detailTitle').textContent=card.dataset.title;
+document.getElementById('detailGenres').textContent=card.dataset.category.split(' ').join(' · ');
+const poster=card.querySelector('.poster');
+const detailPoster=document.getElementById('detailPoster');
+detailPoster.style.background=poster.getAttribute('style')||'linear-gradient(145deg,#30203e,#111019)';
+detailPoster.textContent=card.dataset.title;
+mainSections.forEach(section=>section.style.display='none');
+detailView.style.display='block';
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('detailBack').addEventListener('click',()=>{
+detailView.style.display='none';
+mainSections.forEach(section=>section.style.display='');
+window.scrollTo({top:0,behavior:'smooth'});
+});
+
+cards.forEach(card=>card.addEventListener('click',()=>openDramaDetail(card)));
+</script>
 </body>
 </html>
