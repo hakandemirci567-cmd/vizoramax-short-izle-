@@ -108,6 +108,16 @@ footer{border-top:1px solid var(--line);background:#07060b}
 .episode-panel{margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:16px;background:#15121d}
 .episode-panel h2{margin:0 0 10px;font-size:21px}
 .episode-placeholder{color:var(--muted);font-size:13px;line-height:1.7}
+  .episode-placeholder{color:var(--muted);font-size:13px;line-height:1.7;margin-top:15px}
+.episode-player{min-height:118px;border:1px solid rgba(245,184,46,.22);border-radius:13px;background:linear-gradient(120deg,#0c0a12,#21152e);display:flex;align-items:center;gap:16px;padding:20px;margin:14px 0 22px}
+.episode-player-icon{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;background:rgba(245,184,46,.13);border:1px solid rgba(245,184,46,.5);color:var(--gold);font-size:20px}
+.episode-player strong{font-size:16px;color:#fff}
+.episode-player p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.episode-list-title{margin-top:0!important}
+.episode-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.episode-button{border:1px solid var(--line);background:#0f0d15;color:#e9e2ef;border-radius:10px;padding:13px 8px;cursor:pointer;font-weight:750;font-size:13px;transition:.2s}
+.episode-button:hover,.episode-button.active{border-color:var(--gold);background:rgba(245,184,46,.1);color:var(--gold)}
+@media(max-width:720px){.episode-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .detail-note{margin-top:18px;padding:13px 15px;border-radius:12px;background:rgba(245,184,46,.07);border:1px solid rgba(245,184,46,.18);color:#d9c99e;font-size:12px;line-height:1.6}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.navlinks{gap:14px}.search{width:165px}}
 @media(max-width:720px){
