@@ -404,7 +404,34 @@ detailView.style.display='none';
 mainSections.forEach(section=>section.style.display='');
 window.scrollTo({top:0,behavior:'smooth'});
 });
-
+function selectEpisode(number){
+document.querySelectorAll('.episode-button').forEach(button=>{
+button.classList.toggle('active',Number(button.dataset.episode)===number);
+});
+}function openDramaDetail(card){
+document.getElementById('detailTitle').textContent=card.dataset.title;
+document.getElementById('detailGenres').textContent=card.dataset.category.split(' ').join(' · ');
+const poster=card.querySelector('.poster');
+const detailPoster=document.getElementById('detailPoster');
+detailPoster.style.background=poster.getAttribute('style')||'linear-gradient(145deg,#30203e,#111019)';
+detailPoster.textContent=card.dataset.title;
+const episodeList=document.getElementById('episodeList');
+episodeList.innerHTML='';
+for(let number=1;number<=10;number++){
+const button=document.createElement('button');
+button.type='button';
+button.className='episode-button';
+button.dataset.episode=String(number);
+button.textContent='Bölüm '+number;
+button.setAttribute('aria-pressed','false');
+button.addEventListener('click',()=>selectEpisode(number));
+episodeList.appendChild(button);
+}
+selectEpisode(1);
+mainSections.forEach(section=>section.style.display='none');
+detailView.style.display='block';
+window.scrollTo({top:0,behavior:'smooth'});
+}
 cards.forEach(card=>card.addEventListener('click',()=>openDramaDetail(card)));
 </script>
 </body>
