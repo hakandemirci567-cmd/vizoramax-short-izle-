@@ -264,9 +264,19 @@ main{padding:0 15px 48px}
 </div>
 </div>
 <div class="episode-panel">
-<h2>Bölümler</h2>
-<div class="episode-placeholder">Bölüm listesi, bölüm süreleri ve izleme bağlantıları içerik kataloğu ve lisanslı video sistemi eklendiğinde burada görüntülenecektir.</div>
+<h2>Şimdi İzle</h2>
+<div class="episode-player" id="episodePlayer" aria-live="polite">
+<div class="episode-player-icon">▶</div>
+<div>
+<strong id="selectedEpisodeTitle">Bölüm 1</strong>
+<p id="selectedEpisodeMessage">İzlemek istediğiniz bölümü aşağıdan seçin.</p>
 </div>
+</div>
+<h2 class="episode-list-title">Bölüm Listesi</h2>
+<div class="episode-list" id="episodeList" aria-label="Dizi bölümleri"></div>
+<div class="episode-placeholder">Bölüm seçimi hazır. Gerçek video yayını, lisanslı video bağlantıları eklendiğinde etkinleştirilecektir.</div>
+</div>
+
 </section>
 
 <section class="vip-band" id="vip">
