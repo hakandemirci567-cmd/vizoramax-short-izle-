@@ -94,3 +94,114 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 ## 9. Karar durumu
 
 Supabase, geliştirme prototipi için ilk değerlendirilecek adaydır; henüz kullanıcı hesabına bağlanmamış ve kesin üretim sağlayıcısı olarak seçilmemiştir. Video hizmeti, ödeme sağlayıcısı ve canlıya geçiş kararı ayrıca verilecektir. Hiçbir ücretli hizmet kullanıcı onayı olmadan etkinleştirilmez.
+
+## 10. Android ve iOS uygulama mimarisi karşılaştırması
+
+Bu karşılaştırma bir teknoloji seçimini kesinleştirmez. Amaç, mevcut HTML/CSS/JavaScript web prototipini, bütçeyi ve dikey video platformunun ihtiyaçlarını birlikte değerlendirmektir.
+
+| Yaklaşım | Güçlü yönleri | Dikkat edilmesi gerekenler | VizoraMax Short açısından |
+|---|---|---|---|
+| **Capacitor (web tabanlı yerel uygulama kabuğu)** | Mevcut web arayüzü büyük ölçüde yeniden kullanılabilir; Android, iOS ve web için tek web kod tabanı; yerel özelliklere eklentilerle erişim | WebView tabanlı deneyim; video oynatıcı, DRM/korumalı yayın, arka plan davranışı ve mağaza gereklilikleri ayrıca doğrulanmalı; mevcut tek HTML dosyası doğrudan üretim uygulaması değildir, derleme yapısı ve güvenli API bağlantıları hazırlanmalıdır | **İlk teknik deneme için en düşük yeniden-yazım maliyetli aday.** Önce video, oturum, derin bağlantı ve mağaza incelemesi prototipiyle doğrulanmalı |
+| **Flutter** | Tek Dart kod tabanıyla Android/iOS; tutarlı ve özel tasarlanabilen arayüz; yerel video oynatma eklentisi mevcut | Mevcut HTML arayüzü doğrudan uygulamaya dönüşmez; arayüzün büyük bölümü yeniden yazılır; web sürümü ayrı tasarım/uyarlama ve tarayıcı testi gerektirebilir | Yüksek kaliteli, uygulama odaklı deneyim için güçlü aday; fakat mevcut web işini yeniden kullanma oranı düşüktür |
+| **React Native** | Android/iOS için yerel arayüz bileşenleri; JavaScript/React ekosistemi; yerel modüllerle platform özelliklerine erişim | Mevcut düz HTML/CSS/JavaScript ekranları doğrudan React Native ekranı değildir; yeniden yazım ve video/altyazı kütüphanesi seçimi gerekir | İleride React/JavaScript mobil ekip kurulursa güçlü aday; mevcut prototipe tak-çalıştır çözüm değildir |
+| **Ayrı yerel uygulamalar (Kotlin/Android ve Swift/iOS)** | Her platformda en doğrudan yerel entegrasyon ve en ayrıntılı kontrol | İki ayrı uygulama geliştirme/bakım yükü; daha fazla uzmanlık, zaman ve maliyet | Başlangıç için gereğinden ağır; özel performans veya platform özelliği zorunlu hâle gelirse yeniden değerlendirilebilir |
+
+### Ön değerlendirme
+
+1. İlk denenecek seçenek **Capacitor ile sınırlı bir teknik prototip** olmalıdır; bu bir nihai teknoloji kararı değildir.
+2. Prototipte gerçek bir test videosu, altyazı, oturum açma, güvenli API erişimi, uygulama bağlantıları ve Android/iOS yaşam döngüsü denenir.
+3. Video deneyimi web tabanlı kabukta kararlı çalışmazsa Flutter ve React Native aynı test senaryolarıyla karşılaştırılır.
+4. Flutter/React Native/Capacitor seçimi yalnızca ekran görüntüsüne göre değil; gerçek cihazda video kararlılığı, erişilebilirlik, uygulama boyutu, hata toparlama, bakım yükü ve toplam maliyete göre yapılır.
+5. Hiçbir ücretli araç, barındırma veya mağaza hesabı kullanıcı onayı olmadan satın alınmaz/etkinleştirilmez.
+
+Resmî teknik kaynaklar:
+- Capacitor: https://capacitorjs.com/docs
+- Capacitor mevcut web projesine ekleme: https://capacitorjs.com/docs/getting-started
+- Flutter mimarisi: https://docs.flutter.dev/resources/architectural-overview
+- Flutter video oynatma: https://docs.flutter.dev/cookbook/plugins/play-video
+- React Native yerel bileşenler: https://reactnative.dev/docs/intro-react-native-components
+- React Native yerel platform bağlantıları: https://reactnative.dev/docs/native-platform
+
+## 11. Android, iOS ve web cihaz test planı
+
+Testler önce ücretsiz/emülatör ortamında, ardından temsilî gerçek cihazlarda yapılır. Her modelin tek tek test edilmesi şart değildir; küçük, orta ve büyük ekranı ve farklı işletim sistemi sürümlerini temsil eden cihazlar seçilir.
+
+### 11.1 Test cihazı ve tarayıcı kapsamı
+
+| Platform | Asgari test kapsamı |
+|---|---|
+| Android telefon | Küçük ekranlı ve büyük ekranlı en az iki temsilî cihaz; güncel Android sürümü ve desteklenecek daha eski bir sürüm |
+| Android tarayıcı | Chrome ve Samsung Internet |
+| Android tablet / katlanabilir | Bir tablet emülatörü; imkân varsa bir gerçek tablet veya katlanabilir cihaz |
+| iPhone | Güncel iOS sürümünde bir gerçek iPhone; destek aralığını kontrol etmek için daha eski bir cihaz/emülatör profili |
+| iPad | Dikey ve yatay kullanım; bölünmüş ekran/çoklu görev davranışı |
+| iOS tarayıcı | Safari; uygulama içi web görünümü gerekiyorsa ayrıca test |
+| Masaüstü web | Chrome, Safari ve Edge üzerinde dar/geniş pencere |
+
+Gerçek cihaz bulunmayan aşamada emülatör sonuçları yalnızca ön kontrol sayılır; özellikle ağ üzerinden video oynatma gerçek iPhone ve Android cihazında doğrulanmadan onay verilmez.
+
+### 11.2 Fonksiyonel test senaryoları
+
+| Kod | Test | Başarı ölçütü |
+|---|---|---|
+| C-01 | İlk açılış ve logo | Resmî VizoraMax Short logo/ikon doğru görünür; ekran taşması olmaz |
+| C-02 | Kayıt, giriş ve çıkış | Hesap güvenli açılır/kapanır; hata mesajları anlaşılırdır |
+| C-03 | Cihazlar arası senkronizasyon | Aynı hesapta favoriler ve izleme konumu Android, iPhone, iPad ve web arasında eşleşir |
+| C-04 | Katalog, arama ve kategoriler | Kartlar, metinler ve filtreler küçük/büyük ekranlarda taşmadan çalışır |
+| C-05 | Dikey video | 9:16 video doğru oranla açılır; görüntü kesilmez veya esnemez |
+| C-06 | Oynat/duraklat ve ilerletme | Dokunmatik kontroller ve zaman çizgisi doğru çalışır |
+| C-07 | Altyazı | Türkçe/İngilizce altyazı açılıp kapanır; senkron bozulmaz |
+| C-08 | Ağ kesintisi | Wi-Fi/mobil veri değişiminde uygulama hata verirken kilitlenmez; bağlantı gelince toparlanır |
+| C-09 | Arka plana alma | Uygulamadan çıkıp dönünce oynatma ve izleme konumu tutarlı davranır |
+| C-10 | Ekran kilidi ve ses | Kilit/açma, kulaklık takma-çıkarma ve ses odağı güvenli yönetilir |
+| C-11 | Ekran yönü | Dikey izleme deneyimi korunur; tablet yatay kullanımında arayüz uyum sağlar |
+| C-12 | Güvenli alan ve klavye | Çentik, alt gezinme alanı ve açılan klavye içerik/düğmeleri örtmez |
+| C-13 | Derin bağlantı ve paylaşım | Paylaşılan dizi bağlantısı uygulama yüklüyse doğru ekrana; değilse web sayfasına gider |
+| C-14 | Bildirim | İzin verilmeden bildirim gönderilmez; dokunulduğunda doğru içerik açılır |
+| C-15 | Favori ve izleme geçmişi | Sunucuda kaydedilir; uygulama yeniden kurulunca giriş sonrası geri gelir |
+| C-16 | VIP üyelik durumu | Satın alma, iptal, yenileme ve geri yükleme sunucu doğrulamasıyla tutarlı görünür |
+| C-17 | Erişilebilirlik | Ekran okuyucu etiketleri, yazı büyütme, kontrast ve azaltılmış hareket ayarları kullanılabilir |
+| C-18 | Performans ve pil | Kaydırma/oynatma sırasında aşırı ısınma, bellek artışı veya beklenmedik pil tüketimi görülmez |
+
+### 11.3 Ağ ve video kalite testleri
+
+- Güçlü Wi-Fi, normal mobil veri, yavaş bağlantı ve bağlantı kesilip geri gelmesi ayrı ayrı denenir.
+- Video başlangıç süresi, ara belleğe alma, görüntü kalitesi değişimi, ses-video senkronu ve bölüm sonu davranışı kaydedilir.
+- Uygulama arka plana alındığında, ekran kilitlendiğinde veya gelen arama olduğunda oynatmanın nasıl devam edeceği ürün kararıyla tutarlı olmalıdır.
+- Desteklenecek video biçimi/akış protokolü, altyazı standardı ve varsa DRM gereksinimi video sağlayıcısı seçilmeden önce doğrulanır.
+- Otomatik oynatma, sesin varsayılan durumu ve hücresel veri kullanımı kullanıcı kontrolünü ve platform davranışlarını gözetmelidir.
+
+### 11.4 Yayın öncesi geçiş kapıları
+
+- **Kapı A — Web:** Android Chrome, Samsung Internet ve iOS Safari temel akışları geçer.
+- **Kapı B — Uygulama prototipi:** Android ve iOS gerçek cihazında giriş, katalog, video, altyazı, geri dönüş ve derin bağlantı geçer.
+- **Kapı C — Hesap ve veri:** Aynı hesapta cihazlar arası favori/izleme senkronizasyonu ve yetki testleri geçer.
+- **Kapı D — Ticari işlemler:** Test ortamında satın alma, iptal, yenileme, geri yükleme ve sunucu doğrulaması geçer; gerçek tahsilat ancak açık onay ve mağaza hazırlığı sonrasında açılır.
+- **Kapı E — Mağaza ve güvenlik:** Gizlilik metinleri, veri beyanları, destek/hesap silme akışları, erişilebilirlik, hata izleme ve güvenlik kontrolleri tamamlanır.
+
+Her test için cihaz modeli, işletim sistemi sürümü, uygulama/web sürümü, test tarihi, sonuç (geçti/kaldı), hata kaydı ve yeniden test sonucu tutulur.
+
+## 12. Mağaza üyeliği ve ödeme uyumluluğu
+
+VIP, reklamsız izleme ve dijital içerik erişimi sunduğu için Android ve iOS mağaza ödeme kuralları uygulama mimarisinin erken aşamasında ele alınmalıdır.
+
+- Google Play'de uygulama içinden dijital abonelik veya reklamsız içerik erişimi satışı, kural olarak Google Play Billing gerektirir; istisnalar ve ülkeye/programa bağlı alternatifler ayrıca doğrulanır.
+- Apple App Store'da uygulama içi dijital özellik/abonelik kilidi açma işlemleri için kural olarak In-App Purchase hükümleri uygulanır; bölgesel istisnalar ve güncel yönergeler yayın öncesinde incelenir.
+- Web, Google Play ve Apple satın almaları tek bir sunucu üyelik kaydına bağlanır; ancak her mağazanın makbuz/doğrulama ve iptal/yenileme akışı ayrı uygulanır.
+- Mağaza dışına ödeme yönlendiren düğme veya bağlantı varsayılan olarak eklenmez. Ülke, program ve uygulama türüne göre izin verilen akış hukuk ve mağaza politikası incelemesinden sonra kararlaştırılır.
+- Kullanıcıya fiyat, fatura dönemi, otomatik yenileme, iptal ve üyelik yönetimi açıkça gösterilir.
+
+Resmî politika kaynakları:
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Google Play Payments policy: https://support.google.com/googleplay/android-developer/answer/9858738
+- Google Play abonelik açıklamaları: https://support.google.com/googleplay/android-developer/answer/140504
+- Android uyarlanabilir uygulama kalitesi: https://developer.android.com/docs/quality-guidelines/adaptive-app-quality
+- Apple erişilebilirlik testleri: https://developer.apple.com/documentation/accessibility/performing-accessibility-testing-for-your-app
+
+## 13. Geçici teknik karar
+
+- Web sitesi, ortak katalog ve ortak backend ana ürün altyapısı olmaya devam eder.
+- İlk mobil teknik deneme için **Capacitor** değerlendirilecek; henüz Android/iOS uygulaması oluşturulmayacak.
+- Capacitor prototipi video, altyazı, hesap oturumu, derin bağlantı, güvenli alanlar ve uygulama yaşam döngüsü testlerini geçemezse Flutter ve React Native karşılaştırmalı prototip aşamasına alınır.
+- Üretim teknoloji seçimi, gerçek cihaz testleri ve toplam sahip olma maliyeti görülmeden kesinleştirilmez.
+- Bu plan bir geliştirme ve test belgesidir; uygulamanın mağazalarda yayımlandığı veya testlerin tamamlandığı anlamına gelmez.
