@@ -194,6 +194,19 @@ header{background:rgba(8,7,13,.88);border-bottom-color:#d9ad5528;box-shadow:0 8p
 .show-card{border-radius:14px;background:linear-gradient(180deg,#1a1522,#100d16);border-color:#ffffff18;box-shadow:0 10px 28px #0003}
 .show-card:hover{transform:translateY(-7px);border-color:#e8bb5eaa;box-shadow:0 20px 42px #0009,0 0 22px #9253ef16}
 .poster{aspect-ratio:3/4.35;background:radial-gradient(ellipse at 50% 25%,#754a83,#21152b 53%,#0e0b14 100%);font-size:0;position:relative}
+.poster{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;padding:16px 10px;text-align:center;overflow:hidden;color:#ffe6a4;background:linear-gradient(155deg,#21122f,#09070e 70%)}
+.poster:before{content:"";position:absolute;inset:8% 12% 30%;border:1px solid #f4c45e77;border-radius:48% 48% 35% 35%;box-shadow:0 0 28px #9b52ed66,inset 0 0 30px #f4c45e22;transform:rotate(-8deg)}
+.poster:after{content:"";position:absolute;left:50%;top:35%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffe5a855 0 3%,#a65bdf55 4% 15%,transparent 62%);filter:blur(1px)}
+.poster strong,.poster small,.poster-kicker{position:relative;z-index:2;text-shadow:0 2px 10px #000}
+.poster strong{font-family:Georgia,serif;font-size:clamp(15px,2vw,22px);line-height:1.05;color:#ffe2a0}
+.poster small{font-size:7px;letter-spacing:1.4px;color:#e8c46e}
+.poster-kicker{font-size:7px;letter-spacing:1.5px;color:#f4c45e}
+.poster-dragon{background:radial-gradient(ellipse at 60% 28%,#b75b2c,#321323 42%,#08070d 80%)}
+.poster-dragon:before{border-color:#ffb45c;box-shadow:0 0 35px #e8752c88,inset 0 0 40px #f3a34a33}
+.poster-star{background:radial-gradient(ellipse at 50% 25%,#9bb9ec,#27385e 45%,#080d1b 85%)}
+.poster-time{background:radial-gradient(ellipse at 50% 25%,#bd8a45,#49301f 45%,#100b0a 85%)}
+.poster-emperor{background:radial-gradient(ellipse at 50% 25%,#bd8d42,#4a251c 45%,#0d0809 85%)}
+.poster-seal{background:radial-gradient(ellipse at 50% 25%,#9d64e8,#302052 45%,#09070e 85%)}
 .poster:before{content:"";position:absolute;width:70%;aspect-ratio:1;top:15%;left:15%;border:1px solid #f5d28a66;border-radius:50%;box-shadow:0 0 35px #a05ce944,0 0 0 16px #f4c45e09}
 .poster:after{content:"VZ";position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);font-size:clamp(40px,5vw,64px);font-weight:1000;letter-spacing:-6px;color:#f7d68e;text-shadow:0 0 25px #e9b84c88;pointer-events:none}
 .poster img{position:relative;z-index:1;transition:transform .5s}
@@ -308,7 +321,7 @@ footer{background:linear-gradient(180deg,#08070d,#050408);border-top-color:#d9ad
 </div></header>
 <main class="wrap">
 <div id="homeView" class="view active">
-<section class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><span class="hero-badge">VIZORAMAX SHORT ÖZEL YAPIM</span><div class="eyebrow" style="margin-top:20px">YENİ NESİL DİKEY DİZİ DENEYİMİ</div><h1>Her hikâye<br>bir dünyadır.</h1><p>Her bölümde yeni bir heyecan. En sevdiğin dikey dizileri keşfet, kendi hikâye yolculuğunu başlat.</p><div class="hero-buttons"><button class="btn gold" data-catalog>▶ &nbsp; HEMEN İZLE</button></div><div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></section>
+<section class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><span class="hero-badge">VIZORAMAX SHORT · TEST KATALOĞU</span><div class="eyebrow" style="margin-top:20px">HAYALÎ FANTASTİK DİZİ</div><h1>Ejderha’nın<br>Mirası</h1><p>Unutulmuş bir kehanet, küllerinden doğan bir ejderha ve kaderini değiştirecek genç bir savaşçı.</p><div class="hero-buttons"><button class="btn gold" data-catalog>▶ &nbsp; HEMEN İZLE</button></div><div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></section>
 <section class="section" id="catalog"><div class="section-head"><div><h2>Popüler Diziler</h2><p>VizoraMax Short dünyasından seçkiler.</p></div><span class="subtle">TÜMÜNÜ GÖR ›</span></div>
 <div class="filters" id="filters"><button class="chip active" data-filter="all">▦ &nbsp; Tümü</button><button class="chip" data-filter="Romantik">♡ &nbsp; Aşk</button><button class="chip" data-filter="Aksiyon">⚔ &nbsp; Aksiyon</button><button class="chip" data-filter="Fantastik">♜ &nbsp; Fantastik</button><button class="chip" data-filter="Dram">♧ &nbsp; Dram</button><button class="chip" data-filter="Tarihî">♛ &nbsp; Tarihî</button><button class="chip" data-filter="Gizem">◈ &nbsp; Gizem</button><button class="chip" data-filter="İntikam">⚡ &nbsp; İntikam</button></div>
 <div id="catalogGrid" class="grid"></div><div id="emptyCatalog" class="empty"><strong>İlk özgün dizilerimiz hazırlanıyor.</strong>Yayın takvimi açıklandığında diziler ve bölümler burada görünecek.</div>
@@ -342,7 +355,18 @@ footer{background:linear-gradient(180deg,#08070d,#050408);border-top-color:#d9ad
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='vizoramax_short_v2';
-let db=loadDB(),activeFilter='all',currentShow=null,currentEpisodeIndex=0,currentLang='tr';
+let db=loadDB();
+if(!db.shows.length){
+db.shows=[
+{id:'test-dragon',title:"Ejderha'nın Mirası",category:'Fantastik',poster:'dragon',description:'Unutulmuş bir kehanet, küllerinden doğan bir ejderha ve kaderini değiştirmek zorunda kalan genç bir savaşçı. Tamamen hayal ürünü test yapımıdır.',episodes:[{id:'td1',number:1,title:'Küllerin İçindeki Çağrı',video:'',captions:''},{id:'td2',number:2,title:'Mirasın Bedeli',video:'',captions:''},{id:'td3',number:3,title:'Ejderha Uyanıyor',video:'',captions:''}]},
+{id:'test-loststar',title:'Kayıp Yıldız',category:'Dram',poster:'star',description:'Gökyüzünden düşen gizemli bir ışık, küçük bir kasabada birbirinden uzak hayatları bir araya getirir. Tamamen hayal ürünü test yapımıdır.',episodes:[{id:'ls1',number:1,title:'Gökyüzünden Gelen',video:'',captions:''},{id:'ls2',number:2,title:'İlk İşaret',video:'',captions:''}]},
+{id:'test-time',title:'Zamanın Sırrı',category:'Gizem',poster:'time',description:'Eski bir saat, geçmişte saklanan sırları bugüne taşır. Her cevap yeni bir sorunun kapısını açar. Tamamen hayal ürünü test yapımıdır.',episodes:[{id:'ts1',number:1,title:'Duran Saat',video:'',captions:''},{id:'ts2',number:2,title:'Kırık Zaman',video:'',captions:''}]},
+{id:'test-emperor',title:'Göksel İmparatorun Dönüşü',category:'Tarihî',poster:'emperor',description:'İhanetle yıkılan bir hükümdar, sıradan bir bedende yeniden uyanır ve kaybettiği gücün izini sürer. Tamamen hayal ürünü test yapımıdır.',episodes:[{id:'ge1',number:1,title:'Son Mühür',video:'',captions:''},{id:'ge2',number:2,title:'Yeniden Doğuş',video:'',captions:''}]},
+{id:'test-seal',title:'Yedinci Mühür',category:'Fantastik',poster:'seal',description:'Kadim bir mühür kırıldığında, görünmeyen bir dünyanın kapıları aralanır. Tamamen hayal ürünü test yapımıdır.',episodes:[{id:'ys1',number:1,title:'Mührün Çağrısı',video:'',captions:''},{id:'ys2',number:2,title:'Gölgelerin Kapısı',video:'',captions:''}]}
+];
+saveDB();
+}
+let activeFilter='all',currentShow=null,currentEpisodeIndex=0,currentLang='tr';
 function loadDB(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.shows)?{shows:d.shows,favorites:Array.isArray(d.favorites)?d.favorites:[],history:Array.isArray(d.history)?d.history:[]}:{shows:[],favorites:[],history:[]}}catch(e){return{shows:[],favorites:[],history:[]}}}
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Tarayıcı kayıt alanına yazılamadı. Depolama alanını kontrol edin.')}}
 function id(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -351,10 +375,10 @@ function showView(name){$$('.view').forEach(v=>v.classList.remove('active'));$('
 function goHome(){stopVideo();showView('home')}
 function getShow(showId){return db.shows.find(s=>s.id===showId)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(s){return `<article class="show-card" data-open="${esc(s.id)}"><div class="poster">${s.poster?`<img src="${esc(s.poster)}" alt="${esc(s.title)} afişi" onerror="this.style.display='none'">`:'VIZORAMAX'}</div><div class="card-info"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div></div></article>`}
+function card(s){return `<article class="show-card" data-open="${esc(s.id)}"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div><div class="card-info"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div></div></article>`}
 function renderCatalog(){let q=$('#search').value.trim().toLocaleLowerCase('tr-TR');let list=db.shows.filter(s=>(activeFilter==='all'||s.category===activeFilter)&&(!q||(s.title+' '+s.category+' '+s.description).toLocaleLowerCase('tr-TR').includes(q)));$('#catalogGrid').innerHTML=list.map(card).join('');$('#emptyCatalog').style.display=list.length?'none':'block';bindCards()}
 function bindCards(){$$('[data-open]').forEach(el=>el.onclick=()=>openShow(el.dataset.open))}
-function openShow(showId){let s=getShow(showId);if(!s)return;stopVideo();currentShow=showId;let fav=db.favorites.includes(showId);$('#detailContent').innerHTML=`<div class="detail-layout"><div class="detail-poster">${s.poster?`<img src="${esc(s.poster)}" alt="${esc(s.title)} afişi">`:'<div class="poster">VIZORAMAX</div>'}</div><div class="detail"><div class="eyebrow">VIZORAMAX SHORT ORIGINAL</div><h1>${esc(s.title)}</h1><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div><p>${esc(s.description||'Bu yapım için açıklama henüz eklenmedi.')}</p><button class="btn ${fav?'gold':'ghost'}" id="favToggle">${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</button><h2 style="margin-top:30px">Bölümler</h2><div class="episode-list">${(s.episodes||[]).length?s.episodes.map((e,i)=>`<div class="episode"><div><strong>${Number(e.number)}. Bölüm — ${esc(e.title)}</strong><br><small>${e.video?'Video bağlantısı mevcut':'Video henüz eklenmedi'}</small></div><button class="btn ${e.video?'gold':'ghost'}" data-play="${i}" ${e.video?'':'disabled'}>İzle</button></div>`).join(''):'<div class="empty">Bu diziye henüz bölüm eklenmedi.</div>'}</div></div></div>`;
+function openShow(showId){let s=getShow(showId);if(!s)return;stopVideo();currentShow=showId;let fav=db.favorites.includes(showId);$('#detailContent').innerHTML=`<div class="detail-layout"><div class="detail-poster"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div></div><div class="detail"><div class="eyebrow">VIZORAMAX SHORT ORIGINAL</div><h1>${esc(s.title)}</h1><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div><p>${esc(s.description||'Bu yapım için açıklama henüz eklenmedi.')}</p><button class="btn ${fav?'gold':'ghost'}" id="favToggle">${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</button><h2 style="margin-top:30px">Bölümler</h2><div class="episode-list">${(s.episodes||[]).length?s.episodes.map((e,i)=>`<div class="episode"><div><strong>${Number(e.number)}. Bölüm — ${esc(e.title)}</strong><br><small>${e.video?'Video bağlantısı mevcut':'Video henüz eklenmedi'}</small></div><button class="btn ${e.video?'gold':'ghost'}" data-play="${i}" ${e.video?'':'disabled'}>İzle</button></div>`).join(''):'<div class="empty">Bu diziye henüz bölüm eklenmedi.</div>'}</div></div></div>`;
 $('#favToggle').onclick=()=>toggleFavorite(showId);$$('[data-play]').forEach(b=>b.onclick=()=>playEpisode(showId,Number(b.dataset.play)));showView('detail')}
 function toggleFavorite(showId){db.favorites=db.favorites.includes(showId)?db.favorites.filter(x=>x!==showId):[...db.favorites,showId];saveDB();openShow(showId);toast('Favori listen güncellendi.')}
 function stopVideo(){let v=$('#video');if(v){v.pause();v.removeAttribute('src');let t=$('#subtitleTrack');if(t)t.removeAttribute('src');v.load()}$('#playerView').classList.remove('player-fullscreen');$('#playPauseBtn').textContent='▶'}
