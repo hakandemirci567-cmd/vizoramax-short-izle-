@@ -10,7 +10,20 @@ Bu belge, mevcut statik ön yüzün gerçek bir yayın platformuna dönüştür�
 - Video oynatıcı, doğrudan erişilebilir video URL'si verilirse tarayıcıda oynatmayı dener. Video barındırma, dönüştürme, erişim yetkisi ve CDN altyapısı bağlı değildir.
 - Üyelik, VIP tahsilatı, reklam ağı, yapımcı hesabı ve gelir paylaşımı henüz etkin değildir.
 
-## 2. Önerilen ilk mimari
+## 2. Android ve iOS cihaz hedefi
+
+VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyecek şekilde tasarlanır. Telefon ve tablet ekranları temel alınır; web sitesi de masaüstü, Android Chrome ve iOS Safari üzerinde uyumlu çalışır.
+
+- **Tek hesap, ortak katalog:** Android, iPhone, iPad ve web aynı kullanıcı hesabını, içerik kataloğunu, favorileri ve izleme ilerlemesini kullanır.
+- **Tek merkezî backend:** Platformlara özel ayrı kullanıcı/veri sistemleri kurulmaz. Yetkilendirme, içerik, izleme geçmişi ve üyelik durumu ortak sunucu üzerinden yönetilir.
+- **Uygulama yaklaşımı:** Android ve iOS uygulamalarında ortak kod tabanlı çözüm ile ayrı yerel uygulama seçenekleri; performans, video oynatma, altyazı, erişilebilirlik, mağaza gereklilikleri ve bakım maliyeti karşılaştırılarak seçilir. Teknoloji henüz kesinleştirilmemiştir.
+- **Video deneyimi:** Dikey 9:16 oynatıcı, tam ekran, güvenilir devam etme, altyazı seçimi, ağ değişiminde toparlanma ve farklı ekran boyutlarına uyum her iki platformda test edilir.
+- **Cihaz özellikleri:** Güvenli oturum saklama, Android ve Apple bildirim altyapıları, uygulama bağlantıları (deep links), paylaşım menüsü ve güvenli geri dönüş davranışları planlanır.
+- **VIP ve mağaza ödemeleri:** Web, Google Play ve Apple App Store ödeme kuralları ayrı ayrı incelenir. Mobil uygulamalarda dijital üyelik satışı için ilgili mağazaların güncel faturalandırma ve uygulama inceleme kuralları uygulanır; mağaza dışı ödeme yönlendirmesi varsayılan olarak eklenmez.
+- **Gizlilik ve izinler:** Bildirim, takip/analitik ve kişisel veri izinleri gerektiği yerde açıkça istenir; uygulama gereksiz cihaz izinleri talep etmez.
+- **Kalite kontrol:** Gerçek Android cihazlarda ve iPhone/iPad üzerinde ekran, ses, video, altyazı, yön değişimi, erişilebilirlik, ağ koşulları ve uygulama yaşam döngüsü test edilir.
+
+## 3. Önerilen ilk mimari
 
 ### Web ön yüzü
 - Mevcut marka, tasarım dili ve mobil deneyim korunur.
