@@ -109,7 +109,7 @@ $('#nextEpisode').onclick=playNextEpisode;
 $('#video').addEventListener('ended',playNextEpisode);
 document.addEventListener('fullscreenchange',()=>{let on=!!document.fullscreenElement;$('#fullscreenBtn').textContent=on?'⤢':'⛶';if(on)$('#playerView').classList.add('player-fullscreen');else $('#playerView').classList.remove('player-fullscreen')});
 $('#video').addEventListener('timeupdate',updateVideoControls);
-$('#video').addEventListener('loadedmetadata',updateVideoControls);
+$('#video').addEventListener('loadedmetadata',()=>{updateVideoControls();let s=getShow(currentShow),ep=s?.episodes?.[currentEpisodeIndex];if(ep){let saved=Number(localStorage.getItem('vizoramax_resume_'+ep.id)||0);if(saved>8&&Number.isFinite($('#video').duration)&&saved<$('#video').duration-8){$('#video').currentTime=saved;toast('Önceki izleme konumundan devam ediliyor.')}}});
 $('#video').addEventListener('play',updateVideoControls);
 $('#video').addEventListener('pause',updateVideoControls);
 $('#playPauseBtn').onclick=()=>{let v=$('#video');if(v.paused)v.play().catch(()=>toast('Video başlatılamadı.'));else v.pause();updateVideoControls()};
