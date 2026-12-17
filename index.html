@@ -100,6 +100,20 @@ footer{border-top:1px solid var(--line);background:#050409;padding:30px 0 20px}.
  body header{height:88px}
 }
 
+
+/* Marka logosunu mobil ekranda daha baskın göster */
+@media(max-width:650px){
+ body header{height:228px!important}
+ body header .head{height:228px!important;min-height:228px!important}
+ body header .head>a{width:96vw!important;max-width:560px!important}
+ body header .head>a img.logo{width:96vw!important;max-width:560px!important;height:auto!important;max-height:210px!important;object-fit:contain!important}
+ body header .nav{top:228px!important}
+}
+@media(min-width:651px){
+ body header{height:112px!important}
+ body header .head>a img.logo{width:350px!important;max-height:104px!important}
+}
+
 </style>
 </head>
 <body>
