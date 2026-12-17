@@ -240,13 +240,71 @@ footer{background:linear-gradient(180deg,#08070d,#050408);border-top-color:#d9ad
 }
 @media(min-width:761px) and (max-width:1050px){.hero-copy{width:64%}.hero-art{inset:0 0 0 38%}}
 
+
+/* Marka kimliği: resmî ana logo merkezde ve büyük */
+.site-header{height:auto;min-height:0;background:linear-gradient(180deg,#050408 0%,#0b0811 100%);border-bottom:1px solid #d5a64b45;box-shadow:0 12px 36px #0009}
+.site-header .head{height:auto;display:block;position:relative;gap:0}
+.brand-top{min-height:174px;display:flex;align-items:center;justify-content:center;position:relative;padding:8px 120px}
+.brand-link{display:flex;align-items:center;justify-content:center;width:min(390px,48vw);line-height:0}
+.site-header .logo{display:block;width:100%;height:auto;max-height:none;object-fit:contain;transform:none;filter:drop-shadow(0 0 18px #9a51e82b) drop-shadow(0 5px 12px #e7ad4322)}
+.site-header .actions{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.site-header .nav{min-height:51px;display:flex;align-items:center;justify-content:center;gap:clamp(22px,4vw,55px);border-top:1px solid #ffffff10}
+.site-header .nav a{font-size:12px;font-weight:750;letter-spacing:.5px;padding:15px 2px;color:#ded5e6}
+.site-header .nav a:hover{color:#ffe2a0}
+.site-header .nav a:after{content:"";display:block;height:2px;width:0;margin:7px auto -9px;background:linear-gradient(90deg,#f4c45e,#9253ef);transition:width .2s}
+.site-header .nav a:hover:after{width:100%}
+.hero{border-color:#d9ad5570;box-shadow:0 25px 75px #000a,0 0 45px #8d4be814}
+.hero-art{background:radial-gradient(ellipse at 60% 45%,#9d55f455,transparent 42%),radial-gradient(ellipse at 70% 65%,#f4c45e35,transparent 46%),conic-gradient(from 210deg at 55% 48%,transparent,#f5bd3835,transparent,#8d4be866,transparent)}
+.hero-art:after{content:"";right:0;top:0;transform:none;font-size:0;letter-spacing:0;text-shadow:none}
+.hero-art:before{content:"";position:absolute;width:min(35vw,430px);aspect-ratio:1;right:8%;top:50%;transform:translateY(-50%);border:1px solid #f4c45e55;border-radius:50%;box-shadow:0 0 0 18px #f4c45e0b,0 0 0 48px #9253ef0b,0 0 85px #9253ef35,inset 0 0 75px #9253ef1c}
+.section h2{letter-spacing:-.7px}
+.show-card{border-color:#ffffff20;background:linear-gradient(180deg,#1a1522,#0e0b13);box-shadow:0 12px 28px #0005}
+.show-card:hover{border-color:#f4c45eaa;box-shadow:0 20px 45px #000a,0 0 24px #9253ef19}
+.poster{background:radial-gradient(ellipse at 50% 28%,#69417a,#201528 57%,#0b0910)}
+.poster-placeholder{font-size:0}
+.poster-placeholder:after{content:"VIZORAMAX SHORT";font-size:10px;letter-spacing:2px;color:#f4d58f}
+.detail-layout{gap:clamp(22px,4vw,52px)}
+.detail-poster{border:1px solid #d9ad5555;box-shadow:0 20px 45px #0008}
+.detail h1{letter-spacing:-1px}
+.episode{border-radius:12px;border-color:#ffffff20;background:linear-gradient(110deg,#191421,#100d16)}
+.player-frame{border-color:#d9ad5577;box-shadow:0 20px 65px #000c,0 0 35px #9253ef19}
+.player-tag{border-color:#e6bd6b77;color:#ffe4a6}
+.panel,.plan,.promo,.vip,.app-row{border-color:#d9ad5540}
+@media(max-width:1050px){.brand-top{min-height:158px}.brand-link{width:min(350px,50vw)}.site-header .nav{gap:24px}}
+@media(max-width:760px){
+ .site-header{height:auto;min-height:0}
+ .site-header .head{width:100%}
+ .brand-top{min-height:158px;padding:8px 58px}
+ .brand-link{width:min(285px,76vw)}
+ .site-header .actions{right:13px;top:14px;transform:none;gap:6px}
+ .site-header .search{width:36px;height:36px;min-width:36px;background:#17121e;border-color:#d9ad5544}
+ .site-header .actions #menu{display:inline-grid;width:36px;height:36px}
+ .site-header .actions #profile{display:none}
+ .site-header .actions .btn{display:none}
+ .site-header .nav{display:none;position:absolute;top:158px;left:0;right:0;z-index:60;align-items:stretch;flex-direction:column;gap:0;padding:10px 20px 15px;border-top:1px solid #d9ad5533;border-bottom:1px solid #ffffff20;background:#100d17}
+ .site-header .nav.open{display:flex}
+ .site-header .nav a{padding:12px 5px;border-bottom:1px solid #ffffff0c}
+ .site-header .nav a:after{display:none}
+ .hero{min-height:485px;margin-top:12px}
+ .hero-art{inset:0 0 22% 0}
+ .hero-art:before{width:min(70vw,300px);right:50%;top:36%;transform:translate(50%,-50%)}
+ .hero-art:after{display:none}
+ .hero-copy{padding:30px 22px 28px}
+ .detail-layout{grid-template-columns:minmax(105px,34%) 1fr;gap:15px}
+ .detail h1{font-size:25px}
+ .detail p{font-size:12px}
+ .episode{padding:11px;gap:8px}
+ .player-heading{gap:10px}
+}
+@media(max-width:390px){.brand-link{width:260px}.brand-top{padding-inline:50px}.site-header .actions{right:9px}.site-header .search{display:none}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap head">
-<a href="#" data-home><img class="logo" src="logo.png" alt="VizoraMax Short"></a>
+<header class="site-header"><div class="wrap head">
+<div class="brand-top"><a class="brand-link" href="#" data-home><img class="logo" src="logo.png" alt="VizoraMax Short — Her hikâye bir dünyadır"></a>
+<div class="actions"><label class="search">⌕<input id="search" placeholder="Dizi ara..." aria-label="Dizi ara"></label><button class="round mobile" id="menu" aria-label="Menü">☰</button><button class="round" id="profile" aria-label="Profil">♙</button><button class="btn gold" id="login">Giriş Yap</button></div></div>
 <nav class="nav" id="nav"><a href="#" data-home>Ana Sayfa</a><a href="#catalog" data-catalog>Keşfet</a><a href="#categories" data-categories>Kategoriler</a><a href="#vip" data-vip>VIP</a><a href="#app" data-app>Uygulamayı İndir</a></nav>
-<div class="actions"><label class="search">⌕<input id="search" placeholder="Dizi ara..." aria-label="Dizi ara"></label><button class="round mobile" id="menu" aria-label="Menü">☰</button><button class="round" id="profile" aria-label="Profil">♙</button><button class="btn gold" id="login">Giriş Yap</button></div>
 </div></header>
 <main class="wrap">
 <div id="homeView" class="view active">
