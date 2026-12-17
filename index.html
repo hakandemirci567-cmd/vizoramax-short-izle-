@@ -1,548 +1,106 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08070d">
-<meta name="description" content="VizoraMax Short – Her hikâye bir dünyadır. Dikey dizilerin yeni adresi.">
-<title>VizoraMax Short | Her Hikâye Bir Dünyadır</title>
-
+<meta name="description" content="VizoraMax Short — Her hikâye bir dünyadır.">
+<title>VizoraMax Short</title>
 <style>
-:root{
-  --zemin:#08070d;
-  --panel:#15121d;
-  --panel2:#1d1828;
-  --altin:#f5b82e;
-  --mor:#751bdb;
-  --metin:#f8f5fc;
-  --soluk:#aaa3b5;
-  --kenar:rgba(255,255,255,.09);
-  --genislik:1380px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--zemin);color:var(--metin);
-  font-family:Inter,Arial,sans-serif;line-height:1.5;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-.ust{
-  position:sticky;top:0;z-index:50;
-  background:rgba(8,7,13,.94);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--kenar);
-}
-.ust-ic{
-  max-width:var(--genislik);margin:auto;padding:12px 26px;
-  display:flex;align-items:center;gap:28px;min-height:78px;
-}
-.logo{width:190px;height:auto;object-fit:contain;flex-shrink:0}
-.gezinme{display:flex;align-items:center;gap:25px;flex:1}
-.gezinme a{font-size:13px;color:#c9c3d0;transition:.2s}
-.gezinme a:hover,.gezinme a.aktif{color:var(--altin)}
-.ust-sag{display:flex;align-items:center;gap:12px}
-.arama-kutu{
-  display:flex;align-items:center;gap:8px;
-  background:#17131f;border:1px solid var(--kenar);
-  border-radius:30px;padding:9px 13px;width:190px;
-}
-.arama-kutu input{
-  width:100%;background:transparent;border:0;outline:0;
-  color:white;font-size:12px;min-width:0;
-}
-.arama-kutu input::placeholder{color:#888}
-.ikon-dugme{
-  border:1px solid var(--kenar);background:#17131f;color:white;
-  border-radius:50%;width:39px;height:39px;
-}
-.dugme{
-  border:0;border-radius:8px;padding:11px 19px;
-  font-weight:750;font-size:12px;transition:.2s;
-}
-.dugme:hover{transform:translateY(-2px);filter:brightness(1.1)}
-.dugme-altin{background:linear-gradient(110deg,#f8cf69,#e6a51c);color:#17100a}
-.dugme-mor{background:linear-gradient(110deg,#8c36ef,#5b13b5);color:white}
-.dugme-seffaf{background:#ffffff0d;border:1px solid #ffffff25;color:white}
-.mobil-menu{display:none}
-main{max-width:var(--genislik);margin:auto;padding:0 26px}
-.ust-bilgi{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:17px 0;color:var(--soluk);font-size:11px;
-}
-.durum{display:flex;align-items:center;gap:8px}
-.durum-nokta{width:7px;height:7px;border-radius:50%;background:var(--altin);box-shadow:0 0 12px var(--altin)}
-.vitrin{
-  min-height:440px;border:1px solid rgba(245,184,46,.2);
-  border-radius:18px;overflow:hidden;position:relative;
-  display:flex;align-items:center;
-  background:
-    radial-gradient(ellipse at 80% 45%,rgba(117,27,219,.35),transparent 42%),
-    radial-gradient(ellipse at 70% 100%,rgba(245,184,46,.13),transparent 38%),
-    linear-gradient(115deg,#17111f 0%,#0c0912 55%,#1a1028 100%);
-}
-.vitrin:before{
-  content:"";position:absolute;inset:0;opacity:.23;
-  background-image:linear-gradient(120deg,transparent 45%,#f5b82e22 46%,transparent 47%),
-  radial-gradient(circle at 75% 40%,#ffffff20 1px,transparent 2px);
-  background-size:100% 100%,32px 32px;
-}
-.vitrin-icerik{position:relative;z-index:1;padding:55px 6%;max-width:650px}
-.etiket{
-  color:var(--altin);font-size:10px;letter-spacing:3px;
-  font-weight:800;text-transform:uppercase;
-}
-.vitrin h1{font-size:clamp(36px,5vw,65px);line-height:1.04;margin:18px 0 15px;letter-spacing:-2px}
-.vitrin p{max-width:480px;color:#c4bdce;font-size:14px;line-height:1.8}
-.vitrin-dugmeler{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
-.vitrin-imza{
-  position:absolute;right:7%;bottom:35px;text-align:right;
-  color:#ffffff20;font-size:clamp(48px,9vw,112px);
-  font-weight:900;letter-spacing:-7px;pointer-events:none;
-}
-.bolum{padding:38px 0 5px}
-.bolum-baslik{
-  display:flex;justify-content:space-between;align-items:end;
-  gap:16px;margin-bottom:18px;
-}
-.bolum-baslik h2{font-size:21px;margin:0;letter-spacing:-.5px}
-.bolum-baslik p{margin:5px 0 0;color:var(--soluk);font-size:12px}
-.hepsini-gor{color:var(--altin);font-size:11px;font-weight:700}
-.kategori-listesi{display:flex;gap:10px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}
-.kategori-listesi::-webkit-scrollbar{display:none}
-.kategori{
-  white-space:nowrap;padding:10px 17px;border-radius:30px;
-  color:#c9c2d2;background:#17131f;border:1px solid var(--kenar);
-  font-size:11px;
-}
-.kategori.secili{background:var(--altin);color:#17100a;border-color:var(--altin);font-weight:800}
-.yakinda-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
-}
-.yakinda-kart{
-  min-height:210px;position:relative;overflow:hidden;
-  border-radius:13px;border:1px solid var(--kenar);
-  padding:24px;background:linear-gradient(135deg,#1b1426,#100d16);
-}
-.yakinda-kart:nth-child(2){background:linear-gradient(135deg,#211a12,#100d16)}
-.yakinda-kart:nth-child(3){background:linear-gradient(135deg,#171b29,#100d16)}
-.yakinda-kart:after{
-  content:"";position:absolute;width:180px;height:180px;border-radius:50%;
-  right:-65px;bottom:-95px;border:1px solid #f5b82e38;
-  box-shadow:0 0 0 20px #f5b82e08,0 0 0 45px #751bdb0b;
-}
-.kart-numara{color:var(--altin);font-size:10px;letter-spacing:2px;font-weight:800}
-.yakinda-kart h3{font-size:20px;margin:17px 0 6px;position:relative;z-index:1}
-.yakinda-kart p{font-size:11px;color:var(--soluk);max-width:250px;position:relative;z-index:1}
-.yakinda-etiket{
-  display:inline-block;margin-top:13px;padding:6px 10px;
-  border:1px solid #f5b82e55;border-radius:4px;color:var(--altin);
-  font-size:9px;letter-spacing:1px;font-weight:800;
-}
-.bilgi-seridi{
-  margin-top:40px;padding:27px;border-radius:14px;
-  border:1px solid var(--kenar);
-  background:linear-gradient(100deg,#17121f,#100d16);
-  display:flex;align-items:center;justify-content:space-between;gap:20px;
-}
-.bilgi-seridi h2{font-size:19px;margin:0 0 5px}
-.bilgi-seridi p{font-size:12px;color:var(--soluk);margin:0}
-.vip-alan{
-  margin-top:45px;padding:35px;border-radius:16px;
-  border:1px solid #f5b82e55;
-  background:radial-gradient(ellipse at 90% 10%,#751bdb35,transparent 45%),#15111c;
-}
-.vip-ust{display:flex;justify-content:space-between;gap:20px;align-items:center}
-.vip-ust h2{font-size:25px;margin:0}
-.vip-ust p{font-size:12px;color:var(--soluk);margin:7px 0}
-.vip-etiket{color:var(--altin);font-size:10px;letter-spacing:2px;font-weight:900}
-.vip-planlar{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:23px}
-.vip-plan{
-  border:1px solid var(--kenar);background:#0e0b14;
-  padding:20px;border-radius:10px;
-}
-.vip-plan h3{font-size:13px;margin:0 0 8px}
-.vip-fiyat{font-size:27px;font-weight:850;color:var(--altin)}
-.vip-plan small{display:block;color:var(--soluk);font-size:10px;margin-top:5px}
-.vip-plan .dugme{width:100%;margin-top:17px}
-.uygulama{
-  display:flex;align-items:center;gap:22px;padding:30px 0;
-}
-.uygulama img{width:78px;height:78px;border-radius:17px;border:1px solid #f5b82e55}
-.uygulama h2{font-size:18px;margin:0 0 5px}
-.uygulama p{font-size:11px;color:var(--soluk);margin:0 0 13px}
-.magaza-dugmeleri{display:flex;gap:9px;flex-wrap:wrap}
-.alt{
-  border-top:1px solid var(--kenar);margin-top:30px;
-  background:#07060b;
-}
-.alt-ic{max-width:var(--genislik);margin:auto;padding:35px 26px 22px}
-.alt-ust{display:flex;justify-content:space-between;gap:25px;align-items:start}
-.alt-logo{width:160px}
-.alt p{font-size:11px;color:var(--soluk);max-width:390px}
-.alt-linkler{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#c5bdcf}
-.alt-linkler a:hover{color:var(--altin)}
-.telif{border-top:1px solid var(--kenar);margin-top:25px;padding-top:17px;color:#716b7b;font-size:10px}
-.modal-arka{
-  display:none;position:fixed;inset:0;z-index:100;
-  background:#000b;backdrop-filter:blur(7px);
-  align-items:center;justify-content:center;padding:18px;
-}
-.modal-arka.acik{display:flex}
-.modal{
-  width:min(420px,100%);background:#17131f;
-  border:1px solid #ffffff20;border-radius:15px;padding:27px;
-  position:relative;box-shadow:0 25px 90px #000b;
-}
-.modal-kapat{
-  position:absolute;right:15px;top:12px;background:none;
-  border:0;color:white;font-size:24px;
-}
-.modal h2{font-size:22px;margin:0 0 8px}
-.modal p{color:var(--soluk);font-size:12px}
-.modal input{
-  width:100%;padding:13px;margin:7px 0;border-radius:7px;
-  border:1px solid var(--kenar);background:#0c0a11;color:white;outline:0;
-}
-.modal input:focus{border-color:var(--altin)}
-.modal .dugme{width:100%;margin-top:12px}
-.uyari{font-size:10px!important;color:#8e8799!important;margin-top:13px}
-.toast{
-  position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
-  opacity:0;pointer-events:none;z-index:150;
-  background:#211a2b;border:1px solid #f5b82e66;color:white;
-  padding:12px 18px;border-radius:8px;font-size:12px;transition:.25s;
-}
-.toast.goster{opacity:1;transform:translate(-50%,0)}
-@media(max-width:850px){
-  .ust-ic{gap:13px;padding:10px 17px}
-  .logo{width:150px}
-  .gezinme{gap:13px}
-  .gezinme a{font-size:11px}
-  .arama-kutu{width:145px}
-  main{padding:0 17px}
-}
-@media(max-width:650px){
-  .ust-ic{min-height:65px;justify-content:space-between}
-  .logo{width:145px}
-  .gezinme{
-    display:none;position:absolute;top:65px;left:0;right:0;
-    background:#100d16;padding:18px;flex-direction:column;
-    align-items:stretch;border-bottom:1px solid var(--kenar);
-  }
-  .gezinme.acik{display:flex}
-  .gezinme a{font-size:13px;padding:7px}
-  .mobil-menu{display:block}
-  .ust-sag{gap:7px}
-  .arama-kutu{width:38px;padding:9px}
-  .arama-kutu input{display:none}
-  .ust-bilgi{font-size:9px}
-  .vitrin{min-height:410px}
-  .vitrin-icerik{padding:35px 23px}
-  .vitrin h1{font-size:39px}
-  .vitrin p{font-size:12px}
-  .vitrin-imza{font-size:60px;right:15px;bottom:20px}
-  .bolum{padding-top:30px}
-  .bolum-baslik h2{font-size:18px}
-  .yakinda-grid{grid-template-columns:1fr;gap:11px}
-  .yakinda-kart{min-height:165px}
-  .bilgi-seridi{align-items:flex-start;flex-direction:column;padding:22px}
-  .vip-alan{padding:23px 18px}
-  .vip-ust{align-items:flex-start;flex-direction:column}
-  .vip-ust h2{font-size:22px}
-  .vip-planlar{grid-template-columns:1fr}
-  .uygulama{align-items:flex-start}
-  .uygulama img{width:62px;height:62px}
-  .alt-ust{flex-direction:column}
-  .alt-linkler{gap:13px}
-}
+:root{--bg:#08070d;--panel:#15121d;--panel2:#20192b;--gold:#f5b82e;--purple:#751bdb;--text:#f8f5fc;--muted:#aaa3b5;--line:#ffffff17;--max:1400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}.wrap{width:min(var(--max),100% - 40px);margin:auto}
+header{position:sticky;top:0;z-index:30;background:#08070df2;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.head{min-height:76px;display:flex;align-items:center;gap:26px}.logo{width:190px;max-height:62px;object-fit:contain}.nav{display:flex;align-items:center;gap:22px;flex:1}.nav a,.footlinks a{font-size:12px;color:#c9c3d0}.nav a:hover,.footlinks a:hover{color:var(--gold)}
+.actions{display:flex;gap:9px;align-items:center}.btn{border:0;border-radius:8px;padding:11px 17px;font-weight:750;font-size:12px;transition:.2s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.gold{background:linear-gradient(110deg,#f8cf69,#e6a51c);color:#17100a}.purple{background:linear-gradient(110deg,#8c36ef,#5b13b5);color:white}.ghost{background:#ffffff0c;border:1px solid var(--line);color:white}.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#17131f;color:white}.mobile{display:none}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#17131f;border-radius:30px;padding:9px 13px;width:190px}.search input{width:100%;min-width:0;background:none;border:0;outline:0;color:white;font-size:12px}.search input::placeholder{color:#91899b}
+main{padding-bottom:35px}.hero{margin:22px 0 38px;min-height:430px;position:relative;overflow:hidden;border:1px solid #f5b82e33;border-radius:18px;display:flex;align-items:center;background:radial-gradient(ellipse at 82% 35%,#751bdb55,transparent 40%),radial-gradient(ellipse at 75% 100%,#f5b82e20,transparent 40%),linear-gradient(110deg,#191222,#0c0912 60%,#1c1128)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff05);pointer-events:none}.hero-copy{padding:55px 6%;max-width:680px;position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:900}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-2px;margin:17px 0}.hero p{color:#c7c0d0;max-width:500px;line-height:1.8}.hero-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.hero-mark{position:absolute;right:5%;bottom:25px;font-size:clamp(50px,10vw,125px);font-weight:950;letter-spacing:-8px;color:#ffffff12}
+.section{margin:36px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section h2{font-size:22px;margin:0;letter-spacing:-.5px}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}.subtle{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:1.5px}
+.filters{display:flex;gap:9px;overflow:auto;padding:3px 0 13px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{white-space:nowrap;padding:9px 16px;border-radius:25px;border:1px solid var(--line);background:#17131f;color:#c9c2d2;font-size:11px}.chip.active{background:var(--gold);color:#17100a;border-color:var(--gold);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}.show-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}.show-card:hover{transform:translateY(-4px);border-color:#f5b82e66}.poster{aspect-ratio:3/4;background:linear-gradient(145deg,#261c35,#100d16);display:grid;place-items:center;color:#f5b82e;font-weight:900;font-size:13px;letter-spacing:2px;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover}.card-info{padding:12px}.card-info h3{font-size:14px;margin:0 0 5px}.meta{font-size:10px;color:var(--muted)}.empty{border:1px dashed #ffffff2c;background:#100d16;border-radius:13px;padding:38px 20px;text-align:center;color:var(--muted)}.empty strong{display:block;color:white;font-size:16px;margin-bottom:6px}.empty .btn{margin-top:15px}
+.promo{padding:27px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(100deg,#191321,#100d16);display:flex;align-items:center;justify-content:space-between;gap:20px}.promo h2{font-size:20px;margin:0 0 5px}.promo p{font-size:12px;color:var(--muted);margin:0}
+.vip{padding:32px;border:1px solid #f5b82e55;border-radius:16px;background:radial-gradient(ellipse at 90% 5%,#751bdb3d,transparent 45%),#15111c}.plans{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:22px}.plan{padding:20px;border-radius:10px;background:#0e0b14;border:1px solid var(--line)}.plan h3{margin:0 0 8px;font-size:14px}.price{font-size:29px;color:var(--gold);font-weight:900}.plan small{display:block;color:var(--muted);font-size:10px}.plan .btn{width:100%;margin-top:16px}
+.app-row{display:flex;align-items:center;gap:20px}.app-row img{width:76px;height:76px;border-radius:17px;border:1px solid #f5b82e55}.app-row h2{font-size:19px;margin:0 0 4px}.app-row p{font-size:11px;color:var(--muted);margin:0 0 12px}.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);background:#07060b;padding:32px 0 20px}.foot{display:flex;justify-content:space-between;gap:25px;align-items:start}.foot-logo{width:160px}.foot p{font-size:11px;color:var(--muted);max-width:400px}.footlinks{display:flex;gap:18px;flex-wrap:wrap}.copyright{border-top:1px solid var(--line);padding-top:16px;margin-top:25px;color:#777080;font-size:10px}
+.view{display:none;padding:25px 0 50px}.view.active{display:block}.back{margin-bottom:18px}.detail-layout{display:grid;grid-template-columns:260px 1fr;gap:28px}.detail-poster{aspect-ratio:3/4;border-radius:13px;background:linear-gradient(145deg,#261c35,#100d16);overflow:hidden}.detail-poster img{width:100%;height:100%;object-fit:cover}.detail h1{font-size:34px;margin:5px 0}.detail p{color:var(--muted);max-width:700px}.episode-list{display:grid;gap:9px;margin-top:20px}.episode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:9px}.episode small{color:var(--muted)}.player{width:min(430px,100%);margin:15px auto;background:#000;border-radius:12px;overflow:hidden}.player video{display:block;width:100%;max-height:75vh;background:#000}.player-note{font-size:11px;color:var(--muted);text-align:center}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.panel h3{margin:0 0 15px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:11px;color:#c9c2d2}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0d0a13;color:white;outline:0}.field textarea{min-height:75px;resize:vertical}.admin-list{display:grid;gap:8px}.admin-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px;background:#0d0a13;border-radius:8px;font-size:12px}
+.modal-bg{display:none;position:fixed;inset:0;z-index:60;background:#000c;backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px}.modal-bg.open{display:flex}.modal{width:min(430px,100%);background:#17131f;border:1px solid #ffffff22;border-radius:14px;padding:26px;position:relative}.modal h2{margin:0 0 8px}.modal p{font-size:12px;color:var(--muted)}.close{position:absolute;right:14px;top:10px;border:0;background:none;color:white;font-size:25px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211a2b;border:1px solid #f5b82e77;border-radius:8px;padding:12px 18px;z-index:90;font-size:12px;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.head{gap:15px}.logo{width:155px}.nav{gap:13px}}
+@media(max-width:650px){.wrap{width:calc(100% - 28px)}.head{min-height:66px;justify-content:space-between}.logo{width:140px}.mobile{display:inline-block}.nav{display:none;position:absolute;top:66px;left:0;right:0;background:#100d16;padding:15px 22px;flex-direction:column;align-items:stretch;border-bottom:1px solid var(--line)}.nav.open{display:flex}.nav a{padding:7px}.search{width:39px;padding:9px}.search input{display:none}.actions{gap:6px}.actions .btn{padding:9px 11px}.hero{min-height:400px}.hero-copy{padding:35px 22px}.hero h1{font-size:42px}.hero p{font-size:12px}.hero-mark{font-size:57px;right:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-info{padding:9px}.card-info h3{font-size:12px}.section h2{font-size:19px}.promo{align-items:flex-start;flex-direction:column;padding:21px}.vip{padding:22px 17px}.plans{grid-template-columns:1fr}.app-row{align-items:flex-start}.app-row img{width:62px;height:62px}.foot{flex-direction:column}.detail-layout{grid-template-columns:1fr}.detail-poster{width:170px}.detail h1{font-size:27px}.admin-grid{grid-template-columns:1fr}.episode{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
-
 <body>
-
-<header class="ust">
-  <div class="ust-ic">
-    <a href="#" aria-label="VizoraMax Short ana sayfa">
-      <img class="logo" src="logo.png" alt="VizoraMax Short">
-    </a>
-
-    <nav class="gezinme" id="gezinme">
-      <a class="aktif" href="#ana-sayfa">Ana Sayfa</a>
-      <a href="#kesfet">Keşfet</a>
-      <a href="#kategoriler">Kategoriler</a>
-      <a href="#vip">VIP</a>
-      <a href="#uygulama">Uygulamayı İndir</a>
-    </nav>
-
-    <div class="ust-sag">
-      <label class="arama-kutu">
-        <span>⌕</span>
-        <input id="arama" type="search" placeholder="Dizi ara..." aria-label="Dizi ara">
-      </label>
-      <button class="ikon-dugme mobil-menu" id="menuDugme" aria-label="Menüyü aç">☰</button>
-      <button class="dugme dugme-seffaf" id="girisDugme">Giriş Yap</button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <div class="ust-bilgi">
-    <div class="durum"><span class="durum-nokta"></span> VIZORAMAX SHORT</div>
-    <div>HER HİKÂYE BİR DÜNYADIR.</div>
-  </div>
-
-  <section class="vitrin" id="ana-sayfa">
-    <div class="vitrin-icerik">
-      <div class="etiket">YENİ NESİL DİKEY DİZİ DENEYİMİ</div>
-      <h1>Her hikâye<br>bir dünyadır.</h1>
-      <p>
-        Büyük hikâyeler, kısa bölümler ve güçlü duygular...
-        Dikey dizi dünyasına VizoraMax Short ile adım at.
-      </p>
-      <div class="vitrin-dugmeler">
-        <a href="#kesfet" class="dugme dugme-altin">Dünyayı Keşfet</a>
-        <a href="#vip" class="dugme dugme-seffaf">VIP Ayrıcalıklarını Gör</a>
-      </div>
-    </div>
-    <div class="vitrin-imza">VIZORA</div>
-  </section>
-
-  <section class="bolum" id="kesfet">
-    <div class="bolum-baslik">
-      <div>
-        <h2>VizoraMax Dünyası</h2>
-        <p>Yeni hikâyeler ve özel yapımlar için hazırlıklar sürüyor.</p>
-      </div>
-      <span class="hepsini-gor">ORİJİNAL DÜNYALAR</span>
-    </div>
-
-    <div class="yakinda-grid" id="icerikGrid">
-      <article class="yakinda-kart" data-kategori="fantastik">
-        <div class="kart-numara">VIZORAMAX ORIGINALS · 01</div>
-        <h3>Yeni Dünyalar</h3>
-        <p>Fantastik evrenler ve unutulmaz yolculuklar için hazırlıklarımız sürüyor.</p>
-        <span class="yakinda-etiket">YAKINDA</span>
-      </article>
-
-      <article class="yakinda-kart" data-kategori="dram">
-        <div class="kart-numara">VIZORAMAX ORIGINALS · 02</div>
-        <h3>Güçlü Hikâyeler</h3>
-        <p>Duygusu, karakterleri ve sürprizleriyle akılda kalacak hikâyeler.</p>
-        <span class="yakinda-etiket">YAKINDA</span>
-      </article>
-
-      <article class="yakinda-kart" data-kategori="aksiyon">
-        <div class="kart-numara">VIZORAMAX ORIGINALS · 03</div>
-        <h3>Yeni Maceralar</h3>
-        <p>Gerilim, mücadele ve heyecan dolu yeni yapımlar üzerinde çalışıyoruz.</p>
-        <span class="yakinda-etiket">YAKINDA</span>
-      </article>
-    </div>
-  </section>
-
-  <section class="bolum" id="kategoriler">
-    <div class="bolum-baslik">
-      <div>
-        <h2>Kategoriler</h2>
-        <p>VizoraMax Short içerik dünyasının türleri.</p>
-      </div>
-    </div>
-    <div class="kategori-listesi" id="kategoriListesi">
-      <button class="kategori secili" data-filtre="tum">Tümü</button>
-      <button class="kategori" data-filtre="dram">Dram</button>
-      <button class="kategori" data-filtre="aksiyon">Aksiyon</button>
-      <button class="kategori" data-filtre="fantastik">Fantastik</button>
-      <button class="kategori" data-filtre="romantik">Romantik</button>
-      <button class="kategori" data-filtre="tarih">Tarihî</button>
-      <button class="kategori" data-filtre="gizem">Gizem</button>
-      <button class="kategori" data-filtre="intikam">İntikam</button>
-    </div>
-  </section>
-
-  <section class="bilgi-seridi">
-    <div>
-      <h2>Bir sonraki hikâyene hazır mısın?</h2>
-      <p>VizoraMax Short'un yeni içeriklerini takip et. Yeni dünyalar çok yakında burada.</p>
-    </div>
-    <button class="dugme dugme-altin" id="kesfetDugme">Keşfet</button>
-  </section>
-
-  <section class="vip-alan" id="vip">
-    <div class="vip-ust">
-      <div>
-        <div class="vip-etiket">VIZORAMAX SHORT VIP</div>
-        <h2>Hikâyeni reklamsız yaşa.</h2>
-        <p>VIP üyelik planlarını incele. Reklamsız izleme ayrıcalığına hazırlan.</p>
-      </div>
-      <div class="vip-etiket">PREMIUM EXPERIENCE</div>
-    </div>
-
-    <div class="vip-planlar">
-      <article class="vip-plan">
-        <h3>Aylık VIP</h3>
-        <div class="vip-fiyat">599 TL</div>
-        <small>Aylık üyelik planı</small>
-        <button class="dugme dugme-seffaf vipBilgi">Planı İncele</button>
-      </article>
-      <article class="vip-plan">
-        <h3>Yıllık VIP</h3>
-        <div class="vip-fiyat">5.990 TL</div>
-        <small>Yıllık üyelik planı</small>
-        <button class="dugme dugme-altin vipBilgi">Planı İncele</button>
-      </article>
-    </div>
-  </section>
-
-  <section class="bolum" id="uygulama">
-    <div class="uygulama">
-      <img src="app-icon.png" alt="VizoraMax Short uygulama ikonu">
-      <div>
-        <h2>VizoraMax Short cebinde.</h2>
-        <p>Mobil uygulama mağaza yayınları tamamlandığında buradan ulaşabileceksin.</p>
-        <div class="magaza-dugmeleri">
-          <button class="dugme dugme-seffaf magazaBilgi">Google Play</button>
-          <button class="dugme dugme-seffaf magazaBilgi">Apple App Store</button>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="alt">
-  <div class="alt-ic">
-    <div class="alt-ust">
-      <div>
-        <img class="alt-logo" src="logo.png" alt="VizoraMax Short">
-        <p>Yeni nesil dikey dizi deneyimi. Her hikâye bir dünyadır.</p>
-      </div>
-      <nav class="alt-linkler">
-        <a href="#ana-sayfa">Ana Sayfa</a>
-        <a href="#kesfet">Keşfet</a>
-        <a href="#vip">VIP</a>
-        <a href="#uygulama">Uygulama</a>
-        <a href="#" id="iletisim">İletişim</a>
-      </nav>
-    </div>
-    <div class="telif">
-      © <span id="yil"></span> VizoraMax Short. Tüm hakları saklıdır.
-    </div>
-  </div>
-</footer>
-
-<div class="modal-arka" id="girisModal">
-  <div class="modal">
-    <button class="modal-kapat" id="modalKapat" aria-label="Kapat">×</button>
-    <h2>VizoraMax Short</h2>
-    <p>Üyelik sistemi hazırlanıyor. Gerçek hesap oluşturma bu sürümde henüz etkin değil.</p>
-    <input type="email" placeholder="E-posta adresin" disabled>
-    <input type="password" placeholder="Şifren" disabled>
-    <button class="dugme dugme-altin" id="modalTamam">Tamam</button>
-    <p class="uyari">Bu ekran yalnızca arayüz ön izlemesidir. Henüz hesap veya parola kaydetmez.</p>
-  </div>
+<header><div class="wrap head">
+<a href="#" data-home><img class="logo" src="logo.png" alt="VizoraMax Short"></a>
+<nav class="nav" id="nav"><a href="#" data-home data-t="home">Ana Sayfa</a><a href="#catalog" data-catalog data-t="discover">Keşfet</a><a href="#categories" data-categories data-t="categories">Kategoriler</a><a href="#vip" data-vip>VIP</a><a href="#app" data-app>Uygulamayı İndir</a></nav>
+<div class="actions"><label class="search">⌕<input id="search" placeholder="Dizi ara..." aria-label="Dizi ara"></label><button class="round mobile" id="menu" aria-label="Menü">☰</button><button class="btn ghost" id="lang">EN</button><button class="btn gold" id="login">Giriş Yap</button></div>
+</div></header>
+<main class="wrap">
+<div id="homeView" class="view active">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">YENİ NESİL DİKEY DİZİ DENEYİMİ</div><h1>Her hikâye<br>bir dünyadır.</h1><p>Büyük hikâyeler, kısa bölümler ve güçlü duygular. Dikey dizi dünyasına VizoraMax Short ile adım at.</p><div class="hero-buttons"><button class="btn gold" data-catalog>Dünyayı Keşfet</button><button class="btn ghost" data-vip>VIP Ayrıcalıkları</button></div></div><div class="hero-mark">VIZORA</div></section>
+<section class="section" id="catalog"><div class="section-head"><div><h2 data-t="catalogTitle">Dizi Kataloğu</h2><p data-t="catalogDesc">VizoraMax Short yapımlarını keşfet.</p></div><span class="subtle">VIZORAMAX ORIGINALS</span></div>
+<div class="filters" id="filters"><button class="chip active" data-filter="all">Tümü</button><button class="chip" data-filter="Dram">Dram</button><button class="chip" data-filter="Aksiyon">Aksiyon</button><button class="chip" data-filter="Fantastik">Fantastik</button><button class="chip" data-filter="Romantik">Romantik</button><button class="chip" data-filter="Tarihî">Tarihî</button><button class="chip" data-filter="Gizem">Gizem</button><button class="chip" data-filter="İntikam">İntikam</button></div>
+<div id="catalogGrid" class="grid"></div><div id="emptyCatalog" class="empty"><strong>İlk özgün dizilerimiz hazırlanıyor.</strong>Yayın takvimi açıklandığında diziler ve bölümler burada görünecek.</div>
+</section>
+<section class="section"><div class="promo"><div><h2>Bir sonraki hikâyene hazır mısın?</h2><p>VizoraMax Short'un yeni içeriklerini takip et. Yeni dünyalar çok yakında burada.</p></div><button class="btn gold" data-catalog>Keşfet</button></div></section>
+<section class="section vip" id="vip"><div class="section-head"><div><div class="eyebrow">VIZORAMAX SHORT VIP</div><h2>Hikâyeni reklamsız yaşa.</h2><p>VIP üyelik planlarını incele. Satın alma, ödeme altyapısı bağlandığında açılacak.</p></div><span class="subtle">PREMIUM EXPERIENCE</span></div><div class="plans"><article class="plan"><h3>Aylık VIP</h3><div class="price">599 TL</div><small>Aylık üyelik planı</small><button class="btn ghost" data-payment>Planı İncele</button></article><article class="plan"><h3>Yıllık VIP</h3><div class="price">5.990 TL</div><small>Yıllık üyelik planı</small><button class="btn gold" data-payment>Planı İncele</button></article></div></section>
+<section class="section" id="app"><div class="app-row"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"><div><h2>VizoraMax Short cebinde.</h2><p>Mobil uygulama mağaza yayınları tamamlandığında buradan ulaşabileceksin.</p><div class="btn-row"><button class="btn ghost" data-store>Google Play</button><button class="btn ghost" data-store>Apple App Store</button></div></div></div></section>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<section id="detailView" class="view"><button class="btn ghost back" data-home>← Ana sayfaya dön</button><div id="detailContent"></div></section>
+<section id="playerView" class="view"><button class="btn ghost back" data-back-detail>← Diziye dön</button><h2 id="playerTitle">Bölüm</h2><div class="player"><video id="video" controls playsinline></video></div><p class="player-note" id="playerNote">Video bağlantısı oynatıcıya yüklendiğinde burada izleyebilirsin.</p></section>
+<section id="favoritesView" class="view"><div class="section-head"><div><h2>Favorilerim</h2><p>Bu cihazda kaydettiğin diziler.</p></div><button class="btn ghost" data-home>Ana sayfa</button></div><div id="favoritesGrid" class="grid"></div><div id="favoritesEmpty" class="empty">Henüz favori dizin yok.</div></section>
+<section id="historyView" class="view"><div class="section-head"><div><h2>İzleme Geçmişim</h2><p>Bu cihazda açtığın bölümler.</p></div><button class="btn ghost" data-home>Ana sayfa</button></div><div id="historyList" class="episode-list"></div><div id="historyEmpty" class="empty">Henüz izleme geçmişin yok.</div></section>
+<section id="adminView" class="view"><button class="btn ghost back" data-home>← Ana sayfaya dön</button><div class="section-head"><div><div class="eyebrow">YÖNETİM ARAYÜZÜ ÖNİZLEMESİ</div><h2>İçerik Yönetimi</h2><p>Eklenen içerikler yalnızca bu tarayıcıda saklanır. Bu ekran güvenli yönetici paneli değildir.</p></div></div>
+<div class="admin-grid"><form class="panel" id="showForm"><h3>Dizi ekle / düzenle</h3><div class="field"><label>Dizi adı</label><input name="title" required maxlength="90"></div><div class="field"><label>Kategori</label><select name="category"><option>Dram</option><option>Aksiyon</option><option>Fantastik</option><option>Romantik</option><option>Tarihî</option><option>Gizem</option><option>İntikam</option></select></div><div class="field"><label>Afiş görseli bağlantısı (isteğe bağlı)</label><input name="poster" type="url" placeholder="https://..."></div><div class="field"><label>Kısa açıklama</label><textarea name="description" maxlength="500"></textarea></div><button class="btn gold">Diziyi kaydet</button></form>
+<form class="panel" id="episodeForm"><h3>Bölüm ekle</h3><div class="field"><label>Dizi</label><select name="showId" id="showSelect" required></select></div><div class="field"><label>Bölüm numarası</label><input name="number" type="number" min="1" required></div><div class="field"><label>Bölüm başlığı</label><input name="title" required maxlength="90"></div><div class="field"><label>Video bağlantısı (MP4 veya desteklenen video URL)</label><input name="video" type="url" placeholder="https://..."></div><button class="btn gold">Bölümü kaydet</button></form>
+<div class="panel"><h3>Katalog özeti</h3><div id="adminStats" class="admin-list"></div></div><div class="panel"><h3>Eklenen diziler</h3><div id="adminShows" class="admin-list"></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="foot"><div><img class="foot-logo" src="logo.png" alt="VizoraMax Short"><p>Yeni nesil dikey dizi deneyimi. Her hikâye bir dünyadır.</p></div><div class="footlinks"><a href="#" data-home>Ana Sayfa</a><a href="#" data-catalog>Keşfet</a><a href="#" data-vip>VIP</a><a href="#" data-favorites>Favorilerim</a><a href="#" data-history>İzleme geçmişi</a><a href="#" data-admin>Yönetim önizleme</a></div></div><div class="copyright">© <span id="year"></span> VizoraMax Short. Tüm hakları saklıdır.</div></div></footer>
+<div class="modal-bg" id="loginModal"><div class="modal"><button class="close" id="closeModal">×</button><h2>VizoraMax Short</h2><p>Gerçek üyelik ve güvenli giriş sistemi henüz sunucuya bağlanmadı. Bu sürümde hesap oluşturulmaz ve parola alınmaz.</p><button class="btn gold" id="okModal">Tamam</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const toast = document.getElementById("toast");
-let toastZamanlayici;
-
-function mesajGoster(metin){
-  toast.textContent = metin;
-  toast.classList.add("goster");
-  clearTimeout(toastZamanlayici);
-  toastZamanlayici = setTimeout(() => {
-    toast.classList.remove("goster");
-  }, 2600);
-}
-
-document.getElementById("yil").textContent = new Date().getFullYear();
-
-const girisModal = document.getElementById("girisModal");
-
-document.getElementById("girisDugme").addEventListener("click", () => {
-  girisModal.classList.add("acik");
-});
-
-document.getElementById("modalKapat").addEventListener("click", () => {
-  girisModal.classList.remove("acik");
-});
-
-document.getElementById("modalTamam").addEventListener("click", () => {
-  girisModal.classList.remove("acik");
-});
-
-girisModal.addEventListener("click", (olay) => {
-  if(olay.target === girisModal){
-    girisModal.classList.remove("acik");
-  }
-});
-
-document.getElementById("menuDugme").addEventListener("click", () => {
-  document.getElementById("gezinme").classList.toggle("acik");
-});
-
-document.querySelectorAll("#gezinme a").forEach(link => {
-  link.addEventListener("click", () => {
-    document.getElementById("gezinme").classList.remove("acik");
-  });
-});
-
-document.getElementById("kesfetDugme").addEventListener("click", () => {
-  document.getElementById("kesfet").scrollIntoView({behavior:"smooth"});
-});
-
-document.querySelectorAll(".vipBilgi").forEach(dugme => {
-  dugme.addEventListener("click", () => {
-    mesajGoster("VIP satın alma sistemi sunucu ve ödeme altyapısı bağlandığında açılacak.");
-  });
-});
-
-document.querySelectorAll(".magazaBilgi").forEach(dugme => {
-  dugme.addEventListener("click", () => {
-    mesajGoster("Uygulama mağaza yayınları henüz tamamlanmadı.");
-  });
-});
-
-document.getElementById("iletisim").addEventListener("click", olay => {
-  olay.preventDefault();
-  mesajGoster("Resmî iletişim kanalı henüz eklenmedi.");
-});
-
-const kategoriDugmeleri = document.querySelectorAll(".kategori");
-const icerikKartlari = document.querySelectorAll(".yakinda-kart");
-
-kategoriDugmeleri.forEach(dugme => {
-  dugme.addEventListener("click", () => {
-    kategoriDugmeleri.forEach(d => d.classList.remove("secili"));
-    dugme.classList.add("secili");
-
-    const filtre = dugme.dataset.filtre;
-
-    icerikKartlari.forEach(kart => {
-      const uygun = filtre === "tum" || kart.dataset.kategori === filtre;
-      kart.style.display = uygun ? "" : "none";
-    });
-  });
-});
-
-document.getElementById("arama").addEventListener("input", olay => {
-  const aranan = olay.target.value.toLocaleLowerCase("tr-TR").trim();
-
-  icerikKartlari.forEach(kart => {
-    const metin = kart.innerText.toLocaleLowerCase("tr-TR");
-    kart.style.display = metin.includes(aranan) ? "" : "none";
-  });
-
-  if(aranan){
-    document.getElementById("kesfet").scrollIntoView({behavior:"smooth"});
-  }
-});
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='vizoramax_short_v2';
+let db=loadDB(),activeFilter='all',currentShow=null,currentLang='tr';
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{shows:[],favorites:[],history:[]}}catch(e){return{shows:[],favorites:[],history:[]}}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
+function id(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)}
+function showView(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});$('#nav').classList.remove('open')}
+function goHome(){showView('home')}
+function getShow(showId){return db.shows.find(s=>s.id===showId)}
+function card(s){return `<article class="show-card" data-open="${s.id}"><div class="poster">${s.poster?`<img src="${esc(s.poster)}" alt="${esc(s.title)} afişi" onerror="this.remove()">`:'VIZORAMAX'}</div><div class="card-info"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div></div></article>`}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCatalog(){let q=$('#search').value.trim().toLocaleLowerCase('tr-TR');let list=db.shows.filter(s=>(activeFilter==='all'||s.category===activeFilter)&&(!q||(s.title+' '+s.category+' '+s.description).toLocaleLowerCase('tr-TR').includes(q)));$('#catalogGrid').innerHTML=list.map(card).join('');$('#emptyCatalog').style.display=list.length?'none':'block';bindCards()}
+function bindCards(){ $$('[data-open]').forEach(el=>el.onclick=()=>openShow(el.dataset.open)) }
+function openShow(showId){let s=getShow(showId);if(!s)return;currentShow=showId;let fav=db.favorites.includes(showId);$('#detailContent').innerHTML=`<div class="detail-layout"><div class="detail-poster">${s.poster?`<img src="${esc(s.poster)}" alt="${esc(s.title)} afişi">`:'<div class="poster">VIZORAMAX</div>'}</div><div class="detail"><div class="eyebrow">VIZORAMAX SHORT ORIGINAL</div><h1>${esc(s.title)}</h1><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div><p>${esc(s.description||'Bu yapım için açıklama henüz eklenmedi.')}</p><button class="btn ${fav?'gold':'ghost'}" id="favToggle">${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</button><h2 style="margin-top:30px">Bölümler</h2><div class="episode-list">${(s.episodes||[]).length?s.episodes.map((e,i)=>`<div class="episode"><div><strong>${e.number}. Bölüm — ${esc(e.title)}</strong><br><small>${e.video?'Video bağlantısı mevcut':'Video henüz eklenmedi'}</small></div><button class="btn ${e.video?'gold':'ghost'}" data-play="${i}" ${e.video?'':'disabled'}>İzle</button></div>`).join(''):'<div class="empty">Bu diziye henüz bölüm eklenmedi.</div>'}</div></div></div>`;
+$('#favToggle').onclick=()=>toggleFavorite(showId);$$('[data-play]').forEach(b=>b.onclick=()=>playEpisode(showId,Number(b.dataset.play)));showView('detail')}
+function toggleFavorite(showId){db.favorites=db.favorites.includes(showId)?db.favorites.filter(x=>x!==showId):[...db.favorites,showId];saveDB();openShow(showId);toast('Favori listen güncellendi.')}
+function playEpisode(showId,index){let s=getShow(showId),e=s?.episodes?.[index];if(!e?.video)return;$('#playerTitle').textContent=s.title+' — '+e.number+'. Bölüm: '+e.title;$('#video').src=e.video;$('#video').load();$('#playerNote').textContent='Video, sağlanan bağlantı üzerinden oynatılır. Bağlantının herkese açık ve tarayıcı tarafından desteklenir olması gerekir.';db.history=[{showId,episodeId:e.id,at:Date.now()},...db.history.filter(h=>h.episodeId!==e.id)].slice(0,100);saveDB();showView('player')}
+function renderFavorites(){let list=db.favorites.map(getShow).filter(Boolean);$('#favoritesGrid').innerHTML=list.map(card).join('');$('#favoritesEmpty').style.display=list.length?'none':'block';bindCards()}
+function renderHistory(){let list=db.history.map(h=>{let s=getShow(h.showId),e=s?.episodes?.find(x=>x.id===h.episodeId);return s&&e?{s,e}:null}).filter(Boolean);$('#historyList').innerHTML=list.map(({s,e})=>`<div class="episode"><div><strong>${esc(s.title)} — ${e.number}. Bölüm</strong><br><small>${esc(e.title)}</small></div><button class="btn gold" data-resume="${s.id}" data-ep="${e.id}">Devam et</button></div>`).join('');$('#historyEmpty').style.display=list.length?'none':'block';$$('[data-resume]').forEach(b=>b.onclick=()=>{let s=getShow(b.dataset.resume),i=s.episodes.findIndex(e=>e.id===b.dataset.ep);playEpisode(s.id,i)})}
+function renderAdmin(){let select=$('#showSelect');select.innerHTML=db.shows.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');$('#episodeForm button').disabled=!db.shows.length;$('#adminStats').innerHTML=`<div class="admin-item">Toplam dizi <strong>${db.shows.length}</strong></div><div class="admin-item">Toplam bölüm <strong>${db.shows.reduce((n,s)=>n+s.episodes.length,0)}</strong></div><div class="admin-item">Bu cihazdaki favori <strong>${db.favorites.length}</strong></div><div class="admin-item">Bu cihazdaki geçmiş <strong>${db.history.length}</strong></div>`;$('#adminShows').innerHTML=db.shows.length?db.shows.map(s=>`<div class="admin-item"><span>${esc(s.title)} · ${s.episodes.length} bölüm</span><button class="btn ghost" data-delete="${s.id}">Sil</button></div>`).join(''):'<div class="meta">Henüz dizi eklenmedi.</div>';$$('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Bu diziyi ve bölümlerini bu tarayıcıdan silmek istiyor musun?')){db.shows=db.shows.filter(s=>s.id!==b.dataset.delete);db.favorites=db.favorites.filter(x=>x!==b.dataset.delete);db.history=db.history.filter(x=>x.showId!==b.dataset.delete);saveDB();renderAll();toast('Dizi bu cihazdan silindi.')}})}
+function renderAll(){renderCatalog();renderAdmin();renderFavorites();renderHistory()}
+$('#showForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.shows.push({id:id(),title:f.get('title').trim(),category:f.get('category'),poster:f.get('poster').trim(),description:f.get('description').trim(),episodes:[]});saveDB();e.target.reset();renderAll();toast('Dizi bu tarayıcıya eklendi.');};
+$('#episodeForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),s=getShow(f.get('showId'));if(!s)return;s.episodes.push({id:id(),number:Number(f.get('number')),title:f.get('title').trim(),video:f.get('video').trim()});s.episodes.sort((a,b)=>a.number-b.number);saveDB();e.target.reset();renderAll();toast('Bölüm bu tarayıcıya eklendi.');};
+$('#filters').onclick=e=>{let b=e.target.closest('[data-filter]');if(!b)return;activeFilter=b.dataset.filter;$$('.chip').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()};
+$('#search').oninput=renderCatalog;
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+$$('[data-home]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goHome()}));
+$$('[data-catalog]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goHome();$('#catalog').scrollIntoView({behavior:'smooth'})}));
+$$('[data-categories]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goHome();$('#filters').scrollIntoView({behavior:'smooth'})}));
+$$('[data-vip]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goHome();$('#vip').scrollIntoView({behavior:'smooth'})}));
+$$('[data-app]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goHome();$('#app').scrollIntoView({behavior:'smooth'})}));
+$$('[data-favorites]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();renderFavorites();showView('favorites')}));
+$$('[data-history]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();renderHistory();showView('history')}));
+$$('[data-admin]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();renderAdmin();showView('admin')}));
+$$('[data-payment]').forEach(b=>b.onclick=()=>toast('Ödeme altyapısı henüz bağlanmadı. Gerçek tahsilat yapılmaz.'));
+$$('[data-store]').forEach(b=>b.onclick=()=>toast('Uygulama mağazası yayın bağlantısı henüz eklenmedi.'));
+$('#login').onclick=()=>$('#loginModal').classList.add('open');$('#closeModal').onclick=$('#okModal').onclick=()=>$('#loginModal').classList.remove('open');$('#loginModal').onclick=e=>{if(e.target.id==='loginModal')$('#loginModal').classList.remove('open')};
+$('[data-back-detail]').onclick=()=>currentShow?openShow(currentShow):goHome();
+$('#lang').onclick=()=>{currentLang=currentLang==='tr'?'en':'tr';$('#lang').textContent=currentLang==='tr'?'EN':'TR';toast(currentLang==='en'?'Language selection preview: English labels are being prepared.':'Dil önizlemesi Türkçe olarak ayarlandı.');};
+$('#year').textContent=new Date().getFullYear();
+renderAll();
 </script>
-
-</body>
-</html>
+</body></html>
