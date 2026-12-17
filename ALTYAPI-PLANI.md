@@ -36,7 +36,7 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 - Üretime geçmeden önce yedekleme, erişim, veri aktarımı, hizmet sürekliliği, maliyet ve Türkiye'deki veri koruma yükümlülükleri ayrıca değerlendirilir.
 - Firebase Spark ücretsiz başlangıç alternatifi olarak karşılaştırılabilir; ancak bazı hizmetlerde kota aşılınca kullanım sonraki döneme kadar durabilir. Bu davranış izleme platformu için ayrıca risk değerlendirmesi gerektirir.
 
-## 3. İlk veri modeli
+## 4. İlk veri modeli
 
 - `profiles`: kullanıcı profili ve hesap durumu
 - `roles`: izleyici, yapımcı, editör ve yönetici rolleri
@@ -52,7 +52,7 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 - `producer_ledger`: yapımcı gelir tahakkukları, kesintiler, düzeltmeler ve ödeme kayıtları
 - `audit_logs`: yönetim işlemlerinin değiştirilemez denetim izi
 
-## 4. Güvenlik kuralları
+## 5. Güvenlik kuralları
 
 1. Yönetici ve servis anahtarları tarayıcı koduna kesinlikle konulmaz.
 2. Tüm kullanıcıya açık tablolarda RLS etkinleştirilir; açıkça izin verilmeyen erişim reddedilir.
@@ -63,14 +63,14 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 7. Her yönetici işlemi kullanıcı, zaman, işlem ve önce/sonra değerleriyle denetlenir.
 8. Gizli anahtarlar GitHub deposuna veya istemci dosyalarına yazılmaz.
 
-## 5. Video ve yayın
+## 6. Video ve yayın
 
 - Video dosyaları GitHub deposunda veya web sitesinin statik dosyalarında tutulmaz.
 - Kısa diziler için adaptif yayın, farklı çözünürlükler, altyazı, erişim kontrolü ve CDN sunan bir video hizmeti gerekir.
 - Cloudflare Stream teknik adaydır; depolanan video dakikası ve izletilen dakika üzerinden ücretlendirilir. Bu nedenle içerik süresi ve izlenme senaryosu hesaplanmadan ücretli kullanım başlatılmaz.
 - Her bölümün video kimliği, erişim politikası, dil/altyazı bilgisi ve yayın durumu veritabanında saklanır.
 
-## 6. Uygulama sırası
+## 7. Uygulama sırası
 
 1. Kimlik doğrulama ve rol modeli.
 2. Veritabanı tabloları, RLS politikaları ve denetim kayıtları.
@@ -83,7 +83,7 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 9. Gelir paylaşımı, mutabakat ve ödeme kayıtları.
 10. Güvenlik testi, yedekleme, yük testi ve yayına hazırlık.
 
-## 7. Yayına çıkış koşulları
+## 8. Yayına çıkış koşulları
 
 - Güvenlik kuralları ve yetki testleri geçmeden gerçek kullanıcı verisi alınmaz.
 - Ödeme ve reklam gelirleri gerçek sağlayıcı kayıtlarıyla mutabık olmadan yapımcıya ödeme hesaplanmaz.
@@ -91,6 +91,6 @@ VizoraMax Short, ilk günden Android ve iOS ekosistemlerini birlikte hedefleyece
 - Ücretsiz geliştirme kotası, gerçek izleyici trafiği için yeterli kabul edilmez.
 - Alan adı, barındırma, video, e-posta, ödeme, yedekleme ve vergi/muhasebe maliyetleri birlikte hesaplanır.
 
-## 8. Karar durumu
+## 9. Karar durumu
 
 Supabase, geliştirme prototipi için ilk değerlendirilecek adaydır; henüz kullanıcı hesabına bağlanmamış ve kesin üretim sağlayıcısı olarak seçilmemiştir. Video hizmeti, ödeme sağlayıcısı ve canlıya geçiş kararı ayrıca verilecektir. Hiçbir ücretli hizmet kullanıcı onayı olmadan etkinleştirilmez.
