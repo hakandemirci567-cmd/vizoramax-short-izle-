@@ -342,6 +342,30 @@ footer{background:linear-gradient(180deg,#08070d,#050408);border-top-color:#d9ad
 }
 @media(max-width:390px){.brand-link{width:260px}.brand-top{padding-inline:50px}.site-header .actions{right:9px}.site-header .search{display:none}}
 
+
+/* Test oynaticisi: kucuk dikey onizleme ve yalnizca tam ekran dugmesi */
+#playerView.test-player-mode{padding-top:18px}
+#playerView.test-player-mode .player-heading,
+#playerView.test-player-mode .player-actions,
+#playerView.test-player-mode .player-settings,
+#playerView.test-player-mode .player-note{display:none!important}
+#playerView.test-player-mode .player-shell{justify-content:center}
+#playerView.test-player-mode .player-frame{width:min(62vw,235px);max-height:68svh;aspect-ratio:9/16;border:0;border-radius:10px;box-shadow:0 12px 38px #0009}
+#playerView.test-player-mode .player-overlay{padding:0;background:none}
+#playerView.test-player-mode .player-topline,
+#playerView.test-player-mode .player-side-actions,
+#playerView.test-player-mode .player-center-control,
+#playerView.test-player-mode .player-description,
+#playerView.test-player-mode .player-progress-dock,
+#playerView.test-player-mode .player-hidden-tools button:not(#fullscreenBtn){display:none!important}
+#playerView.test-player-mode .player-hidden-tools{display:block!important;position:absolute;top:9px;right:9px;z-index:8}
+#playerView.test-player-mode #fullscreenBtn{display:grid!important;width:36px;height:36px;border:1px solid #ffffff80;border-radius:50%;background:#09070dcc;color:#fff;font-size:21px;place-items:center}
+#playerView.test-player-mode.player-fullscreen{position:fixed!important;inset:0!important;z-index:1000!important;width:100vw;height:100dvh;margin:0;padding:0!important;background:#000;display:block!important}
+#playerView.test-player-mode.player-fullscreen .player-shell,
+#playerView.test-player-mode.player-fullscreen .player-frame{position:absolute;inset:0;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+#playerView.test-player-mode.player-fullscreen .player-frame video{object-fit:contain}
+#playerView.test-player-mode.player-fullscreen #fullscreenBtn{background:#09070dcc}
+
 </style>
 </head>
 <body>
@@ -437,11 +461,12 @@ $('#playerNote').textContent='Bu hayalî test yapımı için henüz video dosyas
 let frame=$('#playerFrame');frame.classList.add('preview-placeholder');frame.style.setProperty('--preview-glow',s.poster==='dragon'?'#b75b2c':s.poster==='star'?'#526fbd':s.poster==='time'?'#bd8a45':s.poster==='emperor'?'#bd8d42':'#9d64e8');
 let old=frame.querySelector('.preview-message');if(old)old.remove();
 let msg=document.createElement('div');msg.className='preview-message';msg.innerHTML='<div class="preview-mark">▶</div><strong>'+esc(s.title)+'</strong><span>TEST ÖNİZLEMESİ</span><small>Video henüz eklenmedi</small>';frame.appendChild(msg);
-showView('player');$('#playerView').classList.add('player-fullscreen');
-$('#exitPlayer').onclick=()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});frame.classList.remove('preview-placeholder');frame.style.removeProperty('--preview-glow');$('#playPauseBtn').disabled=false;$('#playPauseBtn').style.opacity='';$('#playerView').classList.remove('player-fullscreen');openShow(showId)};
+showView('player');$('#playerView').classList.remove('player-fullscreen');$('#playerView').classList.add('test-player-mode');
+$('#fullscreenBtn').textContent='⛶';$('#fullscreenBtn').setAttribute('aria-label','Tam ekranı aç');
+$('#exitPlayer').onclick=()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});frame.classList.remove('preview-placeholder');frame.style.removeProperty('--preview-glow');$('#playPauseBtn').disabled=false;$('#playPauseBtn').style.opacity='';$('#playerView').classList.remove('player-fullscreen','test-player-mode');openShow(showId)};
 }
 function toggleFavorite(showId){db.favorites=db.favorites.includes(showId)?db.favorites.filter(x=>x!==showId):[...db.favorites,showId];saveDB();openShow(showId);toast('Favori listen güncellendi.')}
-function stopVideo(){let v=$('#video');if(v){v.pause();v.removeAttribute('src');let t=$('#subtitleTrack');if(t)t.removeAttribute('src');v.load()}$('#playerView').classList.remove('player-fullscreen');$('#playPauseBtn').textContent='▶'}
+function stopVideo(){let v=$('#video');if(v){v.pause();v.removeAttribute('src');let t=$('#subtitleTrack');if(t)t.removeAttribute('src');v.load()}$('#playerView').classList.remove('player-fullscreen','test-player-mode');$('#playPauseBtn').textContent='▶'}
 function formatTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return'0:00';let m=Math.floor(seconds/60),s=Math.floor(seconds%60);return m+':'+String(s).padStart(2,'0')}
 function updateVideoControls(){let v=$('#video');if(!v)return;$('#playPauseBtn').textContent=v.paused?'▶':'Ⅱ';$('#playPauseBtn').setAttribute('aria-label',v.paused?'Oynat':'Duraklat');$('#currentTime').textContent=formatTime(v.currentTime);$('#totalTime').textContent=formatTime(v.duration);$('#videoProgress').value=Number.isFinite(v.duration)&&v.duration>0?Math.round(v.currentTime/v.duration*1000):0}
 function playEpisode(showId,index){let s=getShow(showId),e=s?.episodes?.[index];if(!e?.video)return;currentShow=showId;currentEpisodeIndex=index;$('#playerTitle').textContent=s.title;$('#playerEpisodeMeta').textContent=Number(e.number)+'. Bölüm — '+e.title;$('#screenShowTitle').textContent=s.title;$('#screenEpisodeTitle').textContent=Number(e.number)+'. Bölüm';$('#screenShowName').textContent=s.title;$('#screenEpisodeMeta').textContent='Bölüm '+Number(e.number)+'/'+s.episodes.length;$('#screenDescription').textContent=s.description||'';let v=$('#video');v.pause();v.src=e.video;let track=$('#subtitleTrack');if(track){if(e.captions){track.src=e.captions;track.default=true;$('#subtitleControl').value='show'}else{track.removeAttribute('src');$('#subtitleControl').value='off'}}v.playbackRate=Number($('#speedControl').value)||1;v.volume=Number($('#volumeControl').value);v.load();updateVideoControls();let next=(s.episodes||[])[index+1];$('#nextEpisode').disabled=!(next?.video);$('#playerNote').textContent='Yatay kaynak videolar dikey çerçeveye sığdırılır. En iyi sonuç için 9:16 dikey video yükleyin.';db.history=[{showId,episodeId:e.id,at:Date.now()},...db.history.filter(h=>h.episodeId!==e.id)].slice(0,100);saveDB();showView('player');$('#playerView').classList.add('player-fullscreen');v.play().then(updateVideoControls).catch(()=>{updateVideoControls();toast('Videoyu başlatmak için oynat düğmesine dokunun.')})}
