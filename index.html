@@ -479,7 +479,7 @@ function getShow(showId){return db.shows.find(s=>s.id===showId)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(s){return `<article class="show-card" data-open="${esc(s.id)}"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div><div class="card-info"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div></div></article>`}
 function renderCatalog(){let q=$('#search').value.trim().toLocaleLowerCase('tr-TR');let list=db.shows.filter(s=>(activeFilter==='all'||s.category===activeFilter)&&(!q||(s.title+' '+s.category+' '+s.description).toLocaleLowerCase('tr-TR').includes(q)));$('#catalogGrid').innerHTML=list.map(card).join('');$('#emptyCatalog').style.display=list.length?'none':'block';bindCards()}
-function bindCards(){$('[data-open]').forEach(el=>el.onclick=()=>openTestPlayer(el.dataset.open))}
+function bindCards(){$('[data-open]').forEach(el=>{el.onclick=null;el.setAttribute('role','button');el.setAttribute('tabindex','0')})}
 function openShow(showId){let s=getShow(showId);if(!s)return;stopVideo();currentShow=showId;let fav=db.favorites.includes(showId);$('#detailContent').innerHTML=`<div class="detail-layout"><div class="detail-poster"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div></div><div class="detail"><div class="eyebrow">VIZORAMAX SHORT ORIGINAL</div><h1>${esc(s.title)}</h1><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div><p>${esc(s.description||'Bu yapım için açıklama henüz eklenmedi.')}</p><button class="btn ${fav?'gold':'ghost'}" id="favToggle">${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</button><h2 style="margin-top:30px">Bölümler</h2><div class="episode-list">${(s.episodes||[]).length?s.episodes.map((e,i)=>`<div class="episode"><div><strong>${Number(e.number)}. Bölüm — ${esc(e.title)}</strong><br><small>${e.video?'Video bağlantısı mevcut':'Video henüz eklenmedi'}</small></div><button class="btn ${e.video?'gold':'ghost'}" data-play="${i}" ${e.video?'':'disabled'}>İzle</button></div>`).join(''):'<div class="empty">Bu diziye henüz bölüm eklenmedi.</div>'}</div></div></div>`;
 $('#favToggle').onclick=()=>toggleFavorite(showId);$$('[data-play]').forEach(b=>b.onclick=()=>playEpisode(showId,Number(b.dataset.play)));showView('detail')}
 function openTestPlayer(showId){
@@ -585,6 +585,21 @@ document.addEventListener('fullscreenchange',()=>{
  else view.classList.remove('controls-hidden');
 });
 
+/* Kart tiklamalari: mobilde ve dinamik katalogda merkezi olay yakalama */
+document.addEventListener('click',function(e){
+ const kart=e.target.closest('.show-card[data-open]');
+ if(!kart)return;
+ e.preventDefault();
+ const diziId=kart.getAttribute('data-open');
+ try{openTestPlayer(diziId)}catch(hata){console.error('Oynatici acilamadi:',hata);toast('Oynatıcı açılamadı. Sayfayı yenileyip tekrar deneyin.')}
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const kart=e.target.closest&&e.target.closest('.show-card[data-open]');
+ if(!kart)return;
+ e.preventDefault();
+ try{openTestPlayer(kart.getAttribute('data-open'))}catch(hata){console.error('Oynatici acilamadi:',hata);toast('Oynatıcı açılamadı. Sayfayı yenileyip tekrar deneyin.')}
+});
 $('#year').textContent=new Date().getFullYear();renderAll();
 </script>
 </body></html>
