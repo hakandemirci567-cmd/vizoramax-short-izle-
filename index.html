@@ -81,6 +81,25 @@ footer{border-top:1px solid var(--line);background:#050409;padding:30px 0 20px}.
  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* Logo boyutu için kesin mobil geçersiz kılma */
+@media(max-width:650px){
+ body header{height:190px!important}
+ body header .head{height:190px!important;min-height:190px!important}
+ body header .head>a{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width: min(78vw,460px)!important;max-width:460px!important;display:flex!important;justify-content:center!important;align-items:center!important}
+ body header .head>a img.logo{display:block!important;width:min(78vw,460px)!important;max-width:460px!important;height:auto!important;max-height:174px!important;object-fit:contain!important}
+ body header .actions{position:static!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important}
+ body header .actions>*{pointer-events:auto!important}
+ body header .actions #menu{position:absolute!important;left:8px!important;top:50%!important;transform:translateY(-50%)!important;z-index:5!important}
+ body header .actions .search{position:absolute!important;right:59px!important;top:50%!important;transform:translateY(-50%)!important;z-index:5!important}
+ body header .actions #profile{position:absolute!important;right:5px!important;top:50%!important;transform:translateY(-50%)!important;z-index:5!important}
+ body header .nav{top:190px!important}
+}
+@media(min-width:651px){
+ body header .head>a img.logo{width:260px!important;max-height:82px!important}
+ body header{height:88px}
+}
+
 </style>
 </head>
 <body>
