@@ -455,7 +455,24 @@ footer{background:linear-gradient(180deg,#08070d,#050408);border-top-color:#d9ad
 <div class="modal-bg" id="loginModal"><div class="modal"><button class="close" id="closeModal">×</button><h2>VizoraMax Short</h2><p>Gerçek üyelik ve güvenli giriş sistemi henüz sunucuya bağlanmadı. Bu sürümde hesap oluşturulmaz ve parola alınmaz.</p><button class="btn gold" id="okModal">Tamam</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+/* Katalog afişleri için tek merkezden mobil uyumlu tıklama yakalama */
+document.addEventListener('click',function(e){
+ const hedef=e.target;
+ const kart=hedef&&hedef.closest?hedef.closest('.show-card[data-open]'):null;
+ if(!kart)return;
+ e.preventDefault();
+ const diziId=kart.getAttribute('data-open');
+ try{openTestPlayer(diziId)}catch(hata){console.error('Oynatıcı açılırken hata:',hata);toast('Oynatıcı açılırken bir hata oluştu. Sayfayı yenileyip tekrar deneyin.')}
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const kart=e.target&&e.target.closest?e.target.closest('.show-card[data-open]'):null;
+ if(!kart)return;
+ e.preventDefault();
+ try{openTestPlayer(kart.getAttribute('data-open'))}catch(hata){console.error('Oynatıcı açılırken hata:',hata);toast('Oynatıcı açılırken bir hata oluştu. Sayfayı yenileyip tekrar deneyin.')}
+});
+
 const KEY='vizoramax_short_v2';
 let db=loadDB();
 if(!db.shows.length){
@@ -479,7 +496,7 @@ function getShow(showId){return db.shows.find(s=>s.id===showId)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(s){return `<article class="show-card" data-open="${esc(s.id)}"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div><div class="card-info"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div></div></article>`}
 function renderCatalog(){let q=$('#search').value.trim().toLocaleLowerCase('tr-TR');let list=db.shows.filter(s=>(activeFilter==='all'||s.category===activeFilter)&&(!q||(s.title+' '+s.category+' '+s.description).toLocaleLowerCase('tr-TR').includes(q)));$('#catalogGrid').innerHTML=list.map(card).join('');$('#emptyCatalog').style.display=list.length?'none':'block';bindCards()}
-function bindCards(){$$('[data-open].show-card').forEach(el=>{el.setAttribute('role','button');el.setAttribute('tabindex','0');el.style.cursor='pointer';el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();const diziId=this.getAttribute('data-open');if(diziId)openTestPlayer(diziId)});el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();const diziId=this.getAttribute('data-open');if(diziId)openTestPlayer(diziId)}})})}
+function bindCards(){$$('[data-open].show-card').forEach(el=>{el.setAttribute('role','button');el.setAttribute('tabindex','0');el.style.cursor='pointer'})}
 function openShow(showId){let s=getShow(showId);if(!s)return;stopVideo();currentShow=showId;let fav=db.favorites.includes(showId);$('#detailContent').innerHTML=`<div class="detail-layout"><div class="detail-poster"><div class="poster poster-${esc(s.poster||'default')}"><span class="poster-kicker">VIZORAMAX SHORT</span><strong>${esc(s.title)}</strong><small>ÖZGÜN TEST YAPIMI</small></div></div><div class="detail"><div class="eyebrow">VIZORAMAX SHORT ORIGINAL</div><h1>${esc(s.title)}</h1><div class="meta">${esc(s.category)} · ${(s.episodes||[]).length} bölüm</div><p>${esc(s.description||'Bu yapım için açıklama henüz eklenmedi.')}</p><button class="btn ${fav?'gold':'ghost'}" id="favToggle">${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</button><h2 style="margin-top:30px">Bölümler</h2><div class="episode-list">${(s.episodes||[]).length?s.episodes.map((e,i)=>`<div class="episode"><div><strong>${Number(e.number)}. Bölüm — ${esc(e.title)}</strong><br><small>${e.video?'Video bağlantısı mevcut':'Video henüz eklenmedi'}</small></div><button class="btn ${e.video?'gold':'ghost'}" data-play="${i}" ${e.video?'':'disabled'}>İzle</button></div>`).join(''):'<div class="empty">Bu diziye henüz bölüm eklenmedi.</div>'}</div></div></div>`;
 $('#favToggle').onclick=()=>toggleFavorite(showId);$$('[data-play]').forEach(b=>b.onclick=()=>playEpisode(showId,Number(b.dataset.play)));showView('detail')}
 function openTestPlayer(showId){
