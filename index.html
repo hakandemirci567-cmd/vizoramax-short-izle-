@@ -469,7 +469,7 @@ $('#login').onclick=()=>$('#loginModal').classList.add('open');$('#closeModal').
 $('[data-back-detail]').onclick=()=>{stopVideo();currentShow?openShow(currentShow):goHome()};
 $('#nextEpisode').onclick=playNextEpisode;
 $('#exitPlayer').onclick=()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('#playerView').classList.remove('player-fullscreen');if(currentShow)openShow(currentShow);else goHome()};
-$('#sideFavorite').onclick=()=>{if(currentShow){toggleFavorite(currentShow);let yes=db.favorites.includes(currentShow);$('#sideFavorite span').textContent=yes?'♥':'♡';toast(yes?'Listene eklendi.':'Listenden çıkarıldı.')}};
+$('#sideFavorite').onclick=()=>{if(currentShow){let yes=db.favorites.includes(currentShow);db.favorites=yes?db.favorites.filter(x=>x!==currentShow):[...db.favorites,currentShow];saveDB();$('#sideFavorite span').textContent=yes?'♡':'♥';toast(yes?'Listenden çıkarıldı.':'Listene eklendi.')}};
 $('#sideEpisodes').onclick=()=>{let sh=getShow(currentShow);if(sh){let menu=sh.episodes.map((ep,i)=>(i+1)+'. '+ep.title).join('\\n');toast(menu||'Bölüm bulunamadı.')}};
 $('#sideDub').onclick=()=>toast('Dublaj seçenekleri video ve ses kayıtları eklendiğinde etkinleştirilecek.');
 $('#sideSpeed').onclick=()=>{let sel=$('#speedControl'),vals=[1,1.25,1.5,1.75,2,.75],n=vals[(vals.indexOf(Number(sel.value))+1)%vals.length];sel.value=String(n);$('#video').playbackRate=n;$('#sideSpeedLabel').textContent=n+'x';toast('Oynatma hızı: '+n+'x')};
