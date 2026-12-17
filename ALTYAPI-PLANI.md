@@ -205,3 +205,42 @@ Resmî politika kaynakları:
 - Capacitor prototipi video, altyazı, hesap oturumu, derin bağlantı, güvenli alanlar ve uygulama yaşam döngüsü testlerini geçemezse Flutter ve React Native karşılaştırmalı prototip aşamasına alınır.
 - Üretim teknoloji seçimi, gerçek cihaz testleri ve toplam sahip olma maliyeti görülmeden kesinleştirilmez.
 - Bu plan bir geliştirme ve test belgesidir; uygulamanın mağazalarda yayımlandığı veya testlerin tamamlandığı anlamına gelmez.
+
+## 14. Ücretsiz geliştirme ortamı ve bilgisayar gereksinimleri
+
+Bu bölüm, mobil uygulama prototipine başlamadan önce geliştirme bilgisayarının ve ücretsiz araçların yeterliliğini kontrol etmek için eklendi. Gereksinimler kullanılan Capacitor/Android Studio/Xcode sürümüne göre değişebilir; kurulum günü resmî belgelerdeki sürümler yeniden kontrol edilir.
+
+### 14.1 Geliştirme ortamı
+
+- **Ortak web/Capacitor araçları:** Node.js ve npm gerekir. Kullanılacak Capacitor ana sürümünün resmî Node.js sürüm şartı esas alınır.
+- **Android:** Android Studio ve Android SDK gerekir. Android Studio kendi uyumlu JDK kurulumunu sağlayabilir. İlk deneme gerçek Android telefonda USB hata ayıklama ile yapılabilir; emülatör ayrıca bilgisayar kaynağı tüketir.
+- **iOS:** Yerel derleme ve Xcode ile test için macOS çalışan bir Mac gerekir. Windows bilgisayar Android geliştirme ve web geliştirme için kullanılabilir; tek başına Xcode/iOS yerel derlemesi yapamaz. Mac yoksa yalnızca daha sonra doğrulanacak bir bulut derleme hizmeti alternatif olabilir; bu seçenek ücretsiz veya sınırsız kabul edilmez.
+- **Kod düzenleme ve sürüm kontrolü:** VS Code ve Git ücretsiz kullanılabilir; ancak Android Studio ve Xcode platform derleme araçlarının yerini tutmaz.
+
+### 14.2 Bilgisayar alımında kontrol edilecekler
+
+Android Studio'nun resmî Windows gereksinimlerinde IDE için en az 8 GB RAM, IDE ve emülatör birlikte kullanılacaksa en az 16 GB RAM belirtilir; önerilen RAM 32 GB'tır. Resmî gereksinimler ayrıca boş disk alanı ve sanallaştırma desteği ister. Bu nedenle yalnızca işlemcinin i5 olması yeterli karar ölçütü değildir.
+
+- **RAM:** Android Studio + emülatör için 16 GB hedeflenir; 8 GB daha sınırlı kullanım içindir.
+- **İşlemci:** Tam model ve nesil kontrol edilir. Bazı düşük güç tüketimli Intel U/N serileri resmî Android Studio önerilerinde performans açısından tavsiye edilmez.
+- **Depolama:** 256 GB SSD başlangıçta kullanılabilir olabilir; ancak işletim sistemi, Android Studio, SDK paketleri, emülatör görüntüleri ve proje dosyaları alanı hızla tüketebilir. Mümkünse yükseltilebilir SSD veya daha geniş depolama tercih edilir.
+- **Sanallaştırma:** Windows bilgisayarda Intel VT-x veya AMD-V desteği ve BIOS/UEFI ayarında etkin olması emülatör için kontrol edilir.
+- **İşletim sistemi:** Android geliştirme için desteklenen 64-bit Windows sürümü; iOS yerel geliştirme için uyumlu macOS çalışan Mac gerekir.
+
+### 14.3 Ücretsiz ve kontrollü başlangıç sırası
+
+1. Yeni bilgisayarın tam işlemci modeli, RAM miktarı, işletim sistemi ve SSD kapasitesi doğrulanır.
+2. Önce ücretsiz web geliştirme araçları (Git, Node.js, VS Code) kurulur; ücretli hesap veya hizmet açılmaz.
+3. Android Studio ve SDK kurulur; ilk test emülatör yerine mümkünse kullanıcının mevcut Android telefonu üzerinde yapılır.
+4. Mevcut web prototipinin ayrı bir geliştirme kopyasında Capacitor deneme kabuğu hazırlanır; ana dala dokunulmaz.
+5. Uygulama kabuğunda katalog ve test videosu çalıştırılır; video, altyazı, oturum ve geri dönüş davranışı ölçülür.
+6. iOS için Mac erişimi ve Xcode gereksinimi ayrıca çözülmeden iOS uygulaması derlenmiş veya test edilmiş sayılmaz.
+7. Herhangi bir ücretli bulut derleme, Mac kiralama, geliştirici üyeliği veya mağaza hesabı yalnızca maliyet ve gereklilikler netleştikten ve kullanıcı açıkça onayladıktan sonra değerlendirilir.
+
+Resmî kaynaklar:
+- Capacitor ortam gereksinimleri: https://capacitorjs.com/docs/getting-started/environment-setup
+- Capacitor mevcut web projesine ekleme: https://capacitorjs.com/docs/getting-started
+- Android Studio sistem gereksinimleri: https://developer.android.com/studio/install
+- Apple Xcode sistem gereksinimleri: https://developer.apple.com/xcode/system-requirements/
+
+**Açık karar:** Kullanıcının bilgisayarının tam RAM miktarı, i5 işlemci nesli/modeli ve işletim sistemi henüz doğrulanmadı. Bu bilgiler gelmeden bilgisayarın Android geliştirmeye yeterli olduğu söylenemez. Mac erişimi doğrulanmadan da iOS yerel derleme planı kesinleştirilmez.
