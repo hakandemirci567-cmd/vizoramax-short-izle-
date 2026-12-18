@@ -1,0 +1,49 @@
+# Supabase başlangıç dosyaları
+
+Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geçişte kullanılacak **taslak veritabanı başlangıcıdır**. Henüz bir Supabase projesine bağlanmamıştır; canlı kullanıcı, ödeme veya video verisi tutmaz.
+
+## Dosyalar
+
+- `schema.sql`: temel tablolar, indeksler, yardımcı yetki fonksiyonları ve Row Level Security (RLS) politikaları.
+
+## Şemadaki temel alanlar
+
+- Kullanıcı profilleri ve yapımcı profilleri
+- Dizi ve bölüm kataloğu
+- Favoriler ve izleme ilerlemesi
+- Lisans sözleşmesi kayıtları
+- VIP üyelik kayıtları
+- Reklam olayları
+- Yapımcı gelir defteri
+- Yönetici denetim kayıtları
+
+## Güvenlik yaklaşımı
+
+1. RLS tüm uygulama tablolarında etkinleştirilmiştir.
+2. Kullanıcı kendi profilini, favorilerini ve izleme ilerlemesini yönetebilir.
+3. Ziyaretçiler yalnızca yayımlanmış katalog içeriğini okuyabilir.
+4. Yapımcılar yalnızca kendilerine ait içerik, sözleşme ve gelir kayıtlarını okuyabilir.
+5. Yapımcıların içerik oluşturma/yayımlama işlemleri bu ilk sürümde istemciye açılmamıştır. Bunlar daha sonra sunucu tarafı doğrulamayla eklenecektir.
+6. VIP üyelikleri ödeme sağlayıcısı webhook'u veya güvenilir sunucu tarafından güncellenmelidir.
+7. Reklam olayları, gelir defteri ve denetim kayıtları istemciden yazılamaz.
+8. Yönetici yetkisi JWT içindeki güvenilir `app_metadata.role` alanından okunur. Bu alan kullanıcı tarafından değiştirilememeli; yalnızca güvenli yönetici süreciyle atanmalıdır.
+9. Supabase `service_role` anahtarı hiçbir zaman web sayfasına, mobil uygulamaya veya herkese açık depoya konulmamalıdır.
+
+## Henüz yapılmayanlar
+
+- Supabase projesi oluşturulmadı veya bağlanmadı.
+- Kimlik doğrulama ekranları gerçek Supabase Auth'a bağlanmadı.
+- Video depolama/akış servisi bağlanmadı.
+- Ödeme sağlayıcısı, reklam ağı ve webhook'lar bağlanmadı.
+- Yapımcı raporlama ve ödeme hesaplama servisleri yazılmadı.
+- Şema gerçek bir Supabase/PostgreSQL ortamında çalıştırılarak test edilmedi.
+
+## Uygulama öncesi zorunlu kontroller
+
+- Önce ayrı bir geliştirme projesinde çalıştırılmalı.
+- SQL, Supabase SQL Editor veya yerel PostgreSQL ortamında test edilmeli.
+- RLS politikaları anonim, normal kullanıcı, yapımcı ve yönetici rolleriyle ayrı ayrı sınanmalı.
+- Yönetici rolü atama, dosya erişimi, ödeme webhook doğrulaması ve gelir defteri işlemleri sunucu tarafında uygulanmalı.
+- Canlıya geçmeden önce yedekleme, izleme, oran sınırlama, hata kayıtları ve güvenlik incelemesi tamamlanmalı.
+
+**Önemli:** Bu dosyalar mimari hazırlıktır; tek başına çalışan bir üyelik sistemi veya ödeme altyapısı oluşturmaz.
