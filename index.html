@@ -104,19 +104,120 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
  .player-frame{max-height:calc(100vh - 170px)}
  @media(max-width:700px){.player-frame{max-height:calc(100vh - 145px)}}
 }
+
+/* VIZORAMAX SHORT — sinematik premium ana ekran yenilemesi */
+:root{--bg:#030205;--panel:#100b16;--panel2:#171020;--gold:#f6c34e;--gold2:#ffe8a5;--purple:#a12cff;--text:#fffaf2;--muted:#b9afc1}
+body{background:#030205;background-image:radial-gradient(ellipse at 50% 0,#35104c66,transparent 34%),radial-gradient(ellipse at 0 48%,#41105a22,transparent 32%);font-size:15px}
+.wrap{width:min(1320px,calc(100% - 36px))}
+.site-header{position:relative;background:linear-gradient(180deg,#020104 0%,#08040d 100%);border-bottom:1px solid #e5ae3b55;box-shadow:0 8px 35px #000b}
+.site-header .head{position:relative;min-height:158px;display:grid;grid-template-columns:58px 1fr 112px;grid-template-rows:112px 46px;gap:0 12px;align-items:center}
+.site-header .brand{grid-column:2;grid-row:1;justify-content:center;width:100%;height:100%;overflow:visible}
+.site-header .logo{width:min(440px,100%);height:108px;max-height:108px;object-fit:contain;filter:drop-shadow(0 0 18px #a12cff55) drop-shadow(0 0 12px #f5bd4b33)}
+.site-header .menu-btn{display:grid;grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;border:0;border-radius:10px;background:transparent;color:var(--gold);font-size:27px}
+.site-header .head-actions{grid-column:3;grid-row:1;justify-self:end;gap:10px}
+.site-header .icon-btn:not(.menu-btn){width:46px;height:46px;border:0;background:transparent;color:var(--gold);font-size:25px}
+.site-header .search{width:44px;height:44px;padding:0;justify-content:center;border:0;border-radius:50%;background:transparent;font-size:28px}
+.site-header .search input{display:none}
+.site-header .search.open{width:min(52vw,230px);padding:0 12px;border:1px solid #d9ad5570;border-radius:24px;background:#100b16}
+.site-header .search.open input{display:block}
+.site-header .nav{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;gap:clamp(18px,4vw,48px);border-top:1px solid #ffffff0d}
+.site-header .nav a{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#e6d9c3}
+main.wrap{width:min(1320px,calc(100% - 36px))}
+.view{padding-top:18px}
+.hero{min-height:610px;border:0;border-radius:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 55% 25%,#7c3caa55,transparent 35%),radial-gradient(ellipse at 84% 55%,#f3a82d35,transparent 31%),linear-gradient(145deg,#080510 0%,#170c22 45%,#030205 100%);box-shadow:inset 0 0 100px #000b,0 20px 55px #0009}
+.hero:before{background:radial-gradient(ellipse at 52% 35%,#a12cff44,transparent 38%),radial-gradient(ellipse at 80% 75%,#f4c45e35,transparent 38%),linear-gradient(0deg,#030205 0%,#030205e8 17%,#03020520 72%,#03020555 100%)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#9e35ff0b 48%,transparent 68%),radial-gradient(ellipse at 50% 100%,#a12cff25,transparent 45%);border-bottom:1px solid #d9a83b55}
+.hero-orbit{right:50%;top:38%;width:min(57vw,510px);transform:translate(50%,-50%);border-color:#eac16b88;box-shadow:0 0 0 16px #f4c45e0c,0 0 0 46px #9253ef12,0 0 100px #9253ef70,inset 0 0 65px #9253ef28}
+.hero-orbit:after{font-size:clamp(190px,34vw,360px);color:#f7d68e35;text-shadow:0 0 45px #9253efaa}
+.hero-copy{position:absolute;z-index:2;left:50%;bottom:38px;transform:translateX(-50%);width:min(760px,94%);padding:24px 22px;text-align:center;background:linear-gradient(0deg,#030205e8,#030205a8 70%,transparent);border-radius:20px}
+.hero .eyebrow{font-size:11px;letter-spacing:3px;color:#ffdb83}
+.hero h1{font-family:Georgia,serif;font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-1.8px;margin:12px 0;color:#fff0ca;text-shadow:0 5px 24px #000,0 0 24px #a12cff55}
+.hero p{max-width:590px;margin:0 auto;color:#e4d9e8;font-size:14px;line-height:1.7}
+.hero-actions{justify-content:center;margin-top:20px}
+.hero-actions .btn{min-width:205px;min-height:54px;border-radius:30px;font-size:13px;letter-spacing:1px}
+.hero-actions .gold{color:#271605;background:linear-gradient(110deg,#ffe7a2,#e9a92e 48%,#ffdb79);border:1px solid #fff0b4;box-shadow:0 0 10px #ffc34d,0 0 30px #f5ae35aa,inset 0 1px #fff8d9}
+.hero-actions .outline{border:1px solid #b45cff;color:#f6eaff;background:#160d20d9;border-radius:30px}
+.hero-note{color:#f4c45e;font-size:10px;letter-spacing:3px}
+.section{margin:34px 0}
+.section-head{align-items:center;margin-bottom:18px}
+.section h2{font-size:clamp(23px,3vw,31px);font-weight:850;letter-spacing:-.7px}
+.section-head .tiny-label{font-size:10px;letter-spacing:2px}
+.chips{gap:10px;padding:8px 0 18px}
+.chip{min-height:48px;padding:0 22px;border:1px solid #9b4adf80;border-radius:28px;background:linear-gradient(110deg,#130d1b,#08060c);color:#f3e8fa;font-size:12px;box-shadow:inset 0 0 18px #8d2dd111}
+.chip:before{content:"✦";margin-right:8px;color:var(--gold);font-size:14px}
+.chip[data-category="Aksiyon"]:before{content:"⚔"}
+.chip[data-category="Romantik"]:before{content:"♡"}
+.chip[data-category="Fantastik"]:before{content:"♜"}
+.chip[data-category="Dram"]:before{content:"◈"}
+.chip[data-category="Tümü"]:before{content:"▦"}
+.chip.active,.chip:hover{color:#251605;border-color:#ffe49a;background:linear-gradient(110deg,#ffe8a6,#e8aa36);box-shadow:0 0 18px #e6a82f55}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.show-card{border:1px solid #9a55ba66;border-radius:15px;background:#09060d;box-shadow:0 10px 28px #0008}
+.show-card:hover{border-color:#f4c45e;box-shadow:0 0 25px #a12cff44,0 18px 40px #000b}
+.poster{aspect-ratio:3/4.55;background:radial-gradient(ellipse at 50% 20%,#713e82,#211329 58%,#08060b);padding:18px 10px}
+.poster:before{width:90%;top:8%;left:5%;border-color:#f4c45e88;box-shadow:0 0 45px #9253ef88,inset 0 0 45px #f4c45e22}
+.poster:after{font-size:clamp(50px,7vw,92px);color:#f7d68e30;text-shadow:0 0 35px #e9b84caa}
+.poster-title{font-size:clamp(17px,2vw,25px);text-shadow:0 3px 16px #000}
+.card-info{padding:12px 13px 15px}
+.card-info h3{font-size:13px}
+.empty{border:1px solid #8c4ab466;background:radial-gradient(ellipse at 50% 0,#9253ef20,transparent 65%),#0b0710;color:#d2c3d9}
+.vip{border-color:#d9ad5570;box-shadow:0 0 35px #8b35c522}
+.bottom-nav{background:#050308f5;border-top:1px solid #d9ad5570;box-shadow:0 -8px 30px #0009}
+.bottom-nav button{font-size:11px}
+.bottom-nav button span{font-size:25px;text-shadow:0 0 12px #f5bd4b99}
+.bottom-nav button.active{color:#ffe4a0;text-shadow:0 0 15px #f5bd4b77}
+@media(max-width:700px){
+ .wrap,main.wrap{width:100%}
+ .site-header .head{min-height:122px;grid-template-columns:42px 1fr 88px;grid-template-rows:84px 38px;gap:0 5px;padding:0 12px}
+ .site-header .logo{width:min(300px,100%);height:82px;max-height:82px}
+ .site-header .menu-btn{width:38px;height:40px;font-size:24px}
+ .site-header .head-actions{gap:2px}
+ .site-header .icon-btn:not(.menu-btn){width:38px;height:40px;font-size:22px}
+ .site-header .search{width:36px;height:38px;font-size:25px}
+ .site-header .search.open{position:absolute;right:52px;top:22px;width:min(58vw,230px);z-index:4}
+ .site-header .nav{top:122px;left:0;right:0;grid-row:2;position:absolute;z-index:5;display:none;padding:8px 18px 13px;background:#100a17;border-bottom:1px solid #d9ad5555}
+ .site-header .nav.open{display:flex;flex-direction:column;gap:0}
+ .site-header .nav a{padding:10px 4px;border-bottom:1px solid #ffffff12}
+ .view{padding-top:0}
+ .hero{min-height:690px;margin:0;border-radius:0}
+ .hero-orbit{width:min(84vw,370px);top:31%}
+ .hero-orbit:after{font-size:clamp(190px,65vw,290px)}
+ .hero-copy{bottom:28px;width:100%;padding:28px 20px 22px;border-radius:0;background:linear-gradient(0deg,#030205 0%,#030205ed 72%,transparent)}
+ .hero h1{font-size:clamp(42px,11vw,58px);margin:12px 0}
+ .hero p{font-size:13px;max-width:420px}
+ .hero-actions{gap:9px}
+ .hero-actions .btn{min-width:0;min-height:50px;flex:1;font-size:11px;padding:0 12px}
+ .hero-note{margin-top:16px}
+ .section{margin:26px 15px}
+ .section-head{margin-bottom:12px}
+ .section h2{font-size:22px}
+ .chips{overflow-x:auto;padding:7px 0 15px;gap:8px}
+ .chip{min-height:43px;padding:0 16px;font-size:11px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .poster{aspect-ratio:3/4.5}
+ .card-info{padding:9px}
+ .card-info h3{font-size:11px}
+ .bottom-nav{height:72px;padding-bottom:env(safe-area-inset-bottom)}
+ body{padding-bottom:78px}
+ .continue-grid{grid-template-columns:1fr}
+ .vip,.app-panel,.promo{border-radius:14px}
+}
+@media(min-width:701px) and (max-width:1000px){.site-header .head{grid-template-columns:50px 1fr 100px}.site-header .logo{width:min(360px,100%)}.hero{min-height:570px}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap head">
+<header class="site-header"><div class="wrap head">
+<button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç" aria-controls="mainNav" aria-expanded="false">☰</button>
 <a class="brand" href="#" data-action="home" aria-label="VizoraMax Short ana sayfa"><img class="logo" src="logo.png" alt="VizoraMax Short"></a>
+<div class="head-actions"><label class="search" aria-label="Dizi ara">⌕<input id="searchInput" type="search" aria-label="Dizi ara" placeholder="Dizi ara..."></label><button class="icon-btn" id="profileBtn" aria-label="Hesap bilgisi">♙</button></div>
 <nav class="nav" id="mainNav"><a href="#" data-action="home">Ana Sayfa</a><a href="#catalog" data-action="catalog">Keşfet</a><a href="#categories" data-action="categories">Kategoriler</a><a href="#vip" data-action="vip">VIP</a><a href="#app" data-action="app">Uygulama</a></nav>
-<div class="head-actions"><label class="search" aria-label="Dizi ara">⌕<input id="searchInput" type="search" aria-label="Dizi ara" placeholder="Dizi ara..."></label><button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç" aria-controls="mainNav" aria-expanded="false">☰</button><button class="icon-btn" id="profileBtn" aria-label="Hesap bilgisi">♙</button></div>
 </div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
-<section class="hero"><div class="hero-orbit" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow">VIZORAMAX SHORT ORIGINALS</div><h1>Dikey hikâyeler.<br>Sınırsız dünyalar.</h1><p>Kısa bölümler, güçlü hikâyeler ve sinematik bir izleme deneyimi. Yeni nesil dikey dizileri keşfet.</p><div class="hero-actions"><button class="btn gold" data-action="catalog">▶ &nbsp; DİZİLERİ KEŞFET</button><button class="btn outline" data-action="vip">VIP DENEYİMİ</button></div><div class="hero-note">HER HİKÂYE BİR DÜNYADIR.</div></div></section>
+<section class="hero"><div class="hero-orbit" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow">VIZORAMAX SHORT · DİKEY DİZİ EVRENİ</div><h1>Her hikâye<br>bir dünyadır.</h1><p>Güçlü karakterler, sürükleyici aşklar ve unutulmaz maceralar. Yeni nesil dikey dizileri şimdi keşfet.</p><div class="hero-actions"><button class="btn gold" data-action="catalog">▶ &nbsp; HEMEN İZLE</button><button class="btn outline" data-action="vip">VIP DENEYİMİ</button></div><div class="hero-note">VIZORAMAX SHORT ORIGINALS</div></div></section>
 <section class="section continue-section" id="continueSection" hidden><div class="section-head"><div><div class="tiny-label">KALDIĞIN YERDEN</div><h2>İzlemeye Devam Et</h2><p>Yarım bıraktığın bölümlere kaldığın yerden dön.</p></div></div><div class="continue-grid" id="continueGrid"></div></section>
-<section class="section" id="catalog"><div class="section-head"><div><div class="tiny-label">VIZORAMAX KÜTÜPHANESİ</div><h2>Keşfet</h2><p>Yayınlanan dikey diziler tek bir yerde.</p></div><span class="tiny-label">SHORT SERIES</span></div>
+<section class="section" id="catalog"><div class="section-head"><div><div class="tiny-label">SENİN İÇİN SEÇİLDİ</div><h2>Popüler Diziler</h2><p>En çok konuşulacak hikâyeleri keşfet.</p></div><span class="tiny-label">SHORT SERIES</span></div>
 <div class="chips" id="categoryChips"><button class="chip active" data-category="Tümü">Tümü</button><button class="chip" data-category="Aksiyon">Aksiyon</button><button class="chip" data-category="Romantik">Romantik</button><button class="chip" data-category="Fantastik">Fantastik</button><button class="chip" data-category="Dram">Dram</button><button class="chip" data-category="Tarihî">Tarihî</button><button class="chip" data-category="Gizem">Gizem</button><button class="chip" data-category="İntikam">İntikam</button></div>
 <div class="grid" id="catalogGrid"></div><div class="empty" id="catalogEmpty"><strong>Yeni hikâyeler hazırlanıyor.</strong>İlk diziler yayınlandığında burada yer alacak.</div>
 </section>
