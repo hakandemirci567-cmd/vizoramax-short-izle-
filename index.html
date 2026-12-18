@@ -405,6 +405,66 @@ body{background:#030205;color:#fff8ed;background-image:radial-gradient(ellipse a
  .foot{padding-bottom:90px}
 }
 
+
+/* RESPONSIVE REFERENCE LAYOUT — centered brand, balanced hero and app stores */
+.site-header{position:relative;z-index:30;background:linear-gradient(180deg,#020104 0%,#07030b 100%);border-bottom:1px solid #e9b94b88;box-shadow:0 7px 30px #000,0 1px 18px #a22bff30}
+.site-header .head{position:relative;display:block;min-height:158px;padding:0 14px}
+.site-header .brand{position:absolute;left:50%;top:7px;transform:translateX(-50%);display:flex;justify-content:center;width:min(72vw,520px);height:112px;min-width:0}
+.site-header .logo{display:block;width:100%;height:112px;max-height:112px;object-fit:contain;filter:drop-shadow(0 0 9px #f5c24a99) drop-shadow(0 0 22px #9a28ff77)}
+.site-header .menu-btn{position:absolute;left:14px;top:31px;display:grid;place-items:center;color:#ffd46a;font-size:29px;text-shadow:0 0 12px #f6bf46}
+.site-header .head-actions{position:absolute;right:14px;top:29px;display:flex;align-items:center;gap:7px}
+.site-header .head-actions .icon-btn{color:#ffd46a;font-size:25px;text-shadow:0 0 12px #f6bf46}
+.site-header .nav{position:absolute;left:0;right:0;bottom:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,54px);border-top:1px solid #ffffff12}
+.site-header .nav a{font-size:10px;letter-spacing:1.8px;color:#f2e4ce;text-transform:uppercase}
+.hero.cinematic-hero{height:clamp(440px,58vw,650px);min-height:440px}
+#catalog{margin-top:0}
+#catalog .chips{margin-bottom:4px}
+#catalog .section-head{margin-top:2px}
+#catalog .section-head p{display:none}
+#catalog .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.5vw,16px)}
+.app-panel{align-items:center;gap:22px;padding:clamp(20px,3vw,30px);border-color:#d9ad5570;box-shadow:0 0 26px #8d28e51c}
+.app-panel>img{width:84px;height:84px;flex:0 0 84px;border:1px solid #d9ad5570;border-radius:19px;object-fit:cover}
+.app-copy{min-width:0}
+.app-copy h2{margin:0 0 6px}
+.app-store-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.app-store-links .btn{min-width:145px}
+@media(max-width:700px){
+ .site-header .head{min-height:116px;padding:0 8px}
+ .site-header .brand{top:5px;width:min(76vw,330px);height:91px}
+ .site-header .logo{height:91px;max-height:91px}
+ .site-header .menu-btn{left:8px;top:25px;width:36px;height:40px;font-size:25px}
+ .site-header .head-actions{right:7px;top:24px;gap:2px}
+ .site-header .head-actions .icon-btn{width:35px;height:38px;font-size:21px}
+ .site-header .search{width:32px;height:36px;font-size:24px}
+ .site-header .search.open{right:43px;top:0;width:min(56vw,210px)}
+ .site-header .nav{top:116px;bottom:auto;left:0;right:0;min-height:0;display:none;padding:8px 18px 14px;background:#100817;border-bottom:1px solid #d9ad5577}
+ .site-header .nav.open{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .site-header .nav a{padding:10px 4px;border-bottom:1px solid #ffffff12}
+ .hero.cinematic-hero{height:clamp(430px,118vw,500px);min-height:430px}
+ #catalog{margin:0 12px}
+ #catalog .chips{gap:8px;padding:2px 0 16px}
+ #catalog .chip{min-height:43px;padding:0 14px;font-size:11px}
+ #catalog .section-head{margin-bottom:12px}
+ #catalog .section h2{font-size:20px}
+ #catalog .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ #catalog .poster{aspect-ratio:3/4.3;padding:7px 3px}
+ #catalog .poster-title{font-size:clamp(9px,2.7vw,13px)}
+ #catalog .card-info{padding:7px 5px 8px}
+ #catalog .card-info h3{font-size:9px}
+ .app-panel{align-items:flex-start;gap:12px;padding:17px}
+ .app-panel>img{width:58px;height:58px;flex-basis:58px;border-radius:13px}
+ .app-copy h2{font-size:16px}
+ .app-copy p{font-size:11px;line-height:1.6}
+ .app-store-links{gap:7px}
+ .app-store-links .btn{min-width:0;flex:1;padding:0 10px;font-size:10px}
+}
+@media(max-width:360px){
+ .site-header .brand{width:72vw}
+ .site-header .head-actions .icon-btn{width:32px}
+ .site-header .menu-btn{left:5px}
+ #catalog .grid{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -425,7 +485,7 @@ body{background:#030205;color:#fff8ed;background-image:radial-gradient(ellipse a
 </section>
 <section class="section"><div class="promo"><div><h2>Yeni dünyaları ilk sen keşfet.</h2><p>VizoraMax Short özgün dikey dizi kütüphanesini takip et.</p></div><button class="btn gold" data-action="catalog">Kataloğa git →</button></div></section>
 <section class="section vip" id="vip"><div class="tiny-label">VIZORAMAX SHORT VIP</div><h2>Kesintisiz hikâye deneyimi.</h2><p>VIP üyelik reklamları kaldırmak için tasarlanmıştır. Ödeme sistemi henüz etkin değildir.</p><div class="plans"><article class="plan"><h3>Aylık VIP</h3><div class="price">599 TL</div><small>Ayda bir yenilenen plan</small><button class="btn outline" data-payment>Aylık planı incele</button></article><article class="plan"><h3>Yıllık VIP</h3><div class="price">5.990 TL</div><small>Yıllık üyelik planı</small><button class="btn gold" data-payment>Yıllık planı incele</button></article></div></section>
-<section class="section" id="app"><div class="app-panel"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"><div><h2>VizoraMax Short cebinde.</h2><p>Mobil uygulama mağaza bağlantıları yayınlandığında burada etkinleştirilecek.</p><button class="btn outline" data-store>Google Play bilgisi</button></div></div></section>
+<section class="section" id="app"><div class="app-panel"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"><div class="app-copy"><h2>VizoraMax Short cebinde.</h2><p>Android ve iOS uygulamalarımızın resmî mağaza bağlantıları yayınlandığında buradan ulaşabileceksin.</p><div class="app-store-links"><button class="btn gold" data-store="Google Play">▶ Google Play</button><button class="btn outline" data-store="App Store"> App Store</button></div></div></div></section>
 </section>
 <section class="view" id="detailView"><button class="btn outline" data-action="home">← Ana sayfa</button><div id="detailContent" style="margin-top:22px"></div></section>
 <section class="view" id="playerView"><div class="player-head"><button class="btn outline" data-action="backDetail">← Diziye dön</button><div><div class="tiny-label">VIZORAMAX SHORT PLAYER</div><h2 id="playerHeading">Bölüm oynatıcı</h2></div></div><div class="player-layout"><div class="player-frame" id="playerFrame"><video id="video" playsinline webkit-playsinline preload="metadata"><track id="subtitleTrack" kind="subtitles" srclang="tr" label="Türkçe"></video><div class="player-overlay"><div class="player-top"><button class="player-control" id="playerBack">‹ Geri</button><strong id="playerSeriesName">VizoraMax Short</strong><button class="player-control" id="fullScreenBtn">⛶</button></div><div class="player-center"><button class="play-main" id="playBtn" aria-label="Oynat">▶</button></div><div class="player-bottom"><span id="timeNow">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Video konumu"><span id="timeTotal">0:00</span></div></div></div></div><div class="player-tools"><button id="muteBtn">Ses: Açık</button><label>Hız <select id="speedSelect"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label><label>Altyazı <select id="captionSelect"><option value="off">Kapalı</option><option value="on">Açık</option></select></label><button class="btn gold" id="nextBtn">Sonraki bölüm →</button></div><p class="player-message" id="playerMessage">Video açılmıyorsa bağlantının doğrudan MP4 veya tarayıcının desteklediği bir video dosyasına yöneldiğini kontrol et.</p></section>
@@ -483,7 +543,7 @@ $('#searchInput').addEventListener('input',renderCatalog);const searchBox=$('.se
 $('#profileBtn').onclick=()=>{renderProfile();showView('profile')};$('#profileForm').addEventListener('submit',event=>{event.preventDefault();const name=String(new FormData(event.currentTarget).get('profileName')||'').trim().slice(0,30);db.profile={displayName:name||'İzleyici'};saveDB();renderProfile();notify('Profil adı bu cihazda kaydedildi.')});
 $('#modalClose').onclick=$('#modalOk').onclick=closeModal;$('#infoModal').addEventListener('click',event=>{if(event.target.id==='infoModal')closeModal()});
 $$('[data-payment]').forEach(button=>button.onclick=()=>showModal('Ödeme sağlayıcısı ve sunucu tarafı üyelik doğrulaması henüz bağlanmadı. Bu nedenle satın alma ve tahsilat yapılmaz.'));
-$$('[data-store]').forEach(button=>button.onclick=()=>showModal('Google Play yayın bağlantısı henüz eklenmedi. Uygulama mağazada yayımlandığında resmî bağlantı buraya eklenecek.'));
+$('[data-store]').forEach(button=>button.onclick=()=>showModal(button.dataset.store+' yayın bağlantısı henüz eklenmedi. Uygulama ilgili mağazada yayımlandığında resmî bağlantı buraya eklenecek.'));
 $('#seriesForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);db.series.push({id:makeId(),title:String(data.get('title')).trim(),category:String(data.get('category')),poster:String(data.get('poster')).trim(),description:String(data.get('description')).trim(),episodes:[]});saveDB();event.currentTarget.reset();renderAll();notify('Dizi bu cihazın önizleme kataloğuna eklendi.')});
 $('#episodeForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const series=findSeries(String(data.get('seriesId')));const number=Number(data.get('number'));if(!series||!Number.isInteger(number)||number<1){notify('Dizi ve bölüm numarasını kontrol et.');return}if((series.episodes||[]).some(ep=>Number(ep.number)===number)){notify('Bu bölüm numarası zaten kullanılıyor.');return}const video=String(data.get('video')).trim();try{const url=new URL(video);if(!['http:','https:'].includes(url.protocol))throw new Error()}catch(error){notify('Geçerli bir https:// video bağlantısı gir.');return}series.episodes.push({id:makeId(),number,title:String(data.get('title')).trim(),video,captions:String(data.get('captions')).trim()});series.episodes.sort((a,b)=>a.number-b.number);saveDB();event.currentTarget.reset();renderAll();notify('Bölüm bu cihazın önizleme kataloğuna eklendi.')});
 $('#playerBack').onclick=()=>{stopPlayback();currentSeriesId?openSeries(currentSeriesId):goHome()};
