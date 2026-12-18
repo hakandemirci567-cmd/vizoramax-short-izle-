@@ -405,6 +405,78 @@ body{background:#030205;color:#fff8ed;background-image:radial-gradient(ellipse a
  .foot{padding-bottom:90px}
 }
 
+
+/* DENGELI REFERANS ANA EKRANI — tam genişlik, gerçek merkez vitrin */
+.site-header .head{min-height:142px;grid-template-columns:54px minmax(0,1fr) 104px;grid-template-rows:98px 44px;padding:0 14px;gap:0 8px}
+.site-header .logo{width:min(390px,100%);height:92px;max-height:92px}
+.hero.cinematic-hero{height:auto;min-height:0;padding:26px 16px 48px;background:radial-gradient(ellipse at 50% 20%,#53207888,transparent 43%),linear-gradient(145deg,#0b0711,#090611 55%,#030205);box-shadow:inset 0 0 90px #000b,0 16px 45px #000}
+.hero.cinematic-hero:before{background:radial-gradient(ellipse at 50% 42%,#8c35c52b,transparent 48%),linear-gradient(180deg,#03020520,#03020588)}
+.hero.cinematic-hero:after{background:radial-gradient(ellipse at 50% 100%,#f4bd4b26,transparent 45%)}
+.hero-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-backdrop .glow{position:absolute;display:block;width:360px;height:360px;border-radius:50%;filter:blur(85px);opacity:.22}
+.hero-backdrop .glow-a{left:-130px;top:12%;background:#8e20f4}
+.hero-backdrop .glow-b{right:-140px;top:10%;background:#2446a6}
+.hero-backdrop .glow-c{left:35%;bottom:-260px;background:#ffb52d}
+.hero-ribbon{top:18px;z-index:4}
+.hero-stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:28px}
+.hero-poster{position:relative;isolation:isolate;width:clamp(205px,28vw,290px);aspect-ratio:3/4.05;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #f0c45eaa;border-radius:15px;background:radial-gradient(ellipse at 50% 27%,#6c3c87 0%,#281832 42%,#100a19 75%,#07050b 100%);box-shadow:0 0 0 5px #f4c45e0d,0 0 38px #9d38e655,0 22px 55px #000c,inset 0 0 45px #0008}
+.hero-poster:before{content:"";position:absolute;inset:12px;border:1px solid #f4d58a66;border-radius:9px;pointer-events:none}
+.hero-poster:after{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid #f4cf7c77;border-radius:50%;box-shadow:0 0 34px #b24aff77,inset 0 0 35px #e6b94a22;top:12%;left:11%;z-index:-1}
+.poster-frame-line{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff0c,transparent 35%,#0005 100%);pointer-events:none}
+.poster-mark{font-size:clamp(60px,9vw,90px);font-weight:1000;letter-spacing:-.12em;padding-right:.12em;line-height:1;color:#f7d994;text-shadow:0 0 20px #f2c35d99,0 0 48px #9b36ff99}
+.poster-overline{margin-top:15px;color:#f3dba8;font:italic 11px Georgia,serif;letter-spacing:2px}
+.poster-main-title{margin-top:14px;text-align:center;color:#fff0cd;font:700 clamp(24px,4vw,34px)/.98 Georgia,serif;letter-spacing:2px;text-shadow:0 3px 12px #000}
+.poster-bottom{position:absolute;bottom:27px;color:#e9c36c;font-size:8px;font-weight:800;letter-spacing:2px}
+.hero-copy{position:relative;left:auto;bottom:auto;transform:none;width:min(720px,100%);padding:8px 14px 0;background:none;border-radius:0;text-align:center}
+.hero .eyebrow{font:italic 13px Georgia,serif;letter-spacing:1.5px;color:#f2d69a}
+.hero h1{font:700 clamp(28px,4.5vw,43px)/1.1 Georgia,serif;letter-spacing:0;margin:8px 0;color:#fff0ce;text-shadow:0 3px 18px #000,0 0 18px #9d3be855}
+.hero p{max-width:520px;font-size:13px;color:#d9cddd}
+.hero-actions{margin-top:15px}
+.hero-actions .btn{width:min(310px,82vw);min-width:0;min-height:54px;border-radius:32px;font-size:14px}
+.hero-dots{bottom:17px}
+#catalog{margin-top:24px}
+.app-section{padding:24px;border:1px solid #d9ad5555;border-radius:18px;background:radial-gradient(ellipse at 100% 0,#8c35c52a,transparent 48%),linear-gradient(120deg,#171020,#0a0710)}
+.app-heading{text-align:center;margin-bottom:20px}
+.app-heading h2{margin:7px 0 5px;font-size:clamp(22px,3vw,29px)}
+.app-heading p{margin:0;color:var(--muted);font-size:12px}
+.app-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.store-card{display:flex;align-items:center;gap:15px;min-width:0;padding:18px;border:1px solid #ffffff22;border-radius:13px;background:#09070df0}
+.store-icon{flex:0 0 64px;width:64px;height:64px;overflow:hidden;border:1px solid #d9ad5570;border-radius:14px;background:#100b16}
+.store-icon img{width:100%;height:100%;object-fit:cover}
+.store-copy{min-width:0}
+.store-platform{font-size:9px;font-weight:900;letter-spacing:2px;color:#f1c65d}
+.store-copy h3{margin:3px 0;font-size:17px}
+.store-copy p{margin:0 0 10px;color:var(--muted);font-size:11px}
+.store-copy .btn{min-height:36px;font-size:10px}
+@media(max-width:700px){
+ .site-header .head{min-height:112px;grid-template-columns:38px minmax(0,1fr) 74px;grid-template-rows:76px 36px;padding:0 8px;gap:0 3px}
+ .site-header .logo{width:min(250px,100%);height:72px;max-height:72px}
+ .site-header .head-actions .icon-btn{width:35px;height:38px;font-size:21px}
+ .site-header .search{width:32px;height:38px;font-size:23px}
+ .site-header .nav{top:112px}
+ .hero.cinematic-hero{padding:20px 12px 42px}
+ .hero-ribbon{top:12px;font-size:8px;padding:7px 20px 7px 12px}
+ .hero-stage{padding-top:26px;gap:12px}
+ .hero-poster{width:min(62vw,235px);aspect-ratio:3/4.05;border-radius:12px}
+ .hero-poster:before{inset:9px}
+ .poster-mark{font-size:68px}
+ .poster-overline{font-size:9px;margin-top:11px}
+ .poster-main-title{font-size:25px}
+ .poster-bottom{bottom:21px;font-size:7px;letter-spacing:1.4px}
+ .hero-copy{padding:6px 5px 0}
+ .hero h1{font-size:30px;letter-spacing:0}
+ .hero p{font-size:12px}
+ .hero-actions .btn{width:min(290px,86vw);min-height:50px}
+ .hero-dots{bottom:13px}
+ #catalog{margin:20px 14px 30px}
+ .app-section{margin:24px 14px;padding:18px 13px}
+ .app-store-grid{grid-template-columns:1fr;gap:10px}
+ .store-card{padding:13px;gap:12px}
+ .store-icon{flex-basis:54px;width:54px;height:54px}
+ .store-copy h3{font-size:15px}
+}
+@media(min-width:701px) and (max-width:1000px){.hero-poster{width:250px}}
+
 </style>
 </head>
 <body>
@@ -416,7 +488,26 @@ body{background:#030205;color:#fff8ed;background-image:radial-gradient(ellipse a
 </div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
-<section class="hero cinematic-hero" aria-label="VizoraMax Short tanıtım vitrini"><div class="hero-art" aria-hidden="true"><div class="hero-moon"></div><div class="hero-mountains"></div><div class="hero-light light-one"></div><div class="hero-light light-two"></div><div class="hero-light light-three"></div></div><div class="hero-ribbon">VIZORAMAX SHORT · PREMIUM DENEYİM</div><div class="hero-copy"><div class="eyebrow">HER HİKÂYE BİR DÜNYADIR</div><h1>VIZORAMAX</h1><div class="hero-subtitle">SHORT</div><div class="hero-actions"><button class="btn gold" data-action="catalog">▶ &nbsp; HEMEN İZLE</button></div></div><div class="hero-dots" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i><i></i></div></section>
+<section class="hero cinematic-hero" aria-label="VizoraMax Short ana vitrin">
+  <div class="hero-backdrop" aria-hidden="true"><span class="glow glow-a"></span><span class="glow glow-b"></span><span class="glow glow-c"></span></div>
+  <div class="hero-ribbon">VIZORAMAX SHORT · PREMIUM DİKEY DİZİLER</div>
+  <div class="hero-stage">
+    <div class="hero-poster" aria-label="Yeni diziler için tanıtım alanı">
+      <div class="poster-frame-line"></div>
+      <div class="poster-mark">VM</div>
+      <div class="poster-overline">HER HİKÂYE BİR DÜNYADIR</div>
+      <div class="poster-main-title">YENİ<br>HİKÂYELER</div>
+      <div class="poster-bottom">DİKEY DİZİ DÜNYASINI KEŞFET</div>
+    </div>
+    <div class="hero-copy">
+      <div class="eyebrow">KISA BÖLÜMLER · BÜYÜK HİKÂYELER</div>
+      <h1>Her an yeni bir dünya.</h1>
+      <p>En sevdiğin dikey dizileri keşfet. Hikâyene hemen başla.</p>
+      <div class="hero-actions"><button class="btn gold" data-action="catalog">▶ &nbsp; HEMEN İZLE</button></div>
+    </div>
+  </div>
+  <div class="hero-dots" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i><i></i></div>
+</section>
 <section class="section continue-section" id="continueSection" hidden><div class="section-head"><div><div class="tiny-label">KALDIĞIN YERDEN</div><h2>İzlemeye Devam Et</h2><p>Yarım bıraktığın bölümlere kaldığın yerden dön.</p></div></div><div class="continue-grid" id="continueGrid"></div></section>
 <section class="section" id="catalog">
 <div class="chips" id="categoryChips"><button class="chip active" data-category="Tümü">▦ Tümü</button><button class="chip" data-category="Romantik">♡ Aşk</button><button class="chip" data-category="Aksiyon">⚔ Aksiyon</button><button class="chip" data-category="Fantastik">♞ Fantastik</button><button class="chip" data-category="Dram">♢ Dram</button></div>
@@ -425,7 +516,13 @@ body{background:#030205;color:#fff8ed;background-image:radial-gradient(ellipse a
 </section>
 <section class="section"><div class="promo"><div><h2>Yeni dünyaları ilk sen keşfet.</h2><p>VizoraMax Short özgün dikey dizi kütüphanesini takip et.</p></div><button class="btn gold" data-action="catalog">Kataloğa git →</button></div></section>
 <section class="section vip" id="vip"><div class="tiny-label">VIZORAMAX SHORT VIP</div><h2>Kesintisiz hikâye deneyimi.</h2><p>VIP üyelik reklamları kaldırmak için tasarlanmıştır. Ödeme sistemi henüz etkin değildir.</p><div class="plans"><article class="plan"><h3>Aylık VIP</h3><div class="price">599 TL</div><small>Ayda bir yenilenen plan</small><button class="btn outline" data-payment>Aylık planı incele</button></article><article class="plan"><h3>Yıllık VIP</h3><div class="price">5.990 TL</div><small>Yıllık üyelik planı</small><button class="btn gold" data-payment>Yıllık planı incele</button></article></div></section>
-<section class="section" id="app"><div class="app-panel"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"><div><h2>VizoraMax Short cebinde.</h2><p>Mobil uygulama mağaza bağlantıları yayınlandığında burada etkinleştirilecek.</p><button class="btn outline" data-store>Google Play bilgisi</button></div></div></section>
+<section class="section app-section" id="app">
+  <div class="app-heading"><div class="tiny-label">HER YERDE SENİNLE</div><h2>VizoraMax Short cebinde.</h2><p>Mobil uygulamalarımız yayın hazırlığında.</p></div>
+  <div class="app-store-grid">
+    <article class="store-card"><div class="store-icon"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"></div><div class="store-copy"><span class="store-platform">ANDROID</span><h3>Google Play</h3><p>Android telefon ve tabletler için.</p><button class="btn outline" data-store="android">Yayın hazırlığında</button></div></article>
+    <article class="store-card"><div class="store-icon"><img src="app-icon.png" alt="VizoraMax Short uygulama ikonu"></div><div class="store-copy"><span class="store-platform">iOS</span><h3>Apple App Store</h3><p>iPhone ve iPad için.</p><button class="btn outline" data-store="ios">Yayın hazırlığında</button></div></article>
+  </div>
+</section>
 </section>
 <section class="view" id="detailView"><button class="btn outline" data-action="home">← Ana sayfa</button><div id="detailContent" style="margin-top:22px"></div></section>
 <section class="view" id="playerView"><div class="player-head"><button class="btn outline" data-action="backDetail">← Diziye dön</button><div><div class="tiny-label">VIZORAMAX SHORT PLAYER</div><h2 id="playerHeading">Bölüm oynatıcı</h2></div></div><div class="player-layout"><div class="player-frame" id="playerFrame"><video id="video" playsinline webkit-playsinline preload="metadata"><track id="subtitleTrack" kind="subtitles" srclang="tr" label="Türkçe"></video><div class="player-overlay"><div class="player-top"><button class="player-control" id="playerBack">‹ Geri</button><strong id="playerSeriesName">VizoraMax Short</strong><button class="player-control" id="fullScreenBtn">⛶</button></div><div class="player-center"><button class="play-main" id="playBtn" aria-label="Oynat">▶</button></div><div class="player-bottom"><span id="timeNow">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Video konumu"><span id="timeTotal">0:00</span></div></div></div></div><div class="player-tools"><button id="muteBtn">Ses: Açık</button><label>Hız <select id="speedSelect"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label><label>Altyazı <select id="captionSelect"><option value="off">Kapalı</option><option value="on">Açık</option></select></label><button class="btn gold" id="nextBtn">Sonraki bölüm →</button></div><p class="player-message" id="playerMessage">Video açılmıyorsa bağlantının doğrudan MP4 veya tarayıcının desteklediği bir video dosyasına yöneldiğini kontrol et.</p></section>
@@ -483,7 +580,7 @@ $('#searchInput').addEventListener('input',renderCatalog);const searchBox=$('.se
 $('#profileBtn').onclick=()=>{renderProfile();showView('profile')};$('#profileForm').addEventListener('submit',event=>{event.preventDefault();const name=String(new FormData(event.currentTarget).get('profileName')||'').trim().slice(0,30);db.profile={displayName:name||'İzleyici'};saveDB();renderProfile();notify('Profil adı bu cihazda kaydedildi.')});
 $('#modalClose').onclick=$('#modalOk').onclick=closeModal;$('#infoModal').addEventListener('click',event=>{if(event.target.id==='infoModal')closeModal()});
 $$('[data-payment]').forEach(button=>button.onclick=()=>showModal('Ödeme sağlayıcısı ve sunucu tarafı üyelik doğrulaması henüz bağlanmadı. Bu nedenle satın alma ve tahsilat yapılmaz.'));
-$$('[data-store]').forEach(button=>button.onclick=()=>showModal('Google Play yayın bağlantısı henüz eklenmedi. Uygulama mağazada yayımlandığında resmî bağlantı buraya eklenecek.'));
+$('[data-store]').forEach(button=>button.onclick=()=>showModal((button.dataset.store==='ios'?'Apple App Store':'Google Play')+' yayın bağlantısı henüz hazır değil. Uygulama ilgili mağazada yayımlandığında resmî indirme bağlantısı burada etkinleştirilecek.'));
 $('#seriesForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);db.series.push({id:makeId(),title:String(data.get('title')).trim(),category:String(data.get('category')),poster:String(data.get('poster')).trim(),description:String(data.get('description')).trim(),episodes:[]});saveDB();event.currentTarget.reset();renderAll();notify('Dizi bu cihazın önizleme kataloğuna eklendi.')});
 $('#episodeForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const series=findSeries(String(data.get('seriesId')));const number=Number(data.get('number'));if(!series||!Number.isInteger(number)||number<1){notify('Dizi ve bölüm numarasını kontrol et.');return}if((series.episodes||[]).some(ep=>Number(ep.number)===number)){notify('Bu bölüm numarası zaten kullanılıyor.');return}const video=String(data.get('video')).trim();try{const url=new URL(video);if(!['http:','https:'].includes(url.protocol))throw new Error()}catch(error){notify('Geçerli bir https:// video bağlantısı gir.');return}series.episodes.push({id:makeId(),number,title:String(data.get('title')).trim(),video,captions:String(data.get('captions')).trim()});series.episodes.sort((a,b)=>a.number-b.number);saveDB();event.currentTarget.reset();renderAll();notify('Bölüm bu cihazın önizleme kataloğuna eklendi.')});
 $('#playerBack').onclick=()=>{stopPlayback();currentSeriesId?openSeries(currentSeriesId):goHome()};
