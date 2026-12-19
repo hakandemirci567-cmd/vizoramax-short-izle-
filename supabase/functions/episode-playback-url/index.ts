@@ -92,7 +92,7 @@ Deno.serve(async (request) => {
 
     const { data: episode, error: episodeError } = await client
       .from("episodes")
-      .select("video_asset_path, status, series_id")
+      .select("video_asset_path, status, series_id, access_tier")
       .eq("id", episodeId)
       .maybeSingle();
 
@@ -108,6 +108,31 @@ Deno.serve(async (request) => {
 
     if (seriesError || !series || series.status !== "published") {
       return json({ error: "Published series not found" }, 404, origin);
+    }
+
+    // VIP entitlement is checked server-side. Never trust a browser-supplied VIP flag.
+    if (episode.access_tier === "vip") {
+      const authorization = request.headers.get("authorization") ?? "";
+      const bearer = authorization.match(/^Bearer\\s+(.+)$/i);
+      if (!bearer) return json({ error: "VIP membership required" }, 401, origin);
+
+      const { data: authData, error: authError } = await client.auth.getUser(bearer[1]);
+      const userId = authData?.user?.id;
+      if (authError || !userId) return json({ error: "Valid sign-in required" }, 401, origin);
+
+      const { data: membership, error: membershipError } = await client
+        .from("vip_memberships")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("membership_status", "active")
+        .gt("current_period_end", new Date().toISOString())
+        .limit(1)
+        .maybeSingle();
+
+      if (membershipError) return json({ error: "Membership verification unavailable" }, 503, origin);
+      if (!membership) return json({ error: "Active VIP membership required" }, 403, origin);
+    } else if (episode.access_tier !== "free") {
+      return json({ error: "Episode access tier is invalid" }, 403, origin);
     }
 
     const objectPath = episode.video_asset_path;
