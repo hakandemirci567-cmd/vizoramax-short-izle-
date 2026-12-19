@@ -45,7 +45,7 @@ This migration adds the first database layer for episode views, active viewers, 
 
 The browser must call `/functions/v1/episode-heartbeat`, not the database heartbeat RPC directly.
 
-Apply migrations in filename order. The catalogue compatibility migration (`202612190003_catalogue_categories.sql`) adds the `series.category` field used by the current site catalogue; existing series default to `Dram` until their category is updated. The first migration now grants `heartbeat_episode_view` only to `service_role`; the second adds a hashed-key minute-window limiter. Deploy the Edge Function at `supabase/functions/episode-heartbeat/index.ts` and configure these Edge Function secrets:
+Apply migrations in filename order (now 001–007). The catalogue compatibility migration (`202612190003_catalogue_categories.sql`) adds the `series.category` field used by the current site catalogue; existing series default to `Dram` until their category is updated. The first migration now grants `heartbeat_episode_view` only to `service_role`; the second adds a hashed-key minute-window limiter. Deploy the Edge Function at `supabase/functions/episode-heartbeat/index.ts` and configure these Edge Function secrets:
 
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` (server-side secret only; never put it in website JavaScript)
@@ -99,3 +99,17 @@ Migration `202612190006_playing_state_heartbeat.sql` adds `is_playing` to playba
 ## Private episode playback URLs
 
 Deploy `supabase/functions/episode-playback-url/index.ts` as the `episode-playback-url` Supabase Edge Function alongside `episode-heartbeat`. Configure the same `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ALLOWED_ORIGINS` secrets, plus `VIDEO_BUCKET` containing the private Storage bucket name. Store each episode's object key (not a public URL and not a bucket prefix) in `episodes.video_asset_path`. The endpoint checks that both episode and series are published, applies a hashed-IP rate limit, and returns a 5-minute signed URL. The browser requests this URL when a remote episode is selected; service-role credentials remain server-side. This first version assumes published episodes are publicly watchable; VIP entitlement enforcement must be added before introducing paid-only episodes.
+
+
+## Episode access tiers and VIP playback enforcement
+
+Apply `202612190007_episode_access_tiers.sql` after migrations 001–006. It adds `episodes.access_tier` with `free` as the safe default and `vip` for subscriber-only episodes.
+
+The `episode-playback-url` Edge Function now checks VIP episodes on the server:
+- Free episodes remain available without signing in.
+- VIP episodes require a valid Supabase access token.
+- The server verifies the token with Supabase Auth and checks for an `active` membership whose `current_period_end` is still in the future.
+- A client-provided VIP flag is never accepted.
+- Membership rows must only be created/updated by a verified payment webhook or another trusted server process. Do not manually trust browser writes or mark a user VIP from frontend code.
+
+This is entitlement enforcement, not a complete payment integration. Payment checkout, provider webhook signature verification, cancellation/refund handling, and user sign-in UI still need to be connected before VIP can be sold. Until then, leave all episodes at the default `free` tier.
