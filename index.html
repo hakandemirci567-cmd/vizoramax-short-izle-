@@ -598,12 +598,29 @@ body{background:#030205;color:#fff}
  .hero-stage{padding-bottom:68px!important}
 }
 
+
+/* Resmî marka işareti: iki renkli V ve merkezî oynatma simgesi */
+.brand-mark{display:flex;align-items:center;justify-content:center;width:100%;min-width:0}
+.logo-v{display:block;width:min(255px,100%);height:auto;max-height:108px;overflow:visible;filter:drop-shadow(0 0 15px #8d4de944)}
+@media(max-width:700px){.brand-mark{justify-content:flex-start}.logo-v{width:min(220px,60vw);max-height:88px}}
 </style>
 </head>
 <body>
 <header class="site-header"><div class="wrap head">
 <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menüyü aç" aria-controls="mainNav" aria-expanded="false">☰</button>
-<a class="brand" href="#" data-action="home" aria-label="VizoraMax Short ana sayfa"><img class="logo" src="logo.png" alt="VizoraMax Short"></a>
+<a class="brand brand-mark" href="#" data-action="home" aria-label="VizoraMax Short ana sayfa">
+<svg class="logo-v" viewBox="0 0 300 178" role="img" aria-labelledby="vmLogoTitle">
+<title id="vmLogoTitle">VizoraMax Short</title>
+<defs>
+ <linearGradient id="vSplit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0a8"/><stop offset=".46" stop-color="#e7a82e"/><stop offset=".54" stop-color="#a65cff"/><stop offset="1" stop-color="#6420c9"/></linearGradient>
+ <linearGradient id="playGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3bd"/><stop offset="1" stop-color="#d9911d"/></linearGradient>
+ <filter id="vGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M30 17 L84 17 L151 129 L216 17 L270 17 L169 164 Q151 184 133 164 Z" fill="none" stroke="url(#vSplit)" stroke-width="13" stroke-linejoin="round" filter="url(#vGlow)"/>
+<path d="M18 29 Q150 -9 282 29 M18 29 l-7 17 18 -3 M282 29 l7 17 -18 -3" fill="none" stroke="#e9b64c" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 7"/>
+<path d="M137 68 L137 112 Q137 119 145 115 L180 94 Q187 90 180 85 L145 64 Q137 60 137 68Z" fill="url(#playGold)" stroke="#fff0b5" stroke-width="2" filter="url(#vGlow)"/>
+<text x="150" y="174" text-anchor="middle" fill="#f1c66d" font-size="14" font-weight="800" letter-spacing="4">VIZORAMAX SHORT</text>
+</svg></a>
 <div class="head-actions"><label class="search" aria-label="Dizi ara"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Dizi ara" placeholder="Dizi ara..."></label><button class="icon-btn" id="profileBtn" aria-label="Hesap bilgisi">♙</button></div>
 <nav class="nav" id="mainNav"><a href="#" data-action="home">Ana Sayfa</a><a href="#catalog" data-action="catalog">Keşfet</a><a href="#categories" data-action="categories">Kategoriler</a><a href="#vip" data-action="vip">VIP</a><a href="#app" data-action="app">Uygulama</a></nav>
 </div></header>
