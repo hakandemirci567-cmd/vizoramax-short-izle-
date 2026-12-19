@@ -106,6 +106,7 @@ Deno.serve(async (request) => {
         published_at: status === "published" ? new Date().toISOString() : null,
       };
       const id = payload.id;
+      if (id !== undefined && !isUuid(id)) return fail("Series ID is invalid", 400, origin);
       const query = isUuid(id)
         ? client.from("series").update(values).eq("id", id)
         : client.from("series").insert(values);
@@ -145,6 +146,7 @@ Deno.serve(async (request) => {
         published_at: status === "published" ? new Date().toISOString() : null,
       };
       const id = payload.id;
+      if (id !== undefined && !isUuid(id)) return fail("Episode ID is invalid", 400, origin);
       const query = isUuid(id)
         ? client.from("episodes").update(values).eq("id", id)
         : client.from("episodes").insert(values);
