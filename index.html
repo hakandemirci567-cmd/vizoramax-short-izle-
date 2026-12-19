@@ -568,6 +568,7 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
  #playerView .player-tools{left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:max-content;max-width:95vw}
 }
 
+.media-upload{margin:12px 0;padding:13px;border:1px dashed #d9ad5570;border-radius:9px;background:#0b0910}.media-upload input[type=file]{width:100%;color:#d8cfdf;font-size:11px}.media-progress{height:7px;margin:9px 0 5px;overflow:hidden;border-radius:8px;background:#ffffff18}.media-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9253ef,#f4c45e);transition:width .15s}.media-status{min-height:18px;color:#d8cba9;font-size:10px}.media-preview{display:flex;gap:10px;align-items:center;margin-top:8px}.media-preview img{width:62px;height:82px;object-fit:cover;border:1px solid #d9ad5570;border-radius:7px}.media-upload .btn{margin-top:8px}
 .admin-auth{max-width:520px;margin:18px auto}.admin-auth form{max-width:100%}.admin-auth .btn{width:100%}.admin-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;margin:18px 0;border:1px solid #d9ad5540;border-radius:12px;background:#15111c}.admin-toolbar>div{display:grid;gap:4px;flex:1}.admin-toolbar strong{color:#f4d48b;font-size:13px}.admin-feedback{min-height:20px;color:#e8c879;font-size:12px;margin:10px 0}.admin-catalogue-panel{grid-column:1/-1}.admin-item{align-items:flex-start;flex-wrap:wrap}.admin-item-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-item small{display:block;color:var(--muted);margin-top:4px}.admin-item .btn{padding:6px 9px;font-size:10px}.admin-auth[hidden],#adminWorkspace[hidden]{display:none!important}.admin-grid .panel>h3{color:#f3d38a}.admin-grid .field small{line-height:1.5}
 </style>
 </head>
@@ -663,7 +664,7 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 <div class="field"><label>Dizi adı</label><input name="title" required maxlength="90"></div>
 <div class="field"><label>URL kısa adı</label><input name="slug" maxlength="110" placeholder="Otomatik oluşturulur"></div>
 <div class="field"><label>Kategori</label><select name="category"><option>Aksiyon</option><option>Romantik</option><option>Fantastik</option><option>Dram</option><option>Tarihî</option><option>Gizem</option><option>İntikam</option></select></div>
-<div class="field"><label>Afiş görseli HTTPS adresi</label><input name="cover_path" type="url" placeholder="https://..."></div>
+<div class="field"><label>Afiş görseli HTTPS adresi</label><input name="cover_path" type="url" placeholder="https://..."></div><div class="media-upload"><strong>Afiş dosyası yükle</strong><p class="meta">JPG, PNG veya WebP · En fazla 10 MB. Yükleme tamamlanınca afiş adresi forma eklenir.</p><input id="seriesPosterFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn outline" type="button" id="uploadSeriesPoster">Afişi güvenli yükle</button><div class="media-progress"><span id="posterProgress"></span></div><div class="media-status" id="posterStatus" role="status"></div><div class="media-preview" id="posterPreview"></div></div>
 <div class="field"><label>Dizi açıklaması</label><textarea name="synopsis" maxlength="3000"></textarea></div>
 <div class="field"><label>İçerik türü</label><select name="content_type"><option value="partner">Lisanslı iş ortağı</option><option value="original">VizoraMax yapımı</option><option value="co_production">Ortak yapım</option></select></div>
 <div class="field"><label>Yayın dili</label><input name="original_language" value="tr" maxlength="12"></div>
@@ -677,7 +678,7 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 <div class="field"><label>Bölüm başlığı</label><input name="title" maxlength="120" required></div>
 <div class="field"><label>Bölüm açıklaması</label><textarea name="synopsis" maxlength="3000"></textarea></div>
 <div class="field"><label>Süre (saniye)</label><input name="duration_seconds" type="number" min="1" max="3600" placeholder="Örn. 150"></div>
-<div class="field"><label>Özel video depolama dosya yolu</label><input name="video_asset_path" maxlength="1000" placeholder="series/seri-kodu/episode-01.mp4"><small class="meta">Buraya herkese açık video URL'si değil, özel Storage içindeki nesne yolu girilir.</small></div>
+<div class="field"><label>Özel video depolama dosya yolu</label><input name="video_asset_path" maxlength="1000" placeholder="series/seri-kodu/episode-01.mp4"><small class="meta">Buraya herkese açık video URL'si değil, özel Storage içindeki nesne yolu girilir.</small></div><div class="media-upload"><strong>Bölüm videosu yükle</strong><p class="meta">MP4 veya WebM. Büyük dosyalar TUS ile parçalı ve devam ettirilebilir şekilde yüklenir. Yükleme bitince özel dosya yolu forma eklenir.</p><input id="episodeVideoFile" type="file" accept="video/mp4,video/webm"><button class="btn outline" type="button" id="uploadEpisodeVideo">Videoyu güvenli yükle</button><div class="media-progress"><span id="videoProgress"></span></div><div class="media-status" id="videoStatus" role="status"></div></div>
 <div class="field"><label>Erişim</label><select name="access_tier"><option value="free">Ücretsiz</option><option value="vip">VIP</option></select></div>
 <div class="field"><label>Durum</label><select name="status"><option value="draft">Taslak</option><option value="review">İncelemede</option><option value="published">Yayında</option><option value="archived">Arşiv</option></select></div>
 <button class="btn gold" type="submit">Bölümü sunucuya kaydet</button><button class="btn outline" type="button" id="episodeFormReset">Yeni bölüm formu</button>
@@ -756,6 +757,51 @@ async function adminLogin(email,password){
  if(!data.access_token||data.user?.app_metadata?.role!=='admin')throw new Error('Bu hesapta yönetici yetkisi bulunmuyor.');
  adminAccessToken=data.access_token;adminUserEmail=String(data.user.email||email);return true;
 }
+async function requestMediaUploadToken(assetType,file,seriesId){
+ if(!adminAccessToken)throw new Error('Yönetici oturumu kapalı.');
+ const response=await fetch(adminBaseUrl()+'/functions/v1/admin-media-upload-url',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_CONFIG.anonKey,Authorization:'Bearer '+adminAccessToken,'Content-Type':'application/json'},body:JSON.stringify({asset_type:assetType,series_id:seriesId,content_type:file.type,file_size:file.size})});
+ const data=await response.json().catch(()=>({}));
+ if(response.status===401){adminLogout();throw new Error('Yönetici oturumu sona erdi.')}
+ if(!response.ok||!data.ok)throw new Error(data.error||'Güvenli yükleme anahtarı alınamadı.');
+ return data;
+}
+function setMediaProgress(prefix,value,status){
+ const bar=$('#'+prefix+'Progress');if(bar)bar.style.width=Math.max(0,Math.min(100,value))+'%';
+ const label=$('#'+prefix+'Status');if(label)label.textContent=status||'';
+}
+async function uploadPosterFile(){
+ const file=$('#seriesPosterFile').files[0],seriesId=$('#seriesForm').elements.id.value;
+ if(!file)throw new Error('Önce afiş dosyasını seç.');
+ if(!seriesId)throw new Error('Önce diziyi kaydet. Afiş yüklemek için sunucuda dizi kaydı gerekli.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Yalnızca JPG, PNG veya WebP afiş yüklenebilir.');
+ if(file.size>10*1024*1024)throw new Error('Afiş dosyası 10 MB sınırını aşıyor.');
+ setMediaProgress('poster',0,'Güvenli yükleme hazırlanıyor…');
+ const ticket=await requestMediaUploadToken('series_poster',file,seriesId);
+ const projectUrl=String(SUPABASE_PUBLIC_CONFIG.url||'').replace(/\/$/,'');
+ const uploadUrl=projectUrl+'/storage/v1/object/upload/sign/'+encodeURIComponent(ticket.bucket)+'/'+ticket.path.split('/').map(encodeURIComponent).join('/')+'?token='+encodeURIComponent(ticket.token);
+ const response=await fetch(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type,'cache-control':'3600'},body:file});
+ if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.message||error.error||'Afiş yüklenemedi.')}
+ const publicUrl=projectUrl+'/storage/v1/object/public/'+encodeURIComponent(ticket.bucket)+'/'+ticket.path.split('/').map(encodeURIComponent).join('/');
+ $('#seriesForm').elements.cover_path.value=publicUrl;
+ $('#posterPreview').innerHTML='<img alt="Yüklenen afiş önizlemesi" src="'+escapeHTML(publicUrl)+'"><span class="meta">Afiş yüklendi ve forma eklendi.</span>';
+ setMediaProgress('poster',100,'Afiş yüklemesi tamamlandı. Diziyi kaydetmeyi unutma.');
+}
+async function uploadEpisodeVideoFile(){
+ const file=$('#episodeVideoFile').files[0],seriesId=$('#episodeForm').elements.series_id.value;
+ if(!file)throw new Error('Önce video dosyasını seç.');
+ if(!seriesId)throw new Error('Önce bir dizi seç.');
+ if(!['video/mp4','video/webm'].includes(file.type))throw new Error('Yalnızca MP4 veya WebM video yüklenebilir.');
+ setMediaProgress('video',0,'Güvenli yükleme hazırlanıyor…');
+ const ticket=await requestMediaUploadToken('episode_video',file,seriesId);
+ const projectRef=new URL(SUPABASE_PUBLIC_CONFIG.url).hostname.split('.')[0];
+ const {Upload}=await import('https://esm.sh/tus-js-client@4');
+ await new Promise((resolve,reject)=>{
+  const upload=new Upload(file,{endpoint:'https://'+projectRef+'.storage.supabase.co/storage/v1/upload/resumable',retryDelays:[0,3000,5000,10000,20000],headers:{apikey:SUPABASE_PUBLIC_CONFIG.anonKey,'x-signature':ticket.token},metadata:{bucketName:ticket.bucket,objectName:ticket.path,contentType:file.type,cacheControl:'3600'},chunkSize:6*1024*1024,removeFingerprintOnSuccess:true,onProgress:(sent,total)=>setMediaProgress('video',total?sent/total*100:0,Math.round(sent/1048576)+' / '+Math.ceil(total/1048576)+' MB yükleniyor…'),onError:error=>reject(error),onSuccess:()=>resolve()});
+  upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
+ });
+ $('#episodeForm').elements.video_asset_path.value=ticket.path;
+ setMediaProgress('video',100,'Video yüklemesi tamamlandı. Bölüm kaydını ayrıca kaydetmelisin.');
+}
 async function adminRequest(action,payload={}){
  if(!adminAccessToken)throw new Error('Yönetici oturumu kapalı.');
  const response=await fetch(adminBaseUrl()+'/functions/v1/admin-catalogue',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_CONFIG.anonKey,Authorization:'Bearer '+adminAccessToken,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})});
@@ -822,6 +868,8 @@ $('[data-store]').forEach(button=>button.onclick=()=>showModal((button.dataset.s
 $('#adminLoginForm').addEventListener('submit',async event=>{event.preventDefault();const button=$('#adminLoginButton');const feedback=$('#adminLoginFeedback');button.disabled=true;feedback.textContent='Güvenli oturum doğrulanıyor…';const data=new FormData(event.currentTarget);try{await adminLogin(String(data.get('email')).trim(),String(data.get('password')));$('#adminPassword').value='';feedback.textContent='Yönetici girişi başarılı.';renderAdmin();await refreshAdminCatalogue();notify('Yönetici paneline giriş yapıldı.')}catch(error){adminAccessToken=null;feedback.textContent=error.message||'Giriş yapılamadı.'}finally{button.disabled=!SUPABASE_PUBLIC_CONFIG.url||!SUPABASE_PUBLIC_CONFIG.anonKey}});
 $('#seriesForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');const title=String(data.get('title')).trim(),cover=String(data.get('cover_path')).trim();if(cover&&!/^https:\/\//i.test(cover)){notify('Afiş adresi HTTPS olmalı.');return}button.disabled=true;try{const payload={title,slug:String(data.get('slug')).trim()||slugFromTitle(title),category:String(data.get('category')),cover_path:cover,synopsis:String(data.get('synopsis')).trim(),content_type:String(data.get('content_type')),original_language:String(data.get('original_language')).trim()||'tr',status:String(data.get('status'))};if(data.get('id'))payload.id=String(data.get('id'));await adminRequest('save_series',payload);form.reset();form.elements.id.value='';$('#seriesFormHeading').textContent='Yeni dizi oluştur';await refreshAdminCatalogue();notify('Dizi güvenli sunucuya kaydedildi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Dizi kaydedilemedi.'}finally{button.disabled=false}});
 $('#episodeForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');const videoPath=String(data.get('video_asset_path')).trim();if(/^https?:\/\//i.test(videoPath)||videoPath.startsWith('/')||videoPath.includes('\\')){notify('Video için özel Storage nesne yolu gir; doğrudan URL kullanma.');return}button.disabled=true;try{const payload={series_id:String(data.get('series_id')),episode_number:Number(data.get('episode_number')),title:String(data.get('title')).trim(),synopsis:String(data.get('synopsis')).trim(),duration_seconds:String(data.get('duration_seconds')).trim(),video_asset_path:videoPath,access_tier:String(data.get('access_tier')),status:String(data.get('status'))};if(data.get('id'))payload.id=String(data.get('id'));await adminRequest('save_episode',payload);form.reset();form.elements.id.value='';$('#episodeFormHeading').textContent='Bölüm oluştur';await refreshAdminCatalogue();notify('Bölüm güvenli sunucuya kaydedildi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Bölüm kaydedilemedi.'}finally{button.disabled=false}});
+$('#uploadSeriesPoster').onclick=async()=>{const button=$('#uploadSeriesPoster');button.disabled=true;try{await uploadPosterFile();notify('Afiş güvenli depoya yüklendi.')}catch(error){setMediaProgress('poster',0,error.message||'Afiş yüklenemedi.')}finally{button.disabled=false}};
+$('#uploadEpisodeVideo').onclick=async()=>{const button=$('#uploadEpisodeVideo');button.disabled=true;try{await uploadEpisodeVideoFile();notify('Video güvenli depoya yüklendi.')}catch(error){setMediaProgress('video',0,error.message||'Video yüklenemedi.')}finally{button.disabled=false}};
 $('#adminLogout').onclick=adminLogout;
 $('#adminRefresh').onclick=async()=>{try{await refreshAdminCatalogue();notify('Katalog yenilendi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message}};
 $('#seriesFormReset').onclick=()=>{$('#seriesForm').reset();$('#seriesForm').elements.id.value='';$('#seriesFormHeading').textContent='Yeni dizi oluştur'};
