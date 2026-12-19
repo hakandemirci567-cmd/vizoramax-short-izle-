@@ -5,7 +5,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";\nconst videoBucket = Deno.env.get("VIDEO_BUCKET") ?? "";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
   .split(",").map((value) => value.trim()).filter(Boolean);
 
@@ -138,6 +138,18 @@ Deno.serve(async (request) => {
         const { data: parent } = await client.from("series").select("status").eq("id", seriesId).maybeSingle();
         if (!parent || parent.status !== "published") return fail("Publish the series before publishing its episodes", 409, origin);
         if (!videoPath) return fail("A private Storage object path is required before publishing", 400, origin);
+        if (!videoBucket) return fail("Private video Storage is not configured", 503, origin);
+        if (!videoPath.startsWith(`series/${seriesId}/`)) {
+          return fail("Episode video must belong to the selected series", 400, origin);
+        }
+        const pathParts = videoPath.split("/");
+        const fileName = pathParts.pop() ?? "";
+        const folder = pathParts.join("/");
+        const { data: storedFiles, error: storageError } = await client.storage
+          .from(videoBucket).list(folder, { search: fileName, limit: 20 });
+        if (storageError || !storedFiles?.some((file) => file.name === fileName)) {
+          return fail("The video object was not found in private Storage. Complete the upload before publishing.", 409, origin);
+        }
       }
       const values = {
         series_id: seriesId, title, synopsis: synopsis ?? "", episode_number: episodeNumber,
