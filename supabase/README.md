@@ -5,6 +5,7 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 ## Dosyalar
 
 - `schema.sql`: temel tablolar, indeksler, yardımcı yetki fonksiyonları ve Row Level Security (RLS) politikaları.
+- `migrations/202612190008_member_cloud_sync.sql`: hesap profili, Listem ve bölüm izleme ilerlemesi için kullanıcıya özel bulut senkronizasyon tabloları ve RLS politikaları. Bu migration, temel `schema.sql` ve katalog tabloları kurulduktan sonra uygulanmalıdır.
 
 ## Şemadaki temel alanlar
 
@@ -32,7 +33,8 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 ## Henüz yapılmayanlar
 
 - Supabase projesi oluşturulmadı veya bağlanmadı.
-- Kimlik doğrulama ekranları gerçek Supabase Auth'a bağlanmadı.
+- Kimlik doğrulama ekranları Supabase Auth istemcisine hazırlandı; proje URL'si ve herkese açık anahtar henüz yapılandırılmadı.
+- Bulut profil/Listem/izleme ilerlemesi kod bağlantısı eklendi; migration 008 gerçek Supabase projesinde henüz uygulanıp test edilmedi.
 - Video depolama/akış servisi bağlanmadı.
 - Ödeme sağlayıcısı, reklam ağı ve webhook'lar bağlanmadı.
 - Yapımcı raporlama ve ödeme hesaplama servisleri yazılmadı.
