@@ -156,3 +156,12 @@ Create both Storage buckets before using the endpoint. Keep the video bucket pri
 For episode videos, use Supabase Storage's TUS resumable upload protocol and send the returned signed token in the `x-signature` header. Supabase recommends resumable uploads for files above 6 MB or unreliable networks; the upload URL/chunk flow is resumable. For posters, use the normal signed upload flow with the returned path and token. Never expose the service-role key in the browser.
 
 This commit adds the secure token-issuing endpoint only. The admin page's file-picker/progress interface and post-upload media validation/transcoding pipeline are still required before operators can upload media through the dashboard. Do not publish an episode until its uploaded object has been verified in the correct bucket.
+
+
+## Admin media upload interface
+
+The protected admin forms now include a poster file picker and an episode video file picker. Poster uploads use a short-lived signed single-object URL and set the resulting public poster URL into the series form. Video uploads use the Supabase TUS resumable protocol with progress reporting and automatic retries; the resulting private object path is inserted into the episode form. The operator must still save the series/episode form after upload.
+
+Deploy `admin-media-upload-url` and configure `VIDEO_BUCKET`, `POSTER_BUCKET`, `VIDEO_MAX_BYTES` (default 2 GiB) and `POSTER_MAX_BYTES` (default 10 MiB). The video bucket must remain private. The poster bucket must allow public reads for the current public-catalogue renderer. Configure Storage bucket-level file size limits to match or be stricter than the Edge Function limits. Browser MIME and size metadata are convenience checks, not content inspection; scan/transcode and verify media before publication.
+
+The browser loads `tus-js-client` v4 from esm.sh at upload time for resumable transfers. This requires the deployed site to permit that module origin. Uploads require a saved series row so the server can scope object paths to its UUID. TUS signed uploads use the Storage direct hostname and the one-object `x-signature` token. Test large files, interrupted connections, CORS and mobile browsers in staging before production.
