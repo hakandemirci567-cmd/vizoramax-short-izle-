@@ -30,6 +30,17 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 8. Yönetici yetkisi JWT içindeki güvenilir `app_metadata.role` alanından okunur. Bu alan kullanıcı tarafından değiştirilememeli; yalnızca güvenli yönetici süreciyle atanmalıdır.
 9. Supabase `service_role` anahtarı hiçbir zaman web sayfasına, mobil uygulamaya veya herkese açık depoya konulmamalıdır.
 
+
+## Yapımcı paneli
+
+- Üye girişi yapan kullanıcı, yalnızca kendi `producer_profiles` kaydını Supabase Auth oturumuyla sorgulayabilir. Kullanıcı tarafından düzenlenebilir metadata alanları yapımcı yetkisi olarak kullanılmaz.
+- Yalnızca `active` durumundaki yapımcı profilleri panel içeriğini açabilir. `pending` ve `suspended` hesaplar panel verilerini göremez.
+- Panel, yapımcıya ait dizileri/bölümleri, lisans sözleşmelerini ve gelir defteri satırlarını oturum açmış Supabase istemcisiyle okur. Erişim, temel şemadaki sahiplik odaklı RLS politikalarıyla sınırlandırılır; service-role anahtarı tarayıcıya verilmez.
+- Gelir defteri satırları tür ve durumlarıyla ayrı ayrı gösterilir. Reklam payı, VIP payı, düzeltme ve ödeme satırları tek toplam kazanç gibi birleştirilmez.
+- Standart ticari politika hedefi %60 platform / %40 yapımcıdır. Her imzalı sözleşmedeki `revenue_share_percent` alanı ilgili yapımcı oranı için esas alınacaktır. Bu aşamada otomatik aylık gelir hesaplama, vergi/komisyon matrahı, 60/40 dağıtım, dönem kapatma, onay veya ödeme işlemi uygulanmamıştır.
+- Hesap değişimi ve çıkışta yapımcı paneli verileri bellekten temizlenir.
+
+
 ## Henüz yapılmayanlar
 
 - Supabase projesi oluşturulmadı veya bağlanmadı.
