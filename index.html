@@ -753,6 +753,17 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 <div id="adminWorkspace" hidden>
 <div class="admin-toolbar"><div><span class="tiny-label">YÖNETİCİ OTURUMU</span><strong id="adminIdentity">Yetkili yönetici</strong></div><button class="btn outline" type="button" id="adminRefresh">Kataloğu yenile</button><button class="btn outline" type="button" id="adminLogout">Güvenli çıkış</button></div>
 <div class="admin-grid">
+<form class="panel" id="producerForm">
+<h3>Yapımcı / stüdyo hesabı</h3>
+<p class="meta">Önce kişinin normal üye hesabı açılmış olmalı. Buraya Supabase kullanıcı UUID bilgisini girerek stüdyo hesabını onaylayabilirsin.</p>
+<div class="field"><label>Üye kullanıcı UUID</label><input name="user_id" required maxlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+<div class="field"><label>Stüdyo / yapımcı adı</label><input name="studio_name" required maxlength="120"></div>
+<div class="field"><label>İletişim e-postası</label><input name="contact_email" type="email" maxlength="254"></div>
+<div class="field"><label>Hesap durumu</label><select name="account_status"><option value="pending">Onay bekliyor</option><option value="active">Aktif</option><option value="suspended">Askıya alındı</option></select></div>
+<button class="btn gold" type="submit">Yapımcı hesabını kaydet</button>
+<button class="btn outline" type="button" id="producerFormReset">Formu temizle</button>
+</form>
+<div class="panel admin-catalogue-panel"><h3>Yapımcı hesapları</h3><div id="adminProducers" class="admin-list"><span class="meta">Yönetici girişi sonrası hesaplar yüklenecek.</span></div></div>
 <form class="panel" id="seriesForm">
 <h3 id="seriesFormHeading">Yeni dizi oluştur</h3><input type="hidden" name="id">
 <div class="field"><label>Dizi adı</label><input name="title" required maxlength="90"></div>
@@ -760,6 +771,7 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 <div class="field"><label>Kategori</label><select name="category"><option>Aksiyon</option><option>Romantik</option><option>Fantastik</option><option>Dram</option><option>Tarihî</option><option>Gizem</option><option>İntikam</option></select></div>
 <div class="field"><label>Afiş görseli HTTPS adresi</label><input name="cover_path" type="url" placeholder="https://..."></div><div class="media-upload"><strong>Afiş dosyası yükle</strong><p class="meta">JPG, PNG veya WebP · En fazla 10 MB. Yükleme tamamlanınca afiş adresi forma eklenir.</p><input id="seriesPosterFile" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn outline" type="button" id="uploadSeriesPoster">Afişi güvenli yükle</button><div class="media-progress"><span id="posterProgress"></span></div><div class="media-status" id="posterStatus" role="status"></div><div class="media-preview" id="posterPreview"></div></div>
 <div class="field"><label>Dizi açıklaması</label><textarea name="synopsis" maxlength="3000"></textarea></div>
+<div class="field"><label>İçerik sahibi / yapımcı</label><select name="producer_id" id="seriesProducerSelect"><option value="">Yapımcı atanmamış</option></select><small class="meta">Yalnızca aktif yapımcı hesapları seçilebilir.</small></div>
 <div class="field"><label>İçerik türü</label><select name="content_type"><option value="partner">Lisanslı iş ortağı</option><option value="original">VizoraMax yapımı</option><option value="co_production">Ortak yapım</option></select></div>
 <div class="field"><label>Yayın dili</label><input name="original_language" value="tr" maxlength="12"></div>
 <div class="field"><label>Durum</label><select name="status"><option value="draft">Taslak</option><option value="review">İncelemede</option><option value="published">Yayında</option><option value="archived">Arşiv</option></select></div>
@@ -793,7 +805,7 @@ const STORAGE_KEY='vizoramax_short_clean_v1';
 /* Set window.VIZORAMAX_SUPABASE = {url: 'https://YOUR_PROJECT.supabase.co', anonKey: 'YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY'} before this script. Never use a service-role key here. */
 const SUPABASE_PUBLIC_CONFIG=window.VIZORAMAX_SUPABASE||{};
 let authClient=null,memberAuthUser=null,memberAuthMode='signin',memberPasswordRecovery=false;
-let adminAccessToken=null,adminUserEmail='',adminCatalogue=[];
+let adminAccessToken=null,adminUserEmail='',adminCatalogue=[],adminProducers=[];
 let activeRankingPeriod=7;
 const defaultDB={series:[],favorites:[],history:[],engagement:{},cloudOwnerId:null};
 let db=loadDB(),activeCategory='Tümü',currentSeriesId=null,currentEpisodeIndex=0;
@@ -919,9 +931,23 @@ async function adminRequest(action,payload={}){
  return data.data;
 }
 async function refreshAdminCatalogue(){
- const rows=await adminRequest('list_catalogue');
+ const [rows,producers]=await Promise.all([adminRequest('list_catalogue'),adminRequest('list_producers')]);
  adminCatalogue=Array.isArray(rows)?rows:[];
+ adminProducers=Array.isArray(producers)?producers:[];
  renderAdminCatalogue();
+ renderAdminProducers();
+}
+function renderAdminProducers(){
+ if(!adminAccessToken)return;
+ const active=adminProducers.filter(item=>item.account_status==='active');
+ $('#seriesProducerSelect').innerHTML='<option value="">Yapımcı atanmamış</option>'+active.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.studio_name)+'</option>').join('');
+ $('#adminProducers').innerHTML=adminProducers.length?adminProducers.map(item=>{
+  const titles=Array.isArray(item.series)?item.series.length:0;
+  const ledger=Array.isArray(item.producer_ledger)?item.producer_ledger:[];
+  const amount=ledger.filter(row=>row.entry_status!=='reversed').reduce((sum,row)=>sum+Number(row.amount||0),0);
+  const status=item.account_status==='active'?'Aktif':item.account_status==='suspended'?'Askıya alındı':'Onay bekliyor';
+  return '<article class="admin-item"><div><strong>'+escapeHTML(item.studio_name)+'</strong><small>'+escapeHTML(item.contact_email||'E-posta belirtilmemiş')+' · '+status+'</small><small>'+titles+' dizi · Defter kayıtları: '+ledger.length+' · Kayıtlı tutar: '+amount.toLocaleString('tr-TR',{style:'currency',currency:'TRY'})+'</small><small class="meta">Üye UUID: '+escapeHTML(item.user_id)+'</small></div><button class="btn outline" type="button" data-edit-producer="'+escapeHTML(item.id)+'">Düzenle</button></article>';
+ }).join(''):'<span class="meta">Henüz yapımcı hesabı yok.</span>';
 }
 function renderAdminCatalogue(){
  if(!adminAccessToken)return;
@@ -945,7 +971,7 @@ function slugFromTitle(value){
 }
 function editAdminSeries(id){
  const item=adminCatalogue.find(row=>row.id===id);if(!item)return;
- const form=$('#seriesForm');form.elements.id.value=item.id;form.elements.title.value=item.title||'';form.elements.slug.value=item.slug||'';form.elements.category.value=item.category||'Dram';form.elements.cover_path.value=item.cover_path||'';form.elements.synopsis.value=item.synopsis||'';form.elements.content_type.value=item.content_type||'partner';form.elements.original_language.value=item.original_language||'tr';form.elements.status.value=item.status||'draft';$('#seriesFormHeading').textContent='Diziyi düzenle';form.scrollIntoView({behavior:'smooth',block:'start'});
+ const form=$('#seriesForm');form.elements.id.value=item.id;form.elements.title.value=item.title||'';form.elements.slug.value=item.slug||'';form.elements.category.value=item.category||'Dram';form.elements.cover_path.value=item.cover_path||'';form.elements.synopsis.value=item.synopsis||'';form.elements.producer_id.value=item.producer_id||'';form.elements.content_type.value=item.content_type||'partner';form.elements.original_language.value=item.original_language||'tr';form.elements.status.value=item.status||'draft';$('#seriesFormHeading').textContent='Diziyi düzenle';form.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function editAdminEpisode(id){
  for(const series of adminCatalogue){const item=(series.episodes||[]).find(ep=>ep.id===id);if(!item)continue;
@@ -989,7 +1015,25 @@ $$('[data-payment]').forEach(button=>button.onclick=()=>showModal('Ödeme sağla
 $('[data-store]').forEach(button=>button.onclick=()=>showModal((button.dataset.store==='ios'?'Apple App Store':'Google Play')+' yayın bağlantısı henüz hazır değil. Uygulama ilgili mağazada yayımlandığında resmî indirme bağlantısı burada etkinleştirilecek.'));
 
 $('#adminLoginForm').addEventListener('submit',async event=>{event.preventDefault();const button=$('#adminLoginButton');const feedback=$('#adminLoginFeedback');button.disabled=true;feedback.textContent='Güvenli oturum doğrulanıyor…';const data=new FormData(event.currentTarget);try{await adminLogin(String(data.get('email')).trim(),String(data.get('password')));$('#adminPassword').value='';feedback.textContent='Yönetici girişi başarılı.';renderAdmin();await refreshAdminCatalogue();notify('Yönetici paneline giriş yapıldı.')}catch(error){adminAccessToken=null;feedback.textContent=error.message||'Giriş yapılamadı.'}finally{button.disabled=!SUPABASE_PUBLIC_CONFIG.url||!SUPABASE_PUBLIC_CONFIG.anonKey}});
-$('#seriesForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');const title=String(data.get('title')).trim(),cover=String(data.get('cover_path')).trim();if(cover&&!/^https:\/\//i.test(cover)){notify('Afiş adresi HTTPS olmalı.');return}button.disabled=true;try{const payload={title,slug:String(data.get('slug')).trim()||slugFromTitle(title),category:String(data.get('category')),cover_path:cover,synopsis:String(data.get('synopsis')).trim(),content_type:String(data.get('content_type')),original_language:String(data.get('original_language')).trim()||'tr',status:String(data.get('status'))};if(data.get('id'))payload.id=String(data.get('id'));await adminRequest('save_series',payload);form.reset();form.elements.id.value='';$('#seriesFormHeading').textContent='Yeni dizi oluştur';await refreshAdminCatalogue();notify('Dizi güvenli sunucuya kaydedildi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Dizi kaydedilemedi.'}finally{button.disabled=false}});
+$('#producerForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');
+ const userId=String(data.get('user_id')||'').trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)){notify('Geçerli bir üye UUID bilgisi gir.');return}
+ button.disabled=true;
+ try{
+  await adminRequest('save_producer',{user_id:userId,studio_name:String(data.get('studio_name')).trim(),contact_email:String(data.get('contact_email')).trim(),account_status:String(data.get('account_status'))});
+  form.reset();await refreshAdminCatalogue();notify('Yapımcı hesabı kaydedildi.');
+ }catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Yapımcı hesabı kaydedilemedi.'}
+ finally{button.disabled=false}
+});
+$('#producerFormReset').onclick=()=>$('#producerForm').reset();
+document.addEventListener('click',event=>{
+ const edit=event.target.closest('[data-edit-producer]');if(!edit)return;
+ const item=adminProducers.find(row=>row.id===edit.dataset.editProducer);if(!item)return;
+ const form=$('#producerForm');form.elements.user_id.value=item.user_id;form.elements.studio_name.value=item.studio_name||'';form.elements.contact_email.value=item.contact_email||'';form.elements.account_status.value=item.account_status||'pending';form.scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#seriesForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');const title=String(data.get('title')).trim(),cover=String(data.get('cover_path')).trim();if(cover&&!/^https:\/\//i.test(cover)){notify('Afiş adresi HTTPS olmalı.');return}button.disabled=true;try{const payload={title,slug:String(data.get('slug')).trim()||slugFromTitle(title),category:String(data.get('category')),cover_path:cover,synopsis:String(data.get('synopsis')).trim(),producer_id:String(data.get('producer_id')||''),content_type:String(data.get('content_type')),original_language:String(data.get('original_language')).trim()||'tr',status:String(data.get('status'))};if(data.get('id'))payload.id=String(data.get('id'));await adminRequest('save_series',payload);form.reset();form.elements.id.value='';$('#seriesFormHeading').textContent='Yeni dizi oluştur';await refreshAdminCatalogue();notify('Dizi güvenli sunucuya kaydedildi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Dizi kaydedilemedi.'}finally{button.disabled=false}});
 $('#episodeForm').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('[type="submit"]');const videoPath=String(data.get('video_asset_path')).trim();if(/^https?:\/\//i.test(videoPath)||videoPath.startsWith('/')||videoPath.includes('\\')){notify('Video için özel Storage nesne yolu gir; doğrudan URL kullanma.');return}button.disabled=true;try{const payload={series_id:String(data.get('series_id')),episode_number:Number(data.get('episode_number')),title:String(data.get('title')).trim(),synopsis:String(data.get('synopsis')).trim(),duration_seconds:String(data.get('duration_seconds')).trim(),video_asset_path:videoPath,access_tier:String(data.get('access_tier')),status:String(data.get('status'))};if(data.get('id'))payload.id=String(data.get('id'));await adminRequest('save_episode',payload);form.reset();form.elements.id.value='';$('#episodeFormHeading').textContent='Bölüm oluştur';await refreshAdminCatalogue();notify('Bölüm güvenli sunucuya kaydedildi.')}catch(error){$('#adminWorkspaceFeedback').textContent=error.message||'Bölüm kaydedilemedi.'}finally{button.disabled=false}});
 $('#uploadSeriesPoster').onclick=async()=>{const button=$('#uploadSeriesPoster');button.disabled=true;try{await uploadPosterFile();notify('Afiş güvenli depoya yüklendi.')}catch(error){setMediaProgress('poster',0,error.message||'Afiş yüklenemedi.')}finally{button.disabled=false}};
 $('#retryAdButton').onclick=()=>{hideAdblockNotice();detectAdBlocking();notify('Reklam bağlantısı yeniden kontrol ediliyor.')};$('#vipAdButton').onclick=()=>{showView('profileView')};detectAdBlocking();$('#video').addEventListener('contextmenu',event=>event.preventDefault());
