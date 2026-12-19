@@ -81,11 +81,45 @@ Deno.serve(async (request) => {
     if (action === "list_catalogue") {
       const { data: seriesRows, error: seriesError } = await client
         .from("series")
-        .select("id,title,slug,synopsis,category,cover_path,content_type,original_language,status,published_at,episodes(id,episode_number,title,synopsis,duration_seconds,video_asset_path,access_tier,status,published_at)")
+        .select("id,title,slug,synopsis,category,cover_path,producer_id,producer_profiles(studio_name),content_type,original_language,status,published_at,episodes(id,episode_number,title,synopsis,duration_seconds,video_asset_path,access_tier,status,published_at)")
         .order("created_at", { ascending: false })
         .limit(200);
       if (seriesError) return fail("Catalogue could not be loaded", 400, origin);
       return json({ ok: true, data: seriesRows ?? [] }, 200, origin);
+    } else if (action === "list_producers") {
+      const { data: producerRows, error: producerError } = await client
+        .from("producer_profiles")
+        .select("id,user_id,studio_name,contact_email,account_status,created_at,series(id,title,status),producer_ledger(amount,currency,entry_status,entry_type)")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (producerError) return fail("Producer accounts could not be loaded", 400, origin);
+      return json({ ok: true, data: producerRows ?? [] }, 200, origin);
+    } else if (action === "save_producer") {
+      const ownerUserId = payload.user_id;
+      const studioName = cleanText(payload.studio_name, 120, true);
+      const contactEmail = cleanText(payload.contact_email, 254);
+      const accountStatus = cleanText(payload.account_status ?? "pending", 20, true);
+      if (!isUuid(ownerUserId) || !studioName ||
+          !["pending", "active", "suspended"].includes(accountStatus ?? "") ||
+          (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail))) {
+        return fail("Producer account fields are invalid", 400, origin);
+      }
+      const { data: ownerResult, error: ownerError } = await client.auth.admin.getUserById(ownerUserId);
+      if (ownerError || !ownerResult?.user) return fail("A registered member account is required before producer approval", 404, origin);
+      const values = {
+        user_id: ownerUserId,
+        studio_name: studioName,
+        contact_email: contactEmail || ownerResult.user.email || null,
+        account_status: accountStatus,
+      };
+      const { data, error } = await client.from("producer_profiles")
+        .upsert(values, { onConflict: "user_id" })
+        .select("id,user_id,studio_name,contact_email,account_status,created_at")
+        .single();
+      if (error || !data) return fail("Producer account could not be saved", 400, origin);
+      resultData = data as Record<string, unknown>;
+      entityType = "producer";
+      entityId = String(data.id);
     } else if (action === "save_series") {
       const title = cleanText(payload.title, 90, true);
       const slug = cleanText(payload.slug, 110, true);
@@ -95,14 +129,20 @@ Deno.serve(async (request) => {
       const contentType = cleanText(payload.content_type ?? "partner", 20, true);
       const language = cleanText(payload.original_language ?? "tr", 12, true);
       const status = cleanText(payload.status ?? "draft", 20, true);
+      const producerId = payload.producer_id == null || payload.producer_id === "" ? null : payload.producer_id;
       if (!title || !slug || !category || !["Aksiyon", "Romantik", "Fantastik", "Dram", "Tarihî", "Gizem", "İntikam"].includes(category) ||
           !["partner", "original", "co_production"].includes(contentType ?? "") ||
-          !["draft", "review", "published", "archived"].includes(status ?? "") || !language) {
+          !["draft", "review", "published", "archived"].includes(status ?? "") || !language ||
+          (producerId !== null && !isUuid(producerId))) {
         return fail("Series fields are invalid", 400, origin);
+      }
+      if (producerId) {
+        const { data: producer } = await client.from("producer_profiles").select("id,account_status").eq("id", producerId).maybeSingle();
+        if (!producer || producer.account_status !== "active") return fail("Select an active producer account for this series", 409, origin);
       }
       const values = {
         title, slug, synopsis: synopsis ?? "", category, cover_path: coverPath || null,
-        content_type: contentType, original_language: language, status,
+        producer_id: producerId, content_type: contentType, original_language: language, status,
         published_at: status === "published" ? new Date().toISOString() : null,
       };
       const id = payload.id;
