@@ -29,7 +29,7 @@ function json(data: unknown, status = 200, origin = "") {
 
 function isUuid(value: unknown): value is string {
   return typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 function cleanText(value: unknown, max: number, required = false): string | null {
   if (typeof value !== "string") return required ? null : "";
