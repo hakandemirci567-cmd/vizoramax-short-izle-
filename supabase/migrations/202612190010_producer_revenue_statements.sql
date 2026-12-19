@@ -80,6 +80,46 @@ create policy producer_statement_lines_read_owner_admin
     )
   );
 
+
+-- Keep each statement line tied to the same producer and reporting currency as
+-- its parent statement; reject a series owned by a different studio.
+create or replace function public.validate_producer_statement_line()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  statement_currency char(3);
+  series_producer_id uuid;
+begin
+  select st.currency into statement_currency
+  from public.producer_revenue_statements st
+  where st.id = new.statement_id and st.producer_id = new.producer_id;
+
+  if statement_currency is null then
+    raise exception 'Revenue statement not found for producer';
+  end if;
+
+  if new.currency <> statement_currency then
+    raise exception 'Statement line currency must match its statement';
+  end if;
+
+  if new.series_id is not null then
+    select s.producer_id into series_producer_id
+    from public.series s where s.id = new.series_id;
+    if series_producer_id is distinct from new.producer_id then
+      raise exception 'Statement line series must belong to the same producer';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+create trigger producer_statement_line_validate
+  before insert or update on public.producer_revenue_statement_lines
+  for each row execute function public.validate_producer_statement_line();
+
 -- No client INSERT/UPDATE/DELETE policies: only trusted server-side processes
 -- using the service role may create, review, approve, reverse, or settle statements.
 -- Amounts must be derived from verified provider reports and the signed contract;
