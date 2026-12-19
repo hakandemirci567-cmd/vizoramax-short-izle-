@@ -49,3 +49,12 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 - Canlıya geçmeden önce yedekleme, izleme, oran sınırlama, hata kayıtları ve güvenlik incelemesi tamamlanmalı.
 
 **Önemli:** Bu dosyalar mimari hazırlıktır; tek başına çalışan bir üyelik sistemi veya ödeme altyapısı oluşturmaz.
+
+## Yapımcı ve stüdyo yönetimi
+
+- Yönetici panelindeki Yapımcı / stüdyo hesabı formu, önceden Supabase Auth üzerinden kayıt olmuş bir üyenin UUID bilgisini kullanarak yapımcı profili oluşturur veya günceller.
+- Yeni hesap varsayılan olarak `pending` durumundadır. Yalnızca `active` durumundaki yapımcılar dizi kayıtlarına atanabilir. Askıya alınan hesaplar yeni dizi atamasında kullanılamaz.
+- Dizi formundaki içerik sahibi alanı aktif yapımcıyı seçer; atama sunucuda tekrar doğrulanır.
+- Yapımcı profili oluşturma/güncelleme ve dizi atama işlemleri yalnızca yönetici Edge Function'ı üzerinden yapılır. Tarayıcıya service-role anahtarı verilmez.
+- Yapımcı kullanıcısının UUID bilgisi Supabase Auth kullanıcı kaydından güvenli yönetici süreciyle alınmalıdır. Bu ilk sürüm otomatik davet e-postası göndermez; üye hesabı önce oluşturulmalıdır.
+- Yapımcılar kendi profillerini, kendilerine atanmış dizileri, aktif lisans kayıtlarını ve gelir defteri satırlarını RLS ile sınırlandırılmış şekilde okuyabilir. Aylık gelir hesaplama, %50/%50 dağıtım, vergi/masraf matrahı, onay ve gerçek ödeme akışı henüz uygulanmamıştır.
