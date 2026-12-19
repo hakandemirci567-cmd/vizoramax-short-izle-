@@ -109,4 +109,56 @@ for each row execute function public.validate_producer_payout_links_and_limit();
 revoke all on function public.validate_producer_revenue_item_links() from public, anon, authenticated;
 revoke all on function public.validate_producer_payout_links_and_limit() from public, anon, authenticated;
 
+
+-- A later reconciliation edit must not reduce a batch below payouts already
+-- reserved or invalidate producer/currency links.
+create or replace function public.prevent_batch_financial_link_breakage()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_reserved numeric(14,2);
+begin
+  if new.producer_id is distinct from old.producer_id
+     or new.currency is distinct from old.currency then
+    if exists (
+      select 1 from public.producer_revenue_items i
+      where i.batch_id = old.id
+        and (i.producer_id is distinct from new.producer_id
+             or i.currency is distinct from new.currency)
+    ) or exists (
+      select 1 from public.producer_payouts p
+      where p.batch_id = old.id
+        and (p.producer_id is distinct from new.producer_id
+             or p.currency is distinct from new.currency)
+    ) then
+      raise exception 'Batch producer/currency cannot change while linked records exist';
+    end if;
+  end if;
+
+  select coalesce(sum(p.amount), 0)
+    into v_reserved
+  from public.producer_payouts p
+  where p.batch_id = old.id
+    and p.payout_status not in ('failed', 'cancelled');
+
+  if new.producer_amount < v_reserved then
+    raise exception 'Batch producer amount cannot be lower than reserved payouts';
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists prevent_batch_financial_link_breakage
+  on public.producer_revenue_batches;
+create trigger prevent_batch_financial_link_breakage
+before update of producer_id, currency, producer_amount
+on public.producer_revenue_batches
+for each row execute function public.prevent_batch_financial_link_breakage();
+
+revoke all on function public.prevent_batch_financial_link_breakage() from public, anon, authenticated;
+
 commit;
