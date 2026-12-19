@@ -1,0 +1,42 @@
+# VizoraMax Short — Yapımcı portalı ve içerik gönderimi
+
+## Yetki modeli
+- Yapımcı hesabı `producer_profiles.account_status = active` olmadan içerik oluşturamaz.
+- Yapımcı yalnızca kendi taslak dizisini/bölümünü oluşturur ve düzenler.
+- Yapımcı içeriği incelemeye gönderebilir; `published` durumuna geçiremez.
+- Yayınlama, arşivleme ve inceleme kararı yönetici tarafında kalır.
+- Tarayıcı doğrudan tabloya yazmaz; yalnızca kimliği doğrulanmış RPC fonksiyonlarını çağırır.
+
+## Yapımcı akışı
+1. Üyelik/başvuru: kimlik doğrulama ve yapımcı profili onayı.
+2. Sözleşme: yayın hakları, ülkeler/bölgeler, süre, gelir paylaşımı ve imzalı belge kontrolü.
+3. Dizi taslağı: başlık, benzersiz URL slug'ı, açıklama, afiş yolu ve orijinal dil.
+4. Bölüm taslakları: bölüm numarası, başlık, açıklama ve süre.
+5. İncelemeye gönderim: dizi taslağı en az bir bölüm içerdiğinde gönderilir; taslak bölümler de incelemeye alınır.
+6. Sonraki bölümler: yayındaki/incelemedeki diziye yeni bölüm taslağı eklenip ayrıca incelemeye gönderilebilir.
+7. Yönetici kararı: lisans ve medya kontrollerinden sonra yayın veya düzeltme/ret.
+
+## Depoya eklenen RPC işlemleri
+`supabase/migrations/20261219_producer_portal_rpcs.sql`:
+- `producer_create_series`
+- `producer_update_series_draft`
+- `producer_create_episode`
+- `producer_update_episode_draft`
+- `producer_submit_series_for_review`
+- `producer_submit_episode_for_review`
+
+Fonksiyonlar aktif yapımcı hesabını ve içerik sahipliğini doğrular. Doğrudan istemci tablo yazımı açılmaz. Üretici fonksiyonlarının execute izni yalnızca `authenticated` rolüne verilir; anon ve PUBLIC erişimi kaldırılır.
+
+## Henüz bağlanmayan parçalar
+- Yapımcı kayıt/başvuru ekranı ve yönetici onay ekranı.
+- Özel video/afiş depolama alanı, dosya boyutu/format kontrolleri ve güvenli yükleme.
+- Medya yüklenmeden bölümün incelemeye gönderilmesini engelleyen son kontrol.
+- Lisans sözleşmesi imza/ülke/hak süresi doğrulaması.
+- Yönetici paneli ve canlı Supabase bağlantısı.
+
+## Yayına çıkış öncesi teknik notlar
+- Bu migration, Supabase'in SQL Editor'ında veya kontrollü migration pipeline'ında uygulanıp test edilmelidir.
+- RPC fonksiyonları güvenlik testi yapılmadan canlı kullanıcıya açılmamalıdır.
+- Slug çakışmaları veritabanı unique kısıtıyla engellenir.
+- Bölüm numarası çakışmaları mevcut unique kısıtıyla engellenir.
+- Medya depolama ve lisans doğrulaması tamamlanmadan bu metadata akışı tek başına yayın için yeterli değildir.
