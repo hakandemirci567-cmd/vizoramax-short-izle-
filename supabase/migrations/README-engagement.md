@@ -16,7 +16,7 @@ This migration adds the first database layer for episode views, active viewers, 
 1. This migration is **not deployed** by committing it to GitHub. It must be reviewed and applied to the correct Supabase project.
 2. Before production, route heartbeat calls through a Supabase Edge Function. Add per-IP/device rate limits, bot filtering, request validation, and monitoring. A client-provided UUID is a session identifier, not proof of a human viewer; direct RPC access alone is not fraud-proof.
 3. The browser must create a random UUID for each playback session and send a heartbeat about every 30 seconds while the episode is actually playing. Stop heartbeats when playback ends or the page is backgrounded. The active count uses a 90-second freshness window.
-4. A qualified view is recorded after 30 seconds. Repeated sessions from the same identifier are de-duplicated per episode per UTC day.
+4. A qualified view is recorded after 30 seconds of accumulated recent playback heartbeats. Each heartbeat adds only the elapsed time since the previous heartbeat when that gap is at most 45 seconds, so a long pause/background gap does not qualify a view by wall-clock time. Repeated sessions from the same identifier are de-duplicated per episode per UTC day.
 5. Schedule the cleanup function from a trusted database scheduler or server. Do not expose it to anonymous or authenticated browser users.
 6. The functions only return data for published series/episodes. Existing RLS policies remain in force for the underlying catalogue tables.
 
@@ -33,7 +33,8 @@ This migration adds the first database layer for episode views, active viewers, 
 ## Next integration work
 
 - Add the Edge Function that validates and rate-limits heartbeat calls.
-- Connect the frontend player to heartbeat and engagement reads.
+- The frontend player now sends a heartbeat on active playback and every 30 seconds, and pauses heartbeats when playback pauses, the page is hidden, or the episode ends. Apply migration `202612190004_accumulate_active_playback_time.sql` so the database qualifies accumulated active time rather than wall-clock time.
+- Add aggregate engagement display reads to catalogue cards.
 - Connect the ranking screen to `get_series_ranking`.
 - Add automated tests for unpublished content, repeated sessions, period boundaries, and stale-session cleanup.
 - Verify the queries with realistic traffic before presenting counts as live public metrics.
