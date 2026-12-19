@@ -165,3 +165,8 @@ The protected admin forms now include a poster file picker and an episode video 
 Deploy `admin-media-upload-url` and configure `VIDEO_BUCKET`, `POSTER_BUCKET`, `VIDEO_MAX_BYTES` (default 2 GiB) and `POSTER_MAX_BYTES` (default 10 MiB). The video bucket must remain private. The poster bucket must allow public reads for the current public-catalogue renderer. Configure Storage bucket-level file size limits to match or be stricter than the Edge Function limits. Browser MIME and size metadata are convenience checks, not content inspection; scan/transcode and verify media before publication.
 
 The browser loads `tus-js-client` v4 from esm.sh at upload time for resumable transfers. This requires the deployed site to permit that module origin. Uploads require a saved series row so the server can scope object paths to its UUID. TUS signed uploads use the Storage direct hostname and the one-object `x-signature` token. Test large files, interrupted connections, CORS and mobile browsers in staging before production.
+
+
+## Verify uploaded video before publishing
+
+The `admin-catalogue` function now requires `VIDEO_BUCKET` and verifies that a published episode's private object exists in the configured bucket. It also requires the object key to be scoped under `series/<selected-series-uuid>/`. This prevents an episode from being published with a missing file or a path belonging to another series. Keep the video bucket private and set the same `VIDEO_BUCKET` secret on both `admin-catalogue` and `episode-playback-url`.
