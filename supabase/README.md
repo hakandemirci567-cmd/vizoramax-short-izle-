@@ -77,3 +77,12 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 - Bu varsayılan yalnızca yeni sözleşme kaydına uygulanır. İmzalanan özel anlaşmalarda yapımcı payı değiştirilebilir; sistem platform payını otomatik olarak 100 eksi yapımcı payı olarak üretir.
 - Paylaşımın hangi net/brüt gelir matrahı üzerinden yapılacağı, KDV, iade, ödeme mağazası komisyonu ve ödeme kuruluşu ücretlerinin muamelesi henüz karara bağlanmamıştır. Bu nedenle bu migration herhangi bir para tutarı hesaplamaz veya ödeme oluşturmaz.
 - Mevcut sözleşmelerin oranları geriye dönük değiştirilmez. Migration 009, temel şema ve önceki migration'lar uygulandıktan sonra çalıştırılmalıdır.
+
+
+## Monthly producer revenue statements (migration 010)
+
+- Migration 010 adds monthly statement headers and auditable line items by series and source (advertising, vip_pool, adjustment).
+- Each line stores gross revenue, documented deductions, distributable revenue, the contract-specific producer percentage, and the corresponding platform/producer allocations. Database constraints verify the arithmetic and percentage split.
+- The producer share is stored as a snapshot on each line so later contract changes do not rewrite historical statements. The platform share is generated as the remainder.
+- Producers can read only their own statements and statement lines through RLS. There are no client write policies; trusted server-side processing is required for statement creation, review, approval, reversal, and payment.
+- This migration does not calculate revenue from ad events or VIP viewing, does not determine tax/VAT/store-fee treatment, and does not trigger payouts. The accounting basis must be approved before calculation code is enabled.
