@@ -170,3 +170,12 @@ The browser loads `tus-js-client` v4 from esm.sh at upload time for resumable tr
 ## Verify uploaded video before publishing
 
 The `admin-catalogue` function now requires `VIDEO_BUCKET` and verifies that a published episode's private object exists in the configured bucket. It also requires the object key to be scoped under `series/<selected-series-uuid>/`. This prevents an episode from being published with a missing file or a path belonging to another series. Keep the video bucket private and set the same `VIDEO_BUCKET` secret on both `admin-catalogue` and `episode-playback-url`.
+
+
+## Content protection and anti-copy layers
+
+The web player now displays a rotating-per-playback session watermark (random session identifier plus playback timestamp), suppresses the browser context menu and drag action on the video, disables Picture-in-Picture/remote playback where supported, hides native download controls, and pauses playback when the page becomes hidden. These are deterrents and traceability aids, not DRM and not a guarantee against screenshots, screen recording, browser developer tools, or filming the display with another device.
+
+Keep every episode video in the private `VIDEO_BUCKET`. Playback access is granted by the server only after publication and entitlement checks; signed playback URLs are temporary bearer credentials and should never be logged or shared. The browser should not expose original Storage object paths or permanent public video URLs.
+
+For production rights protection, plan a multi-DRM streaming service and encrypted HLS/DASH packaging: Widevine for supported Android/Chromium environments, FairPlay for Apple platforms, and PlayReady where supported. DRM licensing must be server-authorized per user/session and integrated with the player SDK. Native Android should additionally use `FLAG_SECURE` on the playback Activity; this blocks many screenshots and non-secure displays but is not a universal guarantee. iOS capture detection can react to capture-state changes, but cannot guarantee prevention in every situation. Evaluate a commercial multi-DRM provider and test actual device/browser combinations before promising capture prevention to partners.
