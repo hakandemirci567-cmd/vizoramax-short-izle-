@@ -113,7 +113,7 @@ Deno.serve(async (request) => {
     // VIP entitlement is checked server-side. Never trust a browser-supplied VIP flag.
     if (episode.access_tier === "vip") {
       const authorization = request.headers.get("authorization") ?? "";
-      const bearer = authorization.match(/^Bearer\\s+(.+)$/i);
+      const bearer = authorization.match(/^Bearer\s+(.+)$/i);
       if (!bearer) return json({ error: "VIP membership required" }, 401, origin);
 
       const { data: authData, error: authError } = await client.auth.getUser(bearer[1]);
