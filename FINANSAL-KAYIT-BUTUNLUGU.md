@@ -16,6 +16,7 @@ Her `producer_payouts` kaydında:
 - Parti `approved` veya `paid` durumunda olmalıdır.
 - `pending`, `approved`, `processing` ve `paid` kayıtların toplamı, partideki yapımcı alacağını aşamaz.
 - Eşzamanlı ödeme kayıtlarında aynı parti satırı kilitlenerek toplamın yarış koşuluyla aşılması önlenir.
+- Sonradan parti tutarı düşürülerek mevcut ödeme rezervasyonlarının aşılması engellenir; bağlı gelir/ödeme kayıtları varken yapımcı veya para birimi değiştirilemez.
 - `failed` ve `cancelled` kayıtlar ayrılmış ödeme tutarına dahil edilmez.
 
 ## Sınırlar
