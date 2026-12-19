@@ -29,6 +29,8 @@ create table if not exists public.series (
   title text not null,
   slug text not null unique,
   synopsis text,
+  category text not null default 'Dram'
+    check (category in ('Aksiyon', 'Romantik', 'Fantastik', 'Dram', 'Tarihî', 'Gizem', 'İntikam')),
   cover_path text,
   content_type text not null default 'partner'
     check (content_type in ('original', 'partner', 'co_production')),
