@@ -50,7 +50,7 @@ Deno.serve(async (request) => {
   if (!url || !serviceKey) return fail("Media upload service is not configured", 503, origin);
 
   const auth = request.headers.get("authorization") ?? "";
-  const bearer = auth.match(/^Bearer\\s+(.+)$/i);
+  const bearer = auth.match(/^Bearer\s+(.+)$/i);
   if (!bearer) return fail("Administrator sign-in required", 401, origin);
 
   let body: Record<string, unknown>;
