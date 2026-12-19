@@ -124,7 +124,7 @@ end;
 $$;
 
 revoke all on function public.heartbeat_episode_view(uuid, uuid) from public;
-grant execute on function public.heartbeat_episode_view(uuid, uuid) to anon, authenticated;
+grant execute on function public.heartbeat_episode_view(uuid, uuid) to service_role;
 
 create or replace function public.get_series_engagement(
   p_series_id uuid
