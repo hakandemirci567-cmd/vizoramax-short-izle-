@@ -50,8 +50,9 @@ Apply migrations in filename order. The catalogue compatibility migration (`2026
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` (server-side secret only; never put it in website JavaScript)
 - `ALLOWED_ORIGINS` (comma-separated exact production origins, e.g. `https://www.example.com,https://example.com`)
+- `VIDEO_BUCKET` (private Supabase Storage bucket name used for episode video objects; required by the `episode-playback-url` function)
 
-The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary.
+The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary. The separate `episode-playback-url` Edge Function also uses the same rate-limit table with a 30-request-per-minute IP limit.
 
 The player sends a heartbeat approximately every 30 seconds while playback is genuinely active and sends an explicit `is_playing=false` state on pause, hidden page, end, or exit. The database adds elapsed time only when the previous heartbeat was marked as playing; this avoids counting short pause intervals as watch time. Catalogue cards read aggregate metrics through the batched read-only RPC and refresh periodically while visible. Edge Function errors are logged without interrupting playback. Do not show demo values as real analytics.
 
@@ -82,7 +83,7 @@ The ranking page supports periods 1, 7, 20, 30 and 0 (all time). Until the migra
 
 The current `index.html` also reads the public catalogue from `public.series` and its related `public.episodes` rows when `window.VIZORAMAX_SUPABASE` is configured. It requests only published series and published episodes, maps database UUIDs into the site's existing series/episode model, and keeps local preview entries separate from the local admin editor. Local preview saves exclude remotely loaded catalogue rows.
 
-For the first read-only integration, `cover_path` and `video_asset_path` are used only when they are complete HTTPS URLs. Relative Supabase Storage object paths are not converted automatically. Private video objects require a server-authorized signed-URL flow and appropriate Storage policies; do not make episode video buckets public as a shortcut. The browser-side admin form remains a local preview tool and cannot publish catalogue records to Supabase.
+For catalogue covers, `cover_path` is currently used only when it is a complete HTTPS URL; relative cover-art object paths still need a public cover-art URL resolver. For private episode videos, the player now accepts a Storage object path in `video_asset_path` and requests a short-lived signed URL from `supabase/functions/episode-playback-url/index.ts`. Deploy this function, set `VIDEO_BUCKET` to the private bucket name, and keep the bucket private. The function verifies that the episode and its series are published before creating a 5-minute signed URL. Never make episode video buckets public as a shortcut. The browser-side admin form remains a local preview tool and cannot publish catalogue records to Supabase.
 
 
 ## Catalogue card engagement metrics
@@ -93,3 +94,8 @@ Apply `202612190005_catalogue_engagement_rpc.sql` after migration 004. Then appl
 ## Explicit playing/paused state
 
 Migration `202612190006_playing_state_heartbeat.sql` adds `is_playing` to playback sessions and replaces the heartbeat RPC with a three-argument version. The Edge Function requires a boolean `is_playing` field. The browser sends `true` when playback starts and on periodic heartbeats; it sends `false` on pause, page backgrounding, episode end, and player exit. Active viewer counts now include only sessions marked as playing with a heartbeat in the last 90 seconds. Apply migration 006 after 005 and redeploy the updated Edge Function before enabling the updated frontend.
+
+
+## Private episode playback URLs
+
+Deploy `supabase/functions/episode-playback-url/index.ts` as the `episode-playback-url` Supabase Edge Function alongside `episode-heartbeat`. Configure the same `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ALLOWED_ORIGINS` secrets, plus `VIDEO_BUCKET` containing the private Storage bucket name. Store each episode's object key (not a public URL and not a bucket prefix) in `episodes.video_asset_path`. The endpoint checks that both episode and series are published, applies a hashed-IP rate limit, and returns a 5-minute signed URL. The browser requests this URL when a remote episode is selected; service-role credentials remain server-side. This first version assumes published episodes are publicly watchable; VIP entitlement enforcement must be added before introducing paid-only episodes.
