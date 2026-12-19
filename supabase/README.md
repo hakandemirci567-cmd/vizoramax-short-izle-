@@ -68,4 +68,12 @@ Bu klasör, VizoraMax Short için gerçek üyelik ve yönetim altyapısına geç
 - Dizi formundaki içerik sahibi alanı aktif yapımcıyı seçer; atama sunucuda tekrar doğrulanır.
 - Yapımcı profili oluşturma/güncelleme ve dizi atama işlemleri yalnızca yönetici Edge Function'ı üzerinden yapılır. Tarayıcıya service-role anahtarı verilmez.
 - Yapımcı kullanıcısının UUID bilgisi Supabase Auth kullanıcı kaydından güvenli yönetici süreciyle alınmalıdır. Bu ilk sürüm otomatik davet e-postası göndermez; üye hesabı önce oluşturulmalıdır.
-- Yapımcılar kendi profillerini, kendilerine atanmış dizileri, aktif lisans kayıtlarını ve gelir defteri satırlarını RLS ile sınırlandırılmış şekilde okuyabilir. Aylık gelir hesaplama, %50/%50 dağıtım, vergi/masraf matrahı, onay ve gerçek ödeme akışı henüz uygulanmamıştır.
+- Yapımcılar kendi profillerini, kendilerine atanmış dizileri, aktif lisans kayıtlarını ve gelir defteri satırlarını RLS ile sınırlandırılmış şekilde okuyabilir. Aylık gelir hesaplama, vergi/komisyon matrahı, dönem onayı ve gerçek ödeme akışı henüz uygulanmamıştır.
+
+
+## Standart gelir paylaşımı (migration 009)
+
+- Yeni lisans sözleşmeleri için yapımcı payı varsayılanı %40'tır; platform payı otomatik olarak kalan yüzdeyi hesaplar (varsayılan %60).
+- Bu varsayılan yalnızca yeni sözleşme kaydına uygulanır. İmzalanan özel anlaşmalarda yapımcı payı değiştirilebilir; sistem platform payını otomatik olarak 100 eksi yapımcı payı olarak üretir.
+- Paylaşımın hangi net/brüt gelir matrahı üzerinden yapılacağı, KDV, iade, ödeme mağazası komisyonu ve ödeme kuruluşu ücretlerinin muamelesi henüz karara bağlanmamıştır. Bu nedenle bu migration herhangi bir para tutarı hesaplamaz veya ödeme oluşturmaz.
+- Mevcut sözleşmelerin oranları geriye dönük değiştirilmez. Migration 009, temel şema ve önceki migration'lar uygulandıktan sonra çalıştırılmalıdır.
