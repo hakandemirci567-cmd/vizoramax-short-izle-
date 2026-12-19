@@ -57,7 +57,13 @@ where n.nspname = 'public'
     'producer_submit_episode_for_review',
     'producer_set_episode_video_asset',
     'producer_set_series_cover_asset',
-    'log_content_status_change'
+    'log_content_status_change',
+    'validate_producer_revenue_item_links',
+    'validate_producer_payout_links_and_limit',
+    'prevent_batch_financial_link_breakage',
+    'guard_revenue_batch_after_approval',
+    'guard_revenue_item_after_approval',
+    'guard_paid_payout_immutability'
   )
 order by p.proname;
 
