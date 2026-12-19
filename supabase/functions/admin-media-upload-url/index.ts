@@ -10,7 +10,7 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
   .split(",").map((value) => value.trim()).filter(Boolean);
 const videoBucket = Deno.env.get("VIDEO_BUCKET") ?? "";
-const posterBucket = Deno.env.get("POSTER_BUCKET") ?? "";
+const posterBucket = Deno.env.get("POSTER_BUCKET") ?? "";\nconst videoMaxBytes = Number(Deno.env.get("VIDEO_MAX_BYTES") ?? "2147483648");\nconst posterMaxBytes = Number(Deno.env.get("POSTER_MAX_BYTES") ?? "10485760");
 
 const cors = {
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
@@ -66,6 +66,8 @@ Deno.serve(async (request) => {
   const seriesId = body.series_id;
   if (!uuid(seriesId)) return fail("A valid series ID is required", 400, origin);
 
+  const fileSize = Number(body.file_size);
+  if (!Number.isSafeInteger(fileSize) || fileSize <= 0) return fail("A valid file size is required", 400, origin);
   let bucket = "";
   let extension = "";
   let contentType = "";
