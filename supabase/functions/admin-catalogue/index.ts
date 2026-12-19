@@ -78,7 +78,15 @@ Deno.serve(async (request) => {
     let entityId = "";
     let resultData: Record<string, unknown> | null = null;
 
-    if (action === "save_series") {
+    if (action === "list_catalogue") {
+      const { data: seriesRows, error: seriesError } = await client
+        .from("series")
+        .select("id,title,slug,synopsis,category,cover_path,content_type,original_language,status,published_at,episodes(id,episode_number,title,synopsis,duration_seconds,video_asset_path,access_tier,status,published_at)")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (seriesError) return fail("Catalogue could not be loaded", 400, origin);
+      return json({ ok: true, data: seriesRows ?? [] }, 200, origin);
+    } else if (action === "save_series") {
       const title = cleanText(payload.title, 90, true);
       const slug = cleanText(payload.slug, 110, true);
       const synopsis = cleanText(payload.synopsis, 3000);
