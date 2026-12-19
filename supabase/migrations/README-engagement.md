@@ -37,3 +37,18 @@ This migration adds the first database layer for episode views, active viewers, 
 - Connect the ranking screen to `get_series_ranking`.
 - Add automated tests for unpublished content, repeated sessions, period boundaries, and stale-session cleanup.
 - Verify the queries with realistic traffic before presenting counts as live public metrics.
+
+
+## Server-side heartbeat hardening
+
+The browser must call `/functions/v1/episode-heartbeat`, not the database heartbeat RPC directly.
+
+Apply migrations in filename order. The first migration now grants `heartbeat_episode_view` only to `service_role`; the second adds a hashed-key minute-window limiter. Deploy the Edge Function at `supabase/functions/episode-heartbeat/index.ts` and configure these Edge Function secrets:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-side secret only; never put it in website JavaScript)
+- `ALLOWED_ORIGINS` (comma-separated exact production origins, e.g. `https://www.example.com,https://example.com`)
+
+The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary.
+
+The website integration is not complete until the player sends a heartbeat approximately every 30 seconds while playback is genuinely active, handles 429/5xx responses safely, and stops heartbeats on pause, end, and page exit. Do not show demo values as real analytics.
