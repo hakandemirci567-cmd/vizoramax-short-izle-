@@ -138,3 +138,21 @@ Before this interface can work on the deployed site:
 6. Create the private video Storage bucket and upload episode objects. The episode form accepts a private object key, not a public video URL.
 
 The admin dashboard does not upload video files yet; media upload UI, resumable uploads, file validation/transcoding, poster object storage and cover-image URL resolution are still separate work. The login UI cannot be used until the Supabase public config and deployed Edge Function are available. A real payment provider/webhook is still required before setting any user membership to active.
+
+
+## Administrator-only media upload token service
+
+Deploy `supabase/functions/admin-media-upload-url/index.ts` as `admin-media-upload-url`. It verifies the Supabase Auth access token on the server and requires the trusted `app_metadata.role = admin` claim before issuing a one-object signed upload token. The server generates an unguessable object path; the browser cannot choose arbitrary bucket paths or overwrite an existing object.
+
+Configure these secrets:
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` (server only)
+- `ALLOWED_ORIGINS` (exact site origins)
+- `VIDEO_BUCKET` (private bucket for episode videos)
+- `POSTER_BUCKET` (poster bucket; public read is needed for public catalogue posters)
+
+Create both Storage buckets before using the endpoint. Keep the video bucket private. Configure a strict per-bucket maximum file size in Supabase Storage: the video bucket should use the maximum approved by the business and the project's plan; the poster bucket should have a small image limit (for example 10 MB). The function accepts only MP4/WebM video MIME types and JPEG/PNG/WebP poster MIME types, but browser-provided MIME metadata is not a malware scan or proof of file contents. Validate/transcode media and inspect uploads before publishing.
+
+For episode videos, use Supabase Storage's TUS resumable upload protocol and send the returned signed token in the `x-signature` header. Supabase recommends resumable uploads for files above 6 MB or unreliable networks; the upload URL/chunk flow is resumable. For posters, use the normal signed upload flow with the returned path and token. Never expose the service-role key in the browser.
+
+This commit adds the secure token-issuing endpoint only. The admin page's file-picker/progress interface and post-upload media validation/transcoding pipeline are still required before operators can upload media through the dashboard. Do not publish an episode until its uploaded object has been verified in the correct bucket.
