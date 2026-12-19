@@ -63,12 +63,20 @@ Deno.serve(async (request) => {
     return json({ error: "Origin not allowed" }, 403);
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 2048) return json({ error: "Payload too large" }, 413, origin);
+  // Enforce the limit on the bytes actually read; Content-Length may be absent or misleading.
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return json({ error: "Unable to read request body" }, 400, origin);
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 2048) {
+    return json({ error: "Payload too large" }, 413, origin);
+  }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return json({ error: "Invalid JSON" }, 400, origin);
   }
