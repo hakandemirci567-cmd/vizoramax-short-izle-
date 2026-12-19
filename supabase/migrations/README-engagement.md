@@ -122,3 +122,19 @@ Deploy `supabase/functions/admin-catalogue/index.ts` as the `admin-catalogue` Ed
 The function validates fields, records an audit event, and uses the service-role key only on the server. Publishing an episode requires its parent series to be published and a private Storage object key to be present. Episode access tier is restricted to `free` or `vip`. The browser must call this function, not write catalogue tables with a service key.
 
 This is the secure server endpoint foundation, not a finished admin dashboard. The public site still needs a real sign-in flow and a protected management interface that calls this function. Producer self-service uploads, review queues, media upload policies, and role-management UI remain future work.
+
+
+## Admin dashboard connection
+
+The site now includes a protected admin sign-in and catalogue editor in the existing content-management view. It signs in through Supabase Auth, checks the trusted `app_metadata.role = admin` claim, and keeps the access token in page memory only (it is not persisted in localStorage). The dashboard calls the `admin-catalogue` Edge Function for catalogue listing and create/update operations. It supports series metadata and episode metadata, including draft/review/published status and free/VIP access tier.
+
+Before this interface can work on the deployed site:
+
+1. Apply migrations 001–007 to the intended Supabase project.
+2. Deploy `episode-heartbeat`, `episode-playback-url`, and `admin-catalogue`.
+3. Set `ALLOWED_ORIGINS` on all relevant functions to the exact production website origins.
+4. Inject `window.VIZORAMAX_SUPABASE = { url, anonKey }` before the site's main inline application script. Use only the public anon/publishable key.
+5. Assign `app_metadata.role = admin` to the intended administrator through a trusted Supabase dashboard/server-side process. Never grant this role from a browser.
+6. Create the private video Storage bucket and upload episode objects. The episode form accepts a private object key, not a public video URL.
+
+The admin dashboard does not upload video files yet; media upload UI, resumable uploads, file validation/transcoding, poster object storage and cover-image URL resolution are still separate work. The login UI cannot be used until the Supabase public config and deployed Edge Function are available. A real payment provider/webhook is still required before setting any user membership to active.
