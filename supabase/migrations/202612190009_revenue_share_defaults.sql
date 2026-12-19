@@ -6,9 +6,6 @@ alter table public.license_agreements
   alter column revenue_share_percent set default 40.00;
 
 alter table public.license_agreements
-  alter column revenue_share_percent set not null;
-
-alter table public.license_agreements
   add column if not exists platform_share_percent numeric(5,2)
   generated always as (100.00 - revenue_share_percent) stored;
 
