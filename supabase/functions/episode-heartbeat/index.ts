@@ -84,8 +84,9 @@ Deno.serve(async (request) => {
   const payload = body as Record<string, unknown>;
   const episodeId = payload?.episode_id;
   const sessionId = payload?.session_id;
-  if (!isUuid(episodeId) || !isUuid(sessionId)) {
-    return json({ error: "Valid episode_id and session_id are required" }, 400, origin);
+  const isPlaying = payload?.is_playing;
+  if (!isUuid(episodeId) || !isUuid(sessionId) || typeof isPlaying !== "boolean") {
+    return json({ error: "Valid episode_id, session_id and is_playing are required" }, 400, origin);
   }
 
   const forwarded = request.headers.get("cf-connecting-ip") ??
@@ -119,6 +120,7 @@ Deno.serve(async (request) => {
     const { data, error } = await client.rpc("heartbeat_episode_view", {
       p_episode_id: episodeId,
       p_session_id: sessionId,
+      p_is_playing: isPlaying,
     });
     if (error) return json({ error: "Unable to record playback heartbeat" }, 400, origin);
     return json({ data: Array.isArray(data) ? data[0] ?? null : data }, 200, origin);
