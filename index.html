@@ -944,9 +944,8 @@ function renderAdminProducers(){
  $('#adminProducers').innerHTML=adminProducers.length?adminProducers.map(item=>{
   const titles=Array.isArray(item.series)?item.series.length:0;
   const ledger=Array.isArray(item.producer_ledger)?item.producer_ledger:[];
-  const amount=ledger.filter(row=>row.entry_status!=='reversed').reduce((sum,row)=>sum+Number(row.amount||0),0);
   const status=item.account_status==='active'?'Aktif':item.account_status==='suspended'?'Askıya alındı':'Onay bekliyor';
-  return '<article class="admin-item"><div><strong>'+escapeHTML(item.studio_name)+'</strong><small>'+escapeHTML(item.contact_email||'E-posta belirtilmemiş')+' · '+status+'</small><small>'+titles+' dizi · Defter kayıtları: '+ledger.length+' · Kayıtlı tutar: '+amount.toLocaleString('tr-TR',{style:'currency',currency:'TRY'})+'</small><small class="meta">Üye UUID: '+escapeHTML(item.user_id)+'</small></div><button class="btn outline" type="button" data-edit-producer="'+escapeHTML(item.id)+'">Düzenle</button></article>';
+  return '<article class="admin-item"><div><strong>'+escapeHTML(item.studio_name)+'</strong><small>'+escapeHTML(item.contact_email||'E-posta belirtilmemiş')+' · '+status+'</small><small>'+titles+' dizi · Gelir defteri satırı: '+ledger.length+'</small><small class="meta">Üye UUID: '+escapeHTML(item.user_id)+'</small></div><button class="btn outline" type="button" data-edit-producer="'+escapeHTML(item.id)+'">Düzenle</button></article>';
  }).join(''):'<span class="meta">Henüz yapımcı hesabı yok.</span>';
 }
 function renderAdminCatalogue(){
@@ -957,7 +956,8 @@ function renderAdminCatalogue(){
  $('#episodeForm button[type="submit"]').disabled=!adminCatalogue.length;
  $('#adminSeries').innerHTML=adminCatalogue.length?adminCatalogue.map(item=>{
   const eps=Array.isArray(item.episodes)?item.episodes:[];
-  return '<div class="admin-item"><div><strong>'+escapeHTML(item.title)+'</strong><small>'+escapeHTML(item.category)+' · '+escapeHTML(item.status)+' · '+eps.length+' bölüm</small><div class="admin-item-actions"><button type="button" class="btn outline" data-edit-series="'+escapeHTML(item.id)+'">Diziyi düzenle</button></div>'+eps.sort((a,b)=>Number(a.episode_number)-Number(b.episode_number)).map(ep=>'<div class="admin-item"><span>Bölüm '+Number(ep.episode_number)+' · '+escapeHTML(ep.title)+'<small>'+escapeHTML(ep.status)+' · '+escapeHTML(ep.access_tier)+'</small></span><button type="button" class="btn outline" data-edit-episode="'+escapeHTML(ep.id)+'">Düzenle</button></div>').join('')+'</div></div>';
+  const studio=Array.isArray(item.producer_profiles)?item.producer_profiles[0]:item.producer_profiles;
+  return '<div class="admin-item"><div><strong>'+escapeHTML(item.title)+'</strong><small>'+escapeHTML(item.category)+' · '+escapeHTML(item.status)+' · '+eps.length+' bölüm</small><small>Yapımcı: '+escapeHTML(studio?.studio_name||'Atanmamış')+'</small><div class="admin-item-actions"><button type="button" class="btn outline" data-edit-series="'+escapeHTML(item.id)+'">Diziyi düzenle</button></div>'+eps.sort((a,b)=>Number(a.episode_number)-Number(b.episode_number)).map(ep=>'<div class="admin-item"><span>Bölüm '+Number(ep.episode_number)+' · '+escapeHTML(ep.title)+'<small>'+escapeHTML(ep.status)+' · '+escapeHTML(ep.access_tier)+'</small></span><button type="button" class="btn outline" data-edit-episode="'+escapeHTML(ep.id)+'">Düzenle</button></div>').join('')+'</div></div>';
  }).join(''):'<span class="meta">Henüz sunucu kataloğunda dizi yok.</span>';
 }
 function adminLogout(){
