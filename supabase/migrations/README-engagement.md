@@ -74,3 +74,10 @@ Use only the project's publishable/anon key. Never put `service_role`, secret AP
 The current ranking poster renderer displays a remote HTTPS `cover_path`; storage object paths need a separately configured public cover-art bucket/URL resolver before they can be rendered. Video files must not be made public merely to enable ranking thumbnails.
 
 The ranking page supports periods 1, 7, 20, 30 and 0 (all time). Until the migrations are applied and this public configuration is provided, the page shows a clear connection notice and no example numbers.
+
+
+## Published catalogue read integration
+
+The current `index.html` also reads the public catalogue from `public.series` and its related `public.episodes` rows when `window.VIZORAMAX_SUPABASE` is configured. It requests only published series and published episodes, maps database UUIDs into the site's existing series/episode model, and keeps local preview entries separate from the local admin editor. Local preview saves exclude remotely loaded catalogue rows.
+
+For the first read-only integration, `cover_path` and `video_asset_path` are used only when they are complete HTTPS URLs. Relative Supabase Storage object paths are not converted automatically. Private video objects require a server-authorized signed-URL flow and appropriate Storage policies; do not make episode video buckets public as a shortcut. The browser-side admin form remains a local preview tool and cannot publish catalogue records to Supabase.
