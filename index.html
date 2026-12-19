@@ -570,6 +570,23 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 
 .media-upload{margin:12px 0;padding:13px;border:1px dashed #d9ad5570;border-radius:9px;background:#0b0910}.media-upload input[type=file]{width:100%;color:#d8cfdf;font-size:11px}.media-progress{height:7px;margin:9px 0 5px;overflow:hidden;border-radius:8px;background:#ffffff18}.media-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9253ef,#f4c45e);transition:width .15s}.media-status{min-height:18px;color:#d8cba9;font-size:10px}.media-preview{display:flex;gap:10px;align-items:center;margin-top:8px}.media-preview img{width:62px;height:82px;object-fit:cover;border:1px solid #d9ad5570;border-radius:7px}.media-upload .btn{margin-top:8px}
 .admin-auth{max-width:520px;margin:18px auto}.admin-auth form{max-width:100%}.admin-auth .btn{width:100%}.admin-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;margin:18px 0;border:1px solid #d9ad5540;border-radius:12px;background:#15111c}.admin-toolbar>div{display:grid;gap:4px;flex:1}.admin-toolbar strong{color:#f4d48b;font-size:13px}.admin-feedback{min-height:20px;color:#e8c879;font-size:12px;margin:10px 0}.admin-catalogue-panel{grid-column:1/-1}.admin-item{align-items:flex-start;flex-wrap:wrap}.admin-item-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-item small{display:block;color:var(--muted);margin-top:4px}.admin-item .btn{padding:6px 9px;font-size:10px}.admin-auth[hidden],#adminWorkspace[hidden]{display:none!important}.admin-grid .panel>h3{color:#f3d38a}.admin-grid .field small{line-height:1.5}
+
+/* VIZORAMAX SHORT — restore the cinematic hero poster and safe-area spacing */
+.hero-poster{
+ display:flex!important;
+ flex:0 0 auto;
+ width:clamp(220px,28vw,310px);
+ aspect-ratio:3/4.05;
+}
+.hero-stage{gap:20px!important;padding-top:34px!important}
+.hero-poster .poster-mark{display:grid;place-items:center}
+@media(max-width:700px){
+ .hero-stage{gap:13px!important;padding-top:28px!important}
+ .hero-poster{display:flex!important;width:min(62vw,245px);aspect-ratio:3/4.05}
+ .bottom-nav{height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
