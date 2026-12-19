@@ -84,8 +84,10 @@ create table if not exists public.license_agreements (
   territory text,
   start_date date,
   end_date date,
-  revenue_share_percent numeric(5,2)
-    check (revenue_share_percent is null or revenue_share_percent between 0 and 100),
+  revenue_share_percent numeric(5,2) not null default 40.00
+    check (revenue_share_percent between 0 and 100),
+  platform_share_percent numeric(5,2)
+    generated always as (100.00 - revenue_share_percent) stored,
   terms_document_path text,
   signed_at timestamptz,
   created_at timestamptz not null default now()
