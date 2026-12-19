@@ -52,3 +52,25 @@ Apply migrations in filename order. The catalogue compatibility migration (`2026
 The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary.
 
 The website integration is not complete until the player sends a heartbeat approximately every 30 seconds while playback is genuinely active, handles 429/5xx responses safely, and stops heartbeats on pause, end, and page exit. Do not show demo values as real analytics.
+
+
+## Frontend ranking configuration
+
+The ranking screen is present in `index.html` and calls the read-only `get_series_ranking` RPC. It intentionally displays no fabricated counts when the public Supabase configuration is missing.
+
+Before enabling it, inject this object in a small script tag **before** the main inline application script:
+
+```html
+<script>
+  window.VIZORAMAX_SUPABASE = {
+    url: "https://YOUR_PROJECT_REF.supabase.co",
+    anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  };
+</script>
+```
+
+Use only the project's publishable/anon key. Never put `service_role`, secret API keys, database passwords, or Edge Function secrets in website code. The public key is safe to expose only because the database grants and RLS policies are configured correctly. The ranking RPC is granted to anonymous and authenticated roles and returns published series only.
+
+The current ranking poster renderer displays a remote HTTPS `cover_path`; storage object paths need a separately configured public cover-art bucket/URL resolver before they can be rendered. Video files must not be made public merely to enable ranking thumbnails.
+
+The ranking page supports periods 1, 7, 20, 30 and 0 (all time). Until the migrations are applied and this public configuration is provided, the page shows a clear connection notice and no example numbers.
