@@ -54,27 +54,37 @@ as $$
 declare
   v_status text;
 begin
-  select b.status into v_status
-  from public.producer_revenue_batches b
-  where b.id = old.batch_id
-  for update;
+  if tg_op <> 'INSERT' then
+    select b.status into v_status
+    from public.producer_revenue_batches b
+    where b.id = old.batch_id
+    for update;
 
-  if v_status in ('approved', 'paid', 'void') then
-    raise exception 'Revenue items in an approved batch are immutable';
+    if v_status in ('approved', 'paid', 'void') then
+      raise exception 'Revenue items in an approved batch are immutable';
+    end if;
   end if;
 
-  if tg_op = 'DELETE' then
-    return old;
+  if tg_op <> 'DELETE' then
+    select b.status into v_status
+    from public.producer_revenue_batches b
+    where b.id = new.batch_id
+    for update;
+
+    if v_status in ('approved', 'paid', 'void') then
+      raise exception 'Revenue items cannot be added to or moved into a locked batch';
+    end if;
+    return new;
   end if;
 
-  return new;
+  return old;
 end;
 $$;
 
 drop trigger if exists guard_revenue_item_after_approval
   on public.producer_revenue_items;
 create trigger guard_revenue_item_after_approval
-before update or delete on public.producer_revenue_items
+before insert or update or delete on public.producer_revenue_items
 for each row execute function public.guard_revenue_item_after_approval();
 
 create or replace function public.guard_paid_payout_immutability()
