@@ -17,9 +17,10 @@ Bu dosya, mevcut GitHub SQL dosyalarının **elle SQL Editor üzerinden** uygula
 4. `supabase/migrations/20261219_admin_mfa_finance_security.sql` — finansal tablolarda istemci yazma engeli ve yönetici MFA (AAL2) zorunluluğu.
 5. `supabase/migrations/20261219_content_review_history.sql` — dizi/bölüm inceleme geçmişi ve tetikleyicileri.
 6. `supabase/migrations/20261219_producer_portal_rpcs.sql` — yapımcıların taslak oluşturma ve incelemeye gönderme RPC işlemleri.
-7. `supabase/migrations/20261219_private_media_storage.sql` — özel video/afiş bucket'ları ve Storage RLS.
-8. `supabase/migrations/20261219_allow_new_episodes_on_published_series.sql` — yayındaki diziye yeni taslak bölüm ekleme desteği.
-9. `supabase/migrations/20261219_media_attachment_and_submission_checks.sql` — yüklenen gerçek dosyayı bölüm/dizi kaydına bağlama, eksik videosu olan içeriğin incelemeye gönderilmesini engelleme ve inceleme geçmişi tablo adı düzeltmesi.
+7. `supabase/migrations/20261219_producer_rpc_input_hardening.sql` — keyfî afiş yolu girişini engelleme ve slug doğrulamasını sıkılaştırma.
+8. `supabase/migrations/20261219_private_media_storage.sql` — özel video/afiş bucket'ları ve Storage RLS.
+9. `supabase/migrations/20261219_allow_new_episodes_on_published_series.sql` — yayındaki diziye yeni taslak bölüm ekleme desteği.
+10. `supabase/migrations/20261219_media_attachment_and_submission_checks.sql` — yüklenen gerçek dosyayı bölüm/dizi kaydına bağlama, eksik videosu olan içeriğin incelemeye gönderilmesini engelleme ve inceleme geçmişi tablo adı düzeltmesi.
 
 **Sıra önemlidir.** Özellikle MFA migration'ı gelir tabloları oluşturulduktan sonra çalıştırılmalıdır; aksi halde hedef tablolar bulunamadığı için hata verir.
 
