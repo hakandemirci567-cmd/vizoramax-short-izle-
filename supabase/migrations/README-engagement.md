@@ -34,7 +34,7 @@ This migration adds the first database layer for episode views, active viewers, 
 ## Next integration work
 
 - Add the Edge Function that validates and rate-limits heartbeat calls.
-- The frontend player now sends a heartbeat on active playback and every 30 seconds, and pauses heartbeats when playback pauses, the page is hidden, or the episode ends. Apply migration `202612190004_accumulate_active_playback_time.sql` so the database qualifies accumulated active time rather than wall-clock time.
+- The frontend player now sends a heartbeat on active playback and every 30 seconds, and pauses heartbeats when playback pauses, the page is hidden, or the episode ends. Apply migrations `202612190004_accumulate_active_playback_time.sql` and `202612190006_playing_state_heartbeat.sql` so the database qualifies accumulated active time rather than wall-clock time and knows whether the player is currently playing.
 - The catalogue now batches engagement reads through `get_catalogue_engagement` and displays active playback sessions plus qualified total views on published-series cards. Counts refresh every 60 seconds while the page is visible. Apply migration `202612190005_catalogue_engagement_rpc.sql` after the earlier migrations.
 - Connect the ranking screen to `get_series_ranking`.
 - Add automated tests for unpublished content, repeated sessions, period boundaries, and stale-session cleanup.
@@ -53,7 +53,7 @@ Apply migrations in filename order. The catalogue compatibility migration (`2026
 
 The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary.
 
-The player sends a heartbeat approximately every 30 seconds while playback is genuinely active and stops heartbeats on pause, hidden page, end, or exit. Catalogue cards read aggregate metrics through the batched read-only RPC and refresh periodically while visible. Edge Function errors are logged without interrupting playback. Do not show demo values as real analytics.
+The player sends a heartbeat approximately every 30 seconds while playback is genuinely active and sends an explicit `is_playing=false` state on pause, hidden page, end, or exit. The database adds elapsed time only when the previous heartbeat was marked as playing; this avoids counting short pause intervals as watch time. Catalogue cards read aggregate metrics through the batched read-only RPC and refresh periodically while visible. Edge Function errors are logged without interrupting playback. Do not show demo values as real analytics.
 
 
 ## Frontend ranking configuration
@@ -87,4 +87,9 @@ For the first read-only integration, `cover_path` and `video_asset_path` are use
 
 ## Catalogue card engagement metrics
 
-Apply `202612190005_catalogue_engagement_rpc.sql` after migrations 001–004. The `get_catalogue_engagement(uuid[])` RPC accepts up to 100 published series UUIDs and returns one row per requested published series, including zero counts when there are no qualified views yet. The browser batches larger catalogues into groups of 100 and makes one request per batch. It displays active playback sessions (heartbeat freshness window: 90 seconds) and qualified total views on cards, then refreshes every 60 seconds while the page is visible. These are session-level estimates, not verified unique human identities; do not market them as fraud-proof unique viewers.
+Apply `202612190005_catalogue_engagement_rpc.sql` after migration 004. Then apply `202612190006_playing_state_heartbeat.sql`, which updates both public engagement readers to count only sessions marked as actively playing. The `get_catalogue_engagement(uuid[])` RPC accepts up to 100 published series UUIDs and returns one row per requested published series, including zero counts when there are no qualified views yet. The browser batches larger catalogues into groups of 100 and makes one request per batch. It displays active playback sessions (heartbeat freshness window: 90 seconds) and qualified total views on cards, then refreshes every 60 seconds while the page is visible. These are session-level estimates, not verified unique human identities; do not market them as fraud-proof unique viewers.
+
+
+## Explicit playing/paused state
+
+Migration `202612190006_playing_state_heartbeat.sql` adds `is_playing` to playback sessions and replaces the heartbeat RPC with a three-argument version. The Edge Function requires a boolean `is_playing` field. The browser sends `true` when playback starts and on periodic heartbeats; it sends `false` on pause, page backgrounding, episode end, and player exit. Active viewer counts now include only sessions marked as playing with a heartbeat in the last 90 seconds. Apply migration 006 after 005 and redeploy the updated Edge Function before enabling the updated frontend.
