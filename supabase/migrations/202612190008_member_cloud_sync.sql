@@ -62,7 +62,7 @@ create policy watch_progress_manage_own on public.watch_progress
   with check (user_id = (select auth.uid()));
 
 grant select, insert, update on public.profiles to authenticated;
-grant select, insert, delete on public.favorites to authenticated;
+grant select, insert, update, delete on public.favorites to authenticated;
 grant select, insert, update, delete on public.watch_progress to authenticated;
 
 comment on table public.profiles is
