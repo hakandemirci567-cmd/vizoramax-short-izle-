@@ -113,3 +113,12 @@ The `episode-playback-url` Edge Function now checks VIP episodes on the server:
 - Membership rows must only be created/updated by a verified payment webhook or another trusted server process. Do not manually trust browser writes or mark a user VIP from frontend code.
 
 This is entitlement enforcement, not a complete payment integration. Payment checkout, provider webhook signature verification, cancellation/refund handling, and user sign-in UI still need to be connected before VIP can be sold. Until then, leave all episodes at the default `free` tier.
+
+
+## Secure admin catalogue publishing
+
+Deploy `supabase/functions/admin-catalogue/index.ts` as the `admin-catalogue` Edge Function. It supports controlled `save_series` and `save_episode` operations. Every request must carry a valid Supabase Auth access token for a user whose trusted `app_metadata.role` is exactly `admin`. The role must be assigned only through a trusted Supabase dashboard/server process; never allow a browser to write `app_metadata` or grant itself admin.
+
+The function validates fields, records an audit event, and uses the service-role key only on the server. Publishing an episode requires its parent series to be published and a private Storage object key to be present. Episode access tier is restricted to `free` or `vip`. The browser must call this function, not write catalogue tables with a service key.
+
+This is the secure server endpoint foundation, not a finished admin dashboard. The public site still needs a real sign-in flow and a protected management interface that calls this function. Producer self-service uploads, review queues, media upload policies, and role-management UI remain future work.
