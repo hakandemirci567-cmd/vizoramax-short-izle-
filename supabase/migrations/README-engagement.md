@@ -43,7 +43,7 @@ This migration adds the first database layer for episode views, active viewers, 
 
 The browser must call `/functions/v1/episode-heartbeat`, not the database heartbeat RPC directly.
 
-Apply migrations in filename order. The first migration now grants `heartbeat_episode_view` only to `service_role`; the second adds a hashed-key minute-window limiter. Deploy the Edge Function at `supabase/functions/episode-heartbeat/index.ts` and configure these Edge Function secrets:
+Apply migrations in filename order. The catalogue compatibility migration (`202612190003_catalogue_categories.sql`) adds the `series.category` field used by the current site catalogue; existing series default to `Dram` until their category is updated. The first migration now grants `heartbeat_episode_view` only to `service_role`; the second adds a hashed-key minute-window limiter. Deploy the Edge Function at `supabase/functions/episode-heartbeat/index.ts` and configure these Edge Function secrets:
 
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` (server-side secret only; never put it in website JavaScript)
