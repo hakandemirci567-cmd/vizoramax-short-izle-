@@ -3,15 +3,15 @@
 // Required secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+  .split(";").map((item) => item.trim()).filter(Boolean);
+const originIsAllowed = (origin: string | null) =>
+  !origin || (allowedOrigins.length > 0 && allowedOrigins.includes(origin));
+
 const corsHeaders = (origin: string | null) => {
-  const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-    .split(";").map((item) => item.trim()).filter(Boolean);
-  if (!origin) return { "Vary": "Origin" };
-  if (allowed.length > 0 && !allowed.includes(origin)) {
-    return { "Vary": "Origin" };
-  }
+  if (!origin || !originIsAllowed(origin)) return { "Vary": "Origin" };
   return {
-    "Access-Control-Allow-Origin": allowed.length === 0 ? origin : origin,
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
@@ -21,6 +21,12 @@ const corsHeaders = (origin: string | null) => {
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const cors = corsHeaders(origin);
+  if (!originIsAllowed(origin)) {
+    return new Response(JSON.stringify({ error: "Origin is not allowed" }), {
+      status: 403,
+      headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: cors });
   }
