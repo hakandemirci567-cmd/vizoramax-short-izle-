@@ -1,0 +1,86 @@
+-- VizoraMax Short: auditable monthly producer revenue statements.
+-- Apply after migration 009. This creates storage and RLS only; it does not calculate or pay revenue.
+
+create table if not exists public.producer_revenue_statements (
+  id uuid primary key default gen_random_uuid(),
+  producer_id uuid not null references public.producer_profiles(id) on delete restrict,
+  period_start date not null,
+  period_end date not null,
+  currency char(3) not null default 'TRY',
+  statement_status text not null default 'draft'
+    check (statement_status in ('draft', 'review', 'approved', 'paid', 'reversed')),
+  calculation_basis text,
+  closed_at timestamptz,
+  approved_at timestamptz,
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (period_end >= period_start),
+  unique (producer_id, period_start, period_end, currency),
+  unique (id, producer_id)
+);
+
+create table if not exists public.producer_revenue_statement_lines (
+  id uuid primary key default gen_random_uuid(),
+  statement_id uuid not null,
+  producer_id uuid not null,
+  series_id uuid references public.series(id) on delete restrict,
+  revenue_source text not null
+    check (revenue_source in ('advertising', 'vip_pool', 'adjustment')),
+  gross_revenue numeric(14,2) not null default 0 check (gross_revenue >= 0),
+  deductions numeric(14,2) not null default 0 check (deductions >= 0),
+  distributable_revenue numeric(14,2) not null,
+  producer_share_percent numeric(5,2) not null
+    check (producer_share_percent between 0 and 100),
+  producer_amount numeric(14,2) not null,
+  platform_share_percent numeric(5,2)
+    generated always as (100.00 - producer_share_percent) stored,
+  platform_amount numeric(14,2) not null,
+  currency char(3) not null default 'TRY',
+  source_reference text,
+  calculation_note text,
+  created_at timestamptz not null default now(),
+  constraint producer_statement_line_statement_owner_fk
+    foreign key (statement_id, producer_id)
+    references public.producer_revenue_statements(id, producer_id)
+    on delete cascade,
+  constraint producer_statement_line_net_check
+    check (distributable_revenue = gross_revenue - deductions),
+  constraint producer_statement_line_split_check
+    check (round(producer_amount + platform_amount, 2) = round(distributable_revenue, 2)),
+  constraint producer_statement_line_producer_amount_check
+    check (round(producer_amount, 2) = round(distributable_revenue * producer_share_percent / 100.00, 2)),
+  constraint producer_statement_line_platform_amount_check
+    check (round(platform_amount, 2) = round(distributable_revenue * (100.00 - producer_share_percent) / 100.00, 2))
+);
+
+create index if not exists idx_producer_statements_owner_period
+  on public.producer_revenue_statements(producer_id, period_start desc);
+create index if not exists idx_producer_statement_lines_statement
+  on public.producer_revenue_statement_lines(statement_id, series_id);
+
+alter table public.producer_revenue_statements enable row level security;
+alter table public.producer_revenue_statement_lines enable row level security;
+
+create policy producer_statements_read_owner_admin
+  on public.producer_revenue_statements
+  for select to authenticated
+  using (public.is_admin() or public.owns_producer_profile(producer_id));
+
+create policy producer_statement_lines_read_owner_admin
+  on public.producer_revenue_statement_lines
+  for select to authenticated
+  using (
+    public.is_admin()
+    or exists (
+      select 1
+      from public.producer_revenue_statements st
+      where st.id = producer_revenue_statement_lines.statement_id
+        and st.producer_id = producer_revenue_statement_lines.producer_id
+        and public.owns_producer_profile(st.producer_id)
+    )
+  );
+
+-- No client INSERT/UPDATE/DELETE policies: only trusted server-side processes
+-- using the service role may create, review, approve, reverse, or settle statements.
+-- Amounts must be derived from verified provider reports and the signed contract;
+-- this schema does not decide tax, VAT, app-store, refund, or payment-fee treatment.
