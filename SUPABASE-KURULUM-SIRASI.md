@@ -22,6 +22,7 @@ Bu dosya, mevcut GitHub SQL dosyalarının **elle SQL Editor üzerinden** uygula
 9. `supabase/migrations/20261219_allow_new_episodes_on_published_series.sql` — yayındaki diziye yeni taslak bölüm ekleme desteği.
 10. `supabase/migrations/20261219_media_attachment_and_submission_checks.sql` — yüklenen gerçek dosyayı bölüm/dizi kaydına bağlama, eksik videosu olan içeriğin incelemeye gönderilmesini engelleme ve inceleme geçmişi tablo adı düzeltmesi.
 11. `supabase/migrations/20261219_financial_integrity_guards.sql` — gelir kaleminin doğru yapımcı/dizi/partiye bağlanmasını ve toplam ödemelerin onaylı yapımcı alacağını aşmamasını denetleme.
+12. `supabase/migrations/20261219_financial_approval_lock.sql` — onaylanan gelir hesaplarını, gelir kalemlerini ve tamamlanmış ödemeleri geriye dönük değişikliğe karşı kilitleme.
 
 **Sıra önemlidir.** Özellikle MFA migration'ı gelir tabloları oluşturulduktan sonra çalıştırılmalıdır; aksi halde hedef tablolar bulunamadığı için hata verir.
 
