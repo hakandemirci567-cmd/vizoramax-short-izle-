@@ -117,7 +117,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_reserved numeric(14,2);
 begin
@@ -150,7 +150,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists prevent_batch_financial_link_breakage
   on public.producer_revenue_batches;
