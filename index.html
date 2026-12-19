@@ -695,7 +695,8 @@ body.player-open>header,body.player-open>.bottom-nav,body.player-open>footer{dis
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const STORAGE_KEY='vizoramax_short_clean_v1';
 /* Set window.VIZORAMAX_SUPABASE = {url: 'https://YOUR_PROJECT.supabase.co', anonKey: 'YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY'} before this script. Never use a service-role key here. */
-const SUPABASE_PUBLIC_CONFIG=window.VIZORAMAX_SUPABASE||{};\nlet adminAccessToken=null,adminUserEmail='',adminCatalogue=[];
+const SUPABASE_PUBLIC_CONFIG=window.VIZORAMAX_SUPABASE||{};
+let adminAccessToken=null,adminUserEmail='',adminCatalogue=[];
 let activeRankingPeriod=7;
 const defaultDB={series:[],favorites:[],history:[],engagement:{}};
 let db=loadDB(),activeCategory='Tümü',currentSeriesId=null,currentEpisodeIndex=0;
