@@ -8,6 +8,7 @@ This migration adds the first database layer for episode views, active viewers, 
 - `episode_view_events`: a qualified view event after a session has remained active for at least 30 seconds. A session contributes at most one event per episode per UTC day.
 - `heartbeat_episode_view(episode_id, session_id)`: update the playback heartbeat and return the series total view count, active viewer count, and whether this session qualified.
 - `get_series_engagement(series_id)`: read aggregate counts for a published series.
+- `get_catalogue_engagement(series_ids)`: fetch total qualified views and recent active playback sessions for up to 100 published series in one request, for catalogue cards.
 - `get_series_ranking(period_days, result_limit)`: rank published series for 1, 7, 20, 30, or 0 days (all time).
 - `cleanup_stale_episode_view_sessions()`: remove expired session rows. This is intentionally not executable by browser roles.
 
@@ -34,7 +35,7 @@ This migration adds the first database layer for episode views, active viewers, 
 
 - Add the Edge Function that validates and rate-limits heartbeat calls.
 - The frontend player now sends a heartbeat on active playback and every 30 seconds, and pauses heartbeats when playback pauses, the page is hidden, or the episode ends. Apply migration `202612190004_accumulate_active_playback_time.sql` so the database qualifies accumulated active time rather than wall-clock time.
-- Add aggregate engagement display reads to catalogue cards.
+- The catalogue now batches engagement reads through `get_catalogue_engagement` and displays active playback sessions plus qualified total views on published-series cards. Counts refresh every 60 seconds while the page is visible. Apply migration `202612190005_catalogue_engagement_rpc.sql` after the earlier migrations.
 - Connect the ranking screen to `get_series_ranking`.
 - Add automated tests for unpublished content, repeated sessions, period boundaries, and stale-session cleanup.
 - Verify the queries with realistic traffic before presenting counts as live public metrics.
@@ -52,7 +53,7 @@ Apply migrations in filename order. The catalogue compatibility migration (`2026
 
 The function applies a basic limit of 60 requests per IP hash and 10 per playback-session hash per minute. It stores only SHA-256 hashes in the rate-limit table. This is a baseline control, not complete bot/fraud prevention: add CDN/WAF controls, monitoring, abuse review, and periodic cleanup before production scale. CORS is not an authentication or anti-bot boundary.
 
-The website integration is not complete until the player sends a heartbeat approximately every 30 seconds while playback is genuinely active, handles 429/5xx responses safely, and stops heartbeats on pause, end, and page exit. Do not show demo values as real analytics.
+The player sends a heartbeat approximately every 30 seconds while playback is genuinely active and stops heartbeats on pause, hidden page, end, or exit. Catalogue cards read aggregate metrics through the batched read-only RPC and refresh periodically while visible. Edge Function errors are logged without interrupting playback. Do not show demo values as real analytics.
 
 
 ## Frontend ranking configuration
@@ -82,3 +83,8 @@ The ranking page supports periods 1, 7, 20, 30 and 0 (all time). Until the migra
 The current `index.html` also reads the public catalogue from `public.series` and its related `public.episodes` rows when `window.VIZORAMAX_SUPABASE` is configured. It requests only published series and published episodes, maps database UUIDs into the site's existing series/episode model, and keeps local preview entries separate from the local admin editor. Local preview saves exclude remotely loaded catalogue rows.
 
 For the first read-only integration, `cover_path` and `video_asset_path` are used only when they are complete HTTPS URLs. Relative Supabase Storage object paths are not converted automatically. Private video objects require a server-authorized signed-URL flow and appropriate Storage policies; do not make episode video buckets public as a shortcut. The browser-side admin form remains a local preview tool and cannot publish catalogue records to Supabase.
+
+
+## Catalogue card engagement metrics
+
+Apply `202612190005_catalogue_engagement_rpc.sql` after migrations 001–004. The `get_catalogue_engagement(uuid[])` RPC accepts up to 100 published series UUIDs and returns one row per requested published series, including zero counts when there are no qualified views yet. The browser batches larger catalogues into groups of 100 and makes one request per batch. It displays active playback sessions (heartbeat freshness window: 90 seconds) and qualified total views on cards, then refreshes every 60 seconds while the page is visible. These are session-level estimates, not verified unique human identities; do not market them as fraud-proof unique viewers.
