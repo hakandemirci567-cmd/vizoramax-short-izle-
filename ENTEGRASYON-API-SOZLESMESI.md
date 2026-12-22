@@ -80,9 +80,9 @@ Yükleme tamamlandıktan sonra bu endpoint nesnenin gerçekten bulunduğunu, boy
 }
 ```
 
-Başarılı yanıtta `playback_url`, `expires_in` (mevcut kodda 90 saniye) ve `episode_id` döner. İstemci URL'yi kalıcı depolamamalı; süre dolarsa aynı endpoint'ten yeniden istemelidir.
+Başarılı yanıtta `playback_url`, `expires_in` (600 saniye / 10 dakika) ve `episode_id` döner. İstemci URL'yi kalıcı depolamamalı; 10 dakikalık süre dolarsa aynı endpoint'ten yeniden istemelidir.
 
-**Sunucu tarafı kontroller:** e-posta doğrulanmış kullanıcı oturumu, yayımlanmış bölüm ve dizi, beklenen üretici/dizi/bölüm yol öneki, tamamlanmış upload ledger kaydı ve `series-source` özel bucket'ından 90 saniyelik imzalı URL.
+**Sunucu tarafı kontroller:** e-posta doğrulanmış kullanıcı oturumu, yayımlanmış bölüm ve dizi, beklenen üretici/dizi/bölüm yol öneki, tamamlanmış upload ledger kaydı ve `series-source` özel bucket'ından 600 saniyelik imzalı URL.
 
 **Ürün kararı:** VIP şu an reklamsız üyelik olarak tanımlandığı için oynatma yetkisi VIP'e bağlanmamalı; ancak reklam gösterimi üyelik durumuna göre atlanmalıdır. VIP'e özel içerik kararı ileride alınırsa ayrı sunucu tarafı entitlement kontrolü eklenmeden içerik erişimi açılmamalıdır.
 
