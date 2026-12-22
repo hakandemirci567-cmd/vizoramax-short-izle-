@@ -24,7 +24,7 @@ h1{font-size:clamp(25px,4vw,36px);margin:28px 0 8px}.sub{color:var(--muted);line
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">VIZORAMAX SHORT<small>PARTNER & CREATOR PORTAL</small></div><div class="right"><span id="identity" class="muted"></span><button id="logout" class="btn secondary hidden">Çıkış</button></div></header>
+<header class="top"><div class="brand">VIZORAMAX SHORT<small>PARTNER & CREATOR PORTAL</small></div><div class="right"><a href="./" class="btn secondary">Siteye Dön</a><span id="identity" class="muted"></span><button id="logout" class="btn secondary hidden">Çıkış</button></div></header>
 <section id="loginView" class="panel login">
 <h1 style="margin-top:0">Ortak Girişi</h1><p class="sub">Sözleşmelerinizi, dizilerinizi, izlenme istatistiklerinizi ve hakedişlerinizi güvenli şekilde görüntüleyin.</p>
 <form id="loginForm"><label class="muted" for="email">E-posta</label><input class="field" id="email" type="email" autocomplete="username" required><label class="muted" for="password">Şifre</label><input class="field" id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginBtn" type="submit" style="width:100%">Giriş Yap</button></form><div id="loginError" class="error"></div>
@@ -55,7 +55,7 @@ h1{font-size:clamp(25px,4vw,36px);margin:28px 0 8px}.sub{color:var(--muted);line
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://yqctoazgjnlrnhlukfmj.supabase.co';
-const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxY3RvYXpnam5scm5obHVrZm1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MjM4ODEsImV4cCI6MjExMzA5OTg4MX0.wuF8-p8DasnjzvBlv-vG5X3ovnVx6OHDeH6Ory96i18';
+const SUPABASE_ANON_KEY='sb_publishable_38rlD_t6VQtDDNJsHVH7DA_I42_gyOF';
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const money=(v,c='TRY')=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:c}).format(Number(v||0));
@@ -77,12 +77,14 @@ async function loadDashboard(user){
     db.from('series').select('id,title,status,category,created_at').eq('producer_id',pid).order('created_at',{ascending:false}),
     db.rpc('producer_series_view_stats'),
     db.from('license_agreements').select('id,series_id,agreement_status,territories,rights_granted,exclusive,start_date,end_date,revenue_share_percent,platform_share_percent,currency,signed_at').eq('producer_id',pid).order('created_at',{ascending:false}),
-    db.from('producer_revenue_batches').select('id,period_start,period_end,currency,status,eligible_revenue_amount,producer_amount,platform_amount,approved_at,paid_at').eq('producer_id',pid).order('period_start',{ascending:false}),
+    db.from('producer_revenue_batches').select('id,period_start,period_end,currency,status,eligible_revenue_amount,producer_amount,platform_amount,approved_at,paid_at').eq('producer_id',pid).in('status',['reconciled','approved','paid']).order('period_start',{ascending:false}),
     db.from('producer_payouts').select('id,batch_id,amount,currency,payout_status,created_at,paid_at,external_payment_reference').eq('producer_id',pid).order('created_at',{ascending:false}),
     db.from('producer_revenue_items').select('id,series_id,source_type,gross_amount,eligible_revenue_amount,producer_amount,platform_amount,currency,source_period_start,source_period_end,producer_share_percent,platform_share_percent').eq('producer_id',pid).order('source_period_start',{ascending:false})
   ]);
   for(const r of [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes])if(r.error)throw r.error;
-  const series=seriesRes.data||[],stats=statsRes.data||[],agreements=agreementsRes.data||[],batches=batchesRes.data||[],payouts=payoutsRes.data||[],items=itemsRes.data||[];
+  const series=seriesRes.data||[],stats=statsRes.data||[],agreements=agreementsRes.data||[],batches=batchesRes.data||[],payouts=payoutsRes.data||[],allItems=itemsRes.data||[];
+  const validBatchIds=new Set(batches.map(b=>b.id));
+  const items=allItems.filter(i=>validBatchIds.has(i.batch_id));
   const statMap=new Map(stats.map(x=>[x.series_id,x]));
   const total=(key)=>stats.reduce((n,x)=>n+Number(x[key]||0),0);
   $('plays').textContent=num(total('play_starts'));$('monthPlays').textContent=num(total('month_play_starts'));$('completes').textContent=num(total('completed_plays'));$('episodes').textContent=num(total('episode_count'));
