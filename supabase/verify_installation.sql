@@ -15,7 +15,7 @@ where n.nspname = 'public'
   and c.relname in (
     'profiles','producer_profiles','series','episodes','favorites',
     'watch_progress','license_agreements','vip_memberships','ad_events',
-    'producer_ledger','audit_logs','producer_revenue_batches',
+    'producer_ledger','audit_logs','brand_partners','producer_revenue_batches',
     'producer_revenue_items','producer_payouts','content_review_events'
   )
 order by c.relname;
@@ -27,7 +27,7 @@ where schemaname in ('public','storage')
   and tablename in (
     'profiles','producer_profiles','series','episodes','favorites',
     'watch_progress','license_agreements','vip_memberships','ad_events',
-    'producer_ledger','audit_logs','producer_revenue_batches',
+    'producer_ledger','audit_logs','brand_partners','producer_revenue_batches',
     'producer_revenue_items','producer_payouts','content_review_events','objects'
   )
 order by schemaname, tablename, policyname;
@@ -69,6 +69,27 @@ order by p.proname;
 
 -- 5) Verify admin MFA gate definition.
 select pg_get_functiondef('public.is_admin()'::regprocedure) as is_admin_definition;
+
+-- 6) Partner carousel must have RLS and the expected public-read/admin-manage policies.
+select
+  c.relname as table_name,
+  c.relrowsecurity as rls_enabled,
+  p.policyname,
+  p.roles,
+  p.cmd,
+  p.qual,
+  p.with_check
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+left join pg_policies p on p.schemaname = 'public' and p.tablename = c.relname
+where n.nspname = 'public'
+  and c.relname = 'brand_partners'
+order by p.policyname;
+
+-- 7) Confirm public rows are limited to active, permission-confirmed partners.
+select count(*) as publicly_eligible_partner_count
+from public.brand_partners
+where is_active = true and permission_confirmed = true;
 
 -- 6) Review event entity constraint and recent event totals.
 select conname, pg_get_constraintdef(oid) as constraint_definition
