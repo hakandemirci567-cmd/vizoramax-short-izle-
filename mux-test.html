@@ -15,6 +15,8 @@ button{display:block;width:100%;border:0;border-radius:11px;padding:14px;margin-
 button.secondary{background:#241a31;color:#e9dafa;border:1px solid #5b3c78}
 video{display:block;width:100%;max-height:72vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px;margin-top:16px}
 small{display:block;color:#93879e;margin-top:14px;line-height:1.5}.hidden{display:none!important}
+
+.recovery-link{display:block;margin:14px 0 4px;padding:8px 0;border:0;background:none;color:#e0bdff;text-decoration:underline;font-weight:600;cursor:pointer}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
@@ -30,6 +32,24 @@ small{display:block;color:#93879e;margin-top:14px;line-height:1.5}.hidden{displa
       <label for="password">Hesap şifresi</label>
       <input class="field" id="password" type="password" autocomplete="current-password" required>
       <button id="loginButton" type="submit">Giriş yap</button>
+      <button id="forgotButton" class="recovery-link" type="button">Şifremi unuttum</button>
+    </form>
+    <form id="recoveryRequestForm" class="hidden">
+      <h2>Şifre sıfırlama</h2>
+      <p>E-posta adresine güvenli bir sıfırlama bağlantısı göndereceğiz.</p>
+      <label for="recoveryEmail">Hesap e-postası</label>
+      <input class="field" id="recoveryEmail" type="email" autocomplete="email" required>
+      <button id="sendRecoveryButton" type="submit">Sıfırlama bağlantısı gönder</button>
+      <button id="backToLoginButton" class="secondary" type="button">Giriş ekranına dön</button>
+    </form>
+    <form id="newPasswordForm" class="hidden">
+      <h2>Yeni şifre belirle</h2>
+      <p>E-posta bağlantısı doğrulandı. Şimdi yeni şifreni belirleyebilirsin.</p>
+      <label for="newPassword">Yeni şifre (en az 8 karakter)</label>
+      <input class="field" id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="confirmPassword">Yeni şifreyi tekrar yaz</label>
+      <input class="field" id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <button id="savePasswordButton" type="submit">Yeni şifreyi kaydet</button>
     </form>
     <div id="signedIn" class="hidden">
       <div id="account" class="status ok"></div>
@@ -73,7 +93,24 @@ function showSession(session) {
 }
 function showLogin() {
   $('loginForm').classList.remove('hidden');
+  $('recoveryRequestForm').classList.add('hidden');
+  $('newPasswordForm').classList.add('hidden');
   $('signedIn').classList.add('hidden');
+}
+function showRecoveryRequest() {
+  $('loginForm').classList.add('hidden');
+  $('signedIn').classList.add('hidden');
+  $('newPasswordForm').classList.add('hidden');
+  $('recoveryRequestForm').classList.remove('hidden');
+  $('recoveryEmail').value = $('email').value.trim();
+  message('Şifre sıfırlama e-postasını göndermek için hesap e-postanı kontrol et.');
+}
+function showNewPasswordForm() {
+  $('loginForm').classList.add('hidden');
+  $('recoveryRequestForm').classList.add('hidden');
+  $('signedIn').classList.add('hidden');
+  $('newPasswordForm').classList.remove('hidden');
+  message('E-posta bağlantısı doğrulandı. Yeni şifreni belirle.', 'ok');
 }
 async function checkSession() {
   const { data, error } = await supabase.auth.getSession();
@@ -82,6 +119,44 @@ async function checkSession() {
   if (!data.session.user.email_confirmed_at) { showLogin(); message('E-posta doğrulaması tamamlanmış hesap gerekiyor.', 'error'); return; }
   showSession(data.session);
 }
+$('forgotButton').addEventListener('click', showRecoveryRequest);
+$('backToLoginButton').addEventListener('click', () => {
+  showLogin();
+  message('Giriş ekranına döndün.');
+});
+$('recoveryRequestForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  $('sendRecoveryButton').disabled = true;
+  message('Sıfırlama e-postası gönderiliyor…');
+  try {
+    const email = $('recoveryEmail').value.trim();
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+    message('Sıfırlama bağlantısı e-posta adresine gönderildi. Gelen kutunu ve spam klasörünü kontrol et. Bağlantıyı bu telefonda aç.', 'ok');
+  } catch (error) {
+    message('E-posta gönderilemedi: ' + (error?.message || 'Bilinmeyen hata') + ' Eğer yönlendirme adresi izinli değil uyarısı görürsen bana bildir; ayarı ayrıca düzeltmemiz gerekir.', 'error');
+  } finally { $('sendRecoveryButton').disabled = false; }
+});
+$('newPasswordForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const password = $('newPassword').value;
+  if (password.length < 8) { message('Şifre en az 8 karakter olmalı.', 'error'); return; }
+  if (password !== $('confirmPassword').value) { message('Şifreler birbiriyle eşleşmiyor.', 'error'); return; }
+  $('savePasswordButton').disabled = true;
+  message('Yeni şifre güvenli şekilde kaydediliyor…');
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    $('newPassword').value = '';
+    $('confirmPassword').value = '';
+    const { data } = await supabase.auth.getSession();
+    if (data.session) showSession(data.session);
+    message('Şifren başarıyla yenilendi. Artık yeni şifrenle giriş yapabilirsin.', 'ok');
+  } catch (error) {
+    message('Şifre güncellenemedi: ' + (error?.message || 'Bilinmeyen hata'), 'error');
+  } finally { $('savePasswordButton').disabled = false; }
+});
 $('loginForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   $('loginButton').disabled = true;
@@ -150,7 +225,12 @@ $('logoutButton').addEventListener('click', async () => {
   showLogin();
   message('Güvenli çıkış yapıldı.');
 });
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    showNewPasswordForm();
+    return;
+  }
+  if (session?.user && !$('newPasswordForm').classList.contains('hidden')) return;
   if (session?.user) showSession(session);
   else showLogin();
 });
