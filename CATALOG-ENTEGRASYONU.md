@@ -30,3 +30,12 @@ Dolayısıyla katalog bağlantısı başarılı olduğunda doğru şekilde boş 
 ## Güvenli dağıtım
 
 Bu geliştirme yalnızca `jarvis/platform-integration-audit` dalındadır. `main` dalına birleştirilmedi, GitHub Pages canlı sürümüne dağıtılmadı ve Supabase veritabanına yazma/değişiklik yapılmadı.
+
+
+## Güvenli bölüm oynatıcı (hazırlık)
+
+- Katalogdaki yayınlanmış bölüm satırları `player.html?episode=<uuid>` adresine yönlenir.
+- `player-client.js` bölüm ve dizi kaydını doğrular, oturumu kontrol eder ve `get-playback-url` Edge Function üzerinden imzalı video URL'si ister.
+- Oynatıcı dikey tam ekran alan, bölüm listesi, paylaşım ve hız seçeneklerini içerir. Altyazı dosyası henüz bulunmadığından altyazı düğmesi mevcut olmadığını açıkça bildirir.
+- İşlev henüz Supabase'e dağıtılmadığı ve doğrulanmış video yüklemesi olmadığı için gerçek oynatma şu anda çalışır durumda değildir. Arayüz bu durumda sahte video göstermez.
+- Mevcut Edge Function kaynak kodu `series-source` içindeki kaynak video dosyasına imzalı URL verir. HLS dönüştürme/stream işleme hattı henüz mevcut değildir; bu aşama sonraki yayın öncesi teknik gereksinimdir.
