@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "admin-partners.html"
+      - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
   push:
     branches:
       - "jarvis/platform-integration-audit"
     paths:
       - "admin-partners.html"
+      - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
 
 permissions:
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   validate-admin:
-    name: Validate admin page syntax
+    name: Validate partner pages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout proposed branch
@@ -31,7 +33,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Extract module script and check JavaScript syntax
+      - name: Extract module scripts and check JavaScript syntax
         shell: bash
         run: |
           python3 - <<'PY'
@@ -60,16 +62,19 @@ jobs:
                       self.parts.append("".join(self.current))
                       self.capture = False
 
-          parser = Scripts()
-          parser.feed(Path("admin-partners.html").read_text(encoding="utf-8"))
-          if len(parser.parts) != 1 or not parser.parts[0].strip():
-              raise SystemExit("Expected exactly one non-empty module script in admin-partners.html")
-          Path("/tmp/admin-partners.mjs").write_text(parser.parts[0], encoding="utf-8")
-          print("Extracted one module script.")
+          for filename in ("admin-partners.html", "partner-portal.html"):
+              parser = Scripts()
+              parser.feed(Path(filename).read_text(encoding="utf-8"))
+              if len(parser.parts) != 1 or not parser.parts[0].strip():
+                  raise SystemExit(f"Expected exactly one non-empty module script in {filename}")
+              output = Path("/tmp") / (Path(filename).stem + ".mjs")
+              output.write_text(parser.parts[0], encoding="utf-8")
+              print(f"Extracted module script from {filename}.")
           PY
           node --check /tmp/admin-partners.mjs
+          node --check /tmp/partner-portal.mjs
 
-      - name: Check patch whitespace
+      - name: Check changed partner page whitespace
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --check "$BASE_SHA" "$GITHUB_SHA"
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html .github/workflows/safe-branch-validation.yml
