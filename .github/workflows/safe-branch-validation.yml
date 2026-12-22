@@ -6,6 +6,10 @@ on:
     paths:
       - "admin-partners.html"
       - "partner-portal.html"
+      - "auth.html"
+      - "auth.js"
+      - "index.html"
+      - "partner-entry.js"
       - ".github/workflows/safe-branch-validation.yml"
       - "supabase/migrations/**"
       - "supabase/functions/**"
@@ -84,6 +88,9 @@ jobs:
           PY
           node --check /tmp/admin-partners.mjs
           node --check /tmp/partner-portal.mjs
+
+      - name: Validate real account authentication module
+        run: node --input-type=module --check < auth.js
 
       - name: Type-check Supabase Edge Functions
         run: |
