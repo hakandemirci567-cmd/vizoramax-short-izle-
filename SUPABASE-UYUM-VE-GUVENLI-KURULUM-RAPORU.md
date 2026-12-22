@@ -105,3 +105,48 @@ Aşağıdaki notlar GitHub'daki SQL ve Edge Function kaynak kodlarının statik 
 
 ### Kod incelemesi sonucu
 Şu aşamada mevcut kaynak kodda doğrudan ve güvenle uygulanabilecek bir düzeltme yerine, ortam yapılandırması ve test gerektiren açıklar öne çıkıyor. Rate limit sağlayıcısı, gerçek medya işleme hattı ve VIP erişim kararı belirlenmeden varsayımsal kod eklemek doğru değil. Bu nedenle ana uygulama ve Edge Function kaynakları değiştirilmedi.
+
+
+## 8. Canlı Supabase MCP denetimi — 22.12.2026 (önceki aktarımları günceller)
+
+Bu bölüm, doğru projeye doğrudan bağlanılarak PostgreSQL kataloglarından alınan güncel bulguları esas alır. Eski Bölüm 1'deki SQL Editor üzerinden kullanıcı tarafından aktarılan tablo adları kesin katalog envanteri değildi; aşağıdaki canlı envanter onların yerine geçer.
+
+### Proje ve mevcut tablolar
+- Proje: `Vizoramax-izle`, ref `yqctoazgjnlrnhlukfmj`, Frankfurt (`eu-central-1`), PostgreSQL 17, durum `ACTIVE_HEALTHY`.
+- Aynı hesapta `VizoraMax short` adlı ikinci bir proje de var; ana entegrasyon hedefi olarak seçilmedi.
+- Canlı projede ilk denetimde 10 public tablo vardı; ortak marka migration'ından sonra 11 oldu.
+- Mevcut temel tablolar: `profiles`, `user_roles`, `series`, `episodes`, `subscriptions`, `payment_events`, `ad_campaigns`, `playback_events`, `watch_history`, `favorites`, `brand_partners`.
+- Denetim anında bu tabloların her birinde 0 kayıt vardı.
+- Tüm mevcut public tablolar için RLS etkin.
+
+### Kritik şema uyumsuzlukları
+- `profiles` tablosunda anahtar `id`; hedef başlangıç şemasında `user_id` bekleniyor.
+- Canlı `series` tablosunda `producer_id` yok; hedef üretici modelinin bu ilişkiye ihtiyacı var.
+- Canlı `episodes` tablosunda `video_object_path` var; hedef şema `video_asset_path` kullanıyor.
+- Canlı VIP tablosu `subscriptions`; hedef başlangıç şeması `vip_memberships` bekliyor. Canlı tablo TRY para birimine ve `amount_try` alanına sabitlenmiş.
+- Canlı `watch_history`, hedef `watch_progress` tablosuyla aynı değil.
+- `producer_profiles`, `license_agreements`, `producer_ledger`, `audit_logs`, `ad_events` ve üretici gelir/ödeme tabloları mevcut değil.
+- Bu nedenle `supabase/schema.sql` canlı veritabanına uygulanmamalı; mevcut tabloları hedef şemaya dönüştürmek için ayrı, kolon/constraint/policy bazlı uyarlama migration'ı gerekir.
+
+### Yetkilendirme ve fonksiyonlar
+- Canlı admin yardımcısı `app_private.is_admin()`; `public.is_admin()` mevcut değil.
+- `app_private.is_admin()` gerçek oturum kullanıcısını `user_roles` tablosundaki admin rolüyle karşılaştırıyor. Fonksiyon SECURITY DEFINER ve boş search_path ile tanımlı.
+- Canlı admin politikalarının çoğu yalnızca `app_private.is_admin()` kontrolü yapıyor; genel yönetici işlemlerinde AAL2/MFA şartı henüz tutarlı değil.
+- Supabase Security Issues kontrolü denetim anında bulgu döndürmedi. Bu, uygulama düzeyinde MFA ve gerçek oturum testlerinin tamamlandığı anlamına gelmez.
+- `migrations` listesi boş döndü; mevcut şema için Supabase migration geçmişi kayıtlı görünmüyor.
+- Deploy edilmiş Edge Function yok.
+- `storage.buckets` boş; henüz Storage bucket oluşturulmamış.
+
+### Bu denetimde yapılan tek canlı şema değişikliği
+- `public.brand_partners` tablosu eklendi.
+- RLS etkin; iki politika doğrulandı: izinli ve aktif ortakların herkese açık okunması, admin yönetimi.
+- Yönetici yazma politikası hem `app_private.is_admin()` hem de JWT `aal2` şartı istiyor.
+- `updated_at` trigger'ı oluşturuldu.
+- Tablo 0 kayıtla boş; hiçbir mevcut tabloya, kullanıcı kaydına veya içeriğe dokunulmadı.
+- Güvenlik kontrolü yeniden çalıştırıldı ve bulgu dönmedi.
+- GitHub dalındaki `20261222_partner_brand_carousel.sql` dosyası canlı fonksiyon adıyla uyumlu olacak şekilde düzeltildi. `main` dalı ve canlı arayüz değişmedi.
+
+### Yeni karar / sonraki güvenli adım
+Üretici ve gelir sistemini doğrudan eski hedef migration'larla uygulamak güvenli değil. Önce mevcut `series`, `episodes`, `subscriptions` ve `payment_events` yapısına göre bir uyarlama şeması tasarlanmalı. Özellikle `series.producer_id` ilişkisi, üretici sahipliği, lisans sözleşmesi, %60 platform / %40 içerik üreticisi hesaplama defteri, değiştirilemez finans kayıtları ve yönetici MFA/AAL2 tek bir tutarlı model olarak hazırlanmalı. Bu model önce ayrı Supabase test ortamında doğrulanmalı; canlıya geçişten önce yedek ve geri dönüş planı alınmalı.
+
+**Canlı durum özeti:** Ortak marka tablosu eklendi ve doğrulandı. Üretici/gelir paylaşımı, özel medya depolama, Edge Function dağıtımı ve ana arayüz entegrasyonu henüz tamamlanmadı.
