@@ -82,13 +82,13 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
 
     const { data: signed, error: signedError } = await admin.storage
       .from("series-source")
-      .createSignedUrl(episode.video_object_path, 90);
+      .createSignedUrl(episode.video_object_path, 600);
 
     if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Could not sign playback URL");
 
     return reply(req, {
       playback_url: signed.signedUrl,
-      expires_in: 90,
+      expires_in: 600,
       episode_id: episode.id,
     });
   } catch (error) {
