@@ -75,7 +75,7 @@ async function loadDashboard(user){
   const pid=profile.id;
   const [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes]=await Promise.all([
     db.from('series').select('id,title,status,category,created_at').eq('producer_id',pid).order('created_at',{ascending:false}),
-    db.from('producer_series_view_stats').select('series_id,series_title,series_status,episode_count,play_starts,completed_plays,ad_impressions,ad_clicks,month_play_starts'),
+    db.rpc('producer_series_view_stats'),
     db.from('license_agreements').select('id,series_id,agreement_status,territories,rights_granted,exclusive,start_date,end_date,revenue_share_percent,platform_share_percent,currency,signed_at').eq('producer_id',pid).order('created_at',{ascending:false}),
     db.from('producer_revenue_batches').select('id,period_start,period_end,currency,status,eligible_revenue_amount,producer_amount,platform_amount,approved_at,paid_at').eq('producer_id',pid).order('period_start',{ascending:false}),
     db.from('producer_payouts').select('id,batch_id,amount,currency,payout_status,created_at,paid_at,external_payment_reference').eq('producer_id',pid).order('created_at',{ascending:false}),
