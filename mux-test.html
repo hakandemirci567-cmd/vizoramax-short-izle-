@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>VizoraMax | Mux Oynatma Testi</title>
+<style>
+:root{color-scheme:dark;--bg:#08060d;--line:#3b2b4c;--gold:#f5bd48;--purple:#8c48e8;--muted:#c5b9d1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#32164c,transparent 55%),var(--bg);color:#fff;font:15px system-ui,Arial,sans-serif;padding:22px}
+main{width:min(100%,520px);margin:0 auto}.brand{text-align:center;color:var(--gold);font-weight:900;letter-spacing:.12em;margin:10px 0 22px}.panel{background:linear-gradient(145deg,#1b1425,#100d17);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 48px #0008}
+h1{font-size:23px;margin:0 0 8px}p{color:var(--muted);line-height:1.55}.field{display:block;width:100%;padding:13px;border:1px solid #49365b;border-radius:10px;background:#0c0912;color:#fff;margin:8px 0 14px;font:inherit}
+label{font-size:13px;color:#ded5e8}.status{padding:12px;border-radius:10px;background:#0c0912;border-left:3px solid var(--purple);margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{border-color:#e36c72;color:#ffd1d6}.status.ok{border-color:#69d5a2;color:#d4ffeb}
+button{display:block;width:100%;border:0;border-radius:11px;padding:14px;margin-top:12px;background:linear-gradient(120deg,#ffe18c,#e6a72d);color:#211500;font-weight:800;text-align:center;cursor:pointer}
+button.secondary{background:#241a31;color:#e9dafa;border:1px solid #5b3c78}
+video{display:block;width:100%;max-height:72vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px;margin-top:16px}
+small{display:block;color:#93879e;margin-top:14px;line-height:1.5}.hidden{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand">VIZORAMAX SHORT</div>
+  <section class="panel">
+    <h1>Mux dikey video testi</h1>
+    <p>Bu geçici sayfa, kendi Supabase hesabınla oturum açıp test bölümünün imzalı oynatma adresini ister. Şifren veya oturum anahtarın bana gönderilmez.</p>
+    <form id="loginForm">
+      <label for="email">Supabase hesap e-postası</label>
+      <input class="field" id="email" type="email" autocomplete="username" required>
+      <label for="password">Hesap şifresi</label>
+      <input class="field" id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit">Giriş yap</button>
+    </form>
+    <div id="signedIn" class="hidden">
+      <div id="account" class="status ok"></div>
+      <button id="testButton" type="button">37 saniyelik test videosunu oynat</button>
+      <button id="logoutButton" class="secondary" type="button">Güvenli çıkış yap</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">Supabase oturumu kontrol ediliyor…</div>
+    <video id="video" class="hidden" controls playsinline webkit-playsinline preload="metadata"></video>
+    <button id="retryButton" class="secondary hidden" type="button">Yeniden dene</button>
+    <small>Yalnızca test amacıyla hazırlanmıştır. Test tamamlanınca bu sayfa ve geçici TEST kayıtları kaldırılacaktır.</small>
+  </section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+
+const SUPABASE_URL = 'https://yqctoazgjnlrnhlukfmj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_38rlD_t6VQtDDNJsHVH7DA_I42_gyOF';
+const EPISODE_ID = '305e86b9-7641-4a72-8116-0005a0a8df7f';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+});
+const $ = (id) => document.getElementById(id);
+let hls = null;
+
+function message(text, kind='') {
+  $('status').textContent = text;
+  $('status').className = 'status' + (kind ? ' ' + kind : '');
+}
+function clearPlayer() {
+  if (hls) { hls.destroy(); hls = null; }
+  $('video').pause();
+  $('video').removeAttribute('src');
+  $('video').load();
+  $('video').classList.add('hidden');
+}
+function showSession(session) {
+  $('loginForm').classList.add('hidden');
+  $('signedIn').classList.remove('hidden');
+  $('account').textContent = 'Giriş yapıldı: ' + (session.user.email || 'doğrulanmış kullanıcı');
+  message('Oturum hazır. Test videosunu başlatabilirsin.', 'ok');
+}
+function showLogin() {
+  $('loginForm').classList.remove('hidden');
+  $('signedIn').classList.add('hidden');
+}
+async function checkSession() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) { message('Oturum kontrol edilemedi. Sayfayı yenileyip tekrar dene.', 'error'); return; }
+  if (!data.session?.user) { showLogin(); message('Test için önce Supabase hesabınla giriş yap.'); return; }
+  if (!data.session.user.email_confirmed_at) { showLogin(); message('E-posta doğrulaması tamamlanmış hesap gerekiyor.', 'error'); return; }
+  showSession(data.session);
+}
+$('loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  $('loginButton').disabled = true;
+  message('Hesabın doğrulanıyor…');
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value
+    });
+    if (error) throw error;
+    if (!data.session || !data.user.email_confirmed_at) throw new Error('Doğrulanmış kullanıcı oturumu açılamadı.');
+    $('password').value = '';
+    showSession(data.session);
+  } catch (error) {
+    message('Giriş başarısız: ' + (error?.message || 'Bilinmeyen hata'), 'error');
+  } finally { $('loginButton').disabled = false; }
+});
+async function runTest() {
+  $('testButton').disabled = true;
+  $('retryButton').classList.add('hidden');
+  clearPlayer();
+  message('Supabase üzerinden imzalı oynatma adresi isteniyor…');
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error('Oturum bulunamadı. Yeniden giriş yap.');
+    const { data, error } = await supabase.functions.invoke('get-playback-url', {
+      body: { episode_id: EPISODE_ID }
+    });
+    if (error) {
+      let detail = error.message || 'Fonksiyon çağrısı başarısız.';
+      if (error.context) {
+        try { const payload = await error.context.json(); if (payload?.error) detail = payload.error; } catch {}
+      }
+      throw new Error(detail);
+    }
+    if (!data?.playback_url || data.playback_provider !== 'mux') {
+      throw new Error(data?.error || 'Mux oynatma adresi alınamadı.');
+    }
+    const video = $('video');
+    video.classList.remove('hidden');
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = data.playback_url;
+    } else if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true });
+      hls.loadSource(data.playback_url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_event, info) => {
+        if (info.fatal) message('Video akışı açılamadı. HLS oynatma hatası oluştu.', 'error');
+      });
+    } else {
+      throw new Error('Bu tarayıcı HLS oynatmayı desteklemiyor.');
+    }
+    message('İmzalı Mux adresi başarıyla alındı. Video oynatıcı hazır. Oynat düğmesine bas.', 'ok');
+    $('retryButton').classList.remove('hidden');
+    try { await video.play(); } catch { /* Mobil tarayıcı manuel oynatma isteyebilir. */ }
+  } catch (error) {
+    message('Test başarısız: ' + (error?.message || 'Bilinmeyen hata'), 'error');
+    $('retryButton').classList.remove('hidden');
+  } finally { $('testButton').disabled = false; }
+}
+$('testButton').addEventListener('click', runTest);
+$('retryButton').addEventListener('click', runTest);
+$('logoutButton').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  clearPlayer();
+  showLogin();
+  message('Güvenli çıkış yapıldı.');
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) showSession(session);
+  else showLogin();
+});
+await checkSession();
+</script>
+</body>
+</html>
