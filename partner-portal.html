@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>VizoraMax Short | Ortak Paneli</title>
+<style>
+:root{color-scheme:dark;--bg:#08060d;--panel:#15101e;--line:#30243e;--gold:#f5bd48;--purple:#8c48e8;--muted:#b8aec5;--green:#58d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#32164c 0,transparent 48%),var(--bg);color:#fff;font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.08em;color:var(--gold)}.brand small{display:block;font-size:10px;color:#c8b9d8;letter-spacing:.24em;margin-top:4px}
+h1{font-size:clamp(25px,4vw,36px);margin:28px 0 8px}.sub{color:var(--muted);line-height:1.6;margin:0 0 22px}
+.panel{background:linear-gradient(145deg,#1b1425,#100d17);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 14px 38px #0005}
+.login{max-width:430px;margin:50px auto}.field{display:block;width:100%;padding:14px;border:1px solid #49365b;border-radius:11px;background:#0c0912;color:#fff;margin:9px 0 14px;font:inherit}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(120deg,#ffe18c,#e6a72d);color:#211500;font-weight:800;font-size:14px;cursor:pointer}.btn.secondary{background:#241a31;color:#e9dafa;border:1px solid #5b3c78}.btn:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:#100c17;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:100px}.stat label{display:block;color:var(--muted);font-size:12px;margin-bottom:10px}.stat strong{font-size:clamp(20px,3vw,28px);color:var(--gold);overflow-wrap:anywhere}
+.section-title{font-size:18px;margin:26px 0 12px}.list{display:grid;gap:10px}.item{background:#100c17;border:1px solid var(--line);border-radius:13px;padding:15px;display:flex;justify-content:space-between;gap:16px;align-items:center}.item b{display:block;margin-bottom:5px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.amount{color:var(--gold);font-weight:800;white-space:nowrap}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
+.note{border-left:3px solid var(--purple);padding:12px 14px;background:#171021;border-radius:8px;color:#d8cce5;font-size:13px;line-height:1.55}
+.hidden{display:none!important}.right{display:flex;gap:10px;align-items:center}.status{color:var(--green);font-size:12px}.error{color:#ff9aab;margin-top:12px;white-space:pre-wrap}.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed #49365b;border-radius:12px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 12px 40px}.top{padding-bottom:16px}.item{align-items:flex-start}.right{flex-direction:column;align-items:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">VIZORAMAX SHORT<small>PARTNER & CREATOR PORTAL</small></div><div class="right"><span id="identity" class="muted"></span><button id="logout" class="btn secondary hidden">Çıkış</button></div></header>
+<section id="loginView" class="panel login">
+<h1 style="margin-top:0">Ortak Girişi</h1><p class="sub">Sözleşmelerinizi, dizilerinizi, izlenme istatistiklerinizi ve hakedişlerinizi güvenli şekilde görüntüleyin.</p>
+<form id="loginForm"><label class="muted" for="email">E-posta</label><input class="field" id="email" type="email" autocomplete="username" required><label class="muted" for="password">Şifre</label><input class="field" id="password" type="password" autocomplete="current-password" required><button class="btn" id="loginBtn" type="submit" style="width:100%">Giriş Yap</button></form><div id="loginError" class="error"></div>
+</section>
+<main id="dashboard" class="hidden">
+<h1 id="welcome">Ortak Paneli</h1><p class="sub">Yalnızca hesabınıza bağlı ortaklık ve dizilerin bilgileri gösterilir.</p>
+<div class="grid">
+<div class="stat"><label>Toplam oynatma başlangıcı</label><strong id="plays">—</strong></div>
+<div class="stat"><label>Bu ay oynatma başlangıcı</label><strong id="monthPlays">—</strong></div>
+<div class="stat"><label>Toplam tamamlanan oynatma</label><strong id="completes">—</strong></div>
+<div class="stat"><label>Toplam bölüm</label><strong id="episodes">—</strong></div>
+</div>
+<h2 class="section-title">Dizileriniz ve izlenme istatistikleri</h2><div id="seriesList" class="list"></div>
+<h2 class="section-title">Sözleşmeleriniz</h2><div id="agreements" class="list"></div>
+<h2 class="section-title">Gelir ve hakediş özeti</h2><div class="grid">
+<div class="stat"><label>Dağıtılabilir gelir</label><strong id="eligible">₺0,00</strong></div>
+<div class="stat"><label>Ortak payınız</label><strong id="earned">₺0,00</strong></div>
+<div class="stat"><label>Onaylanan / ödenen</label><strong id="approved">₺0,00</strong></div>
+<div class="stat"><label>Ödeme kaydı</label><strong id="payoutCount">0</strong></div>
+</div>
+<div id="revenueItems" class="panel"><div class="muted">Gelir kalemleri yükleniyor…</div></div>
+<h2 class="section-title">Ödeme geçmişi</h2><div id="payouts" class="list"></div>
+<div class="note" style="margin-top:22px">İzlenme sayıları oynatma başlangıcı ve tamamlanma olaylarından hesaplanır; tekil kişi sayısı değildir. Finansal tutarlar yalnızca mutabakatı yapılmış gerçek gelir kayıtları eklendiğinde görünür. Henüz veri bulunmayan alanlarda sıfır gösterilir; tahmini kazanç üretilmez.</div>
+</main>
+<div id="pendingView" class="panel hidden"><h1>Başvurunuz inceleniyor</h1><p class="sub">Ortak hesabınız henüz etkinleştirilmemiş. Onay tamamlandığında panel verileriniz açılacak.</p></div>
+<div id="fatal" class="error"></div>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://yqctoazgjnlrnhlukfmj.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxY3RvYXpnam5scm5obHVrZm1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MjM4ODEsImV4cCI6MjExMzA5OTg4MX0.wuF8-p8DasnjzvBlv-vG5X3ovnVx6OHDeH6Ory96i18';
+const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const money=(v,c='TRY')=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:c}).format(Number(v||0));
+const num=v=>new Intl.NumberFormat('tr-TR').format(Number(v||0));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(el,on){$(el).classList.toggle('hidden',!on)}
+function errorText(e){return e?.message||'Beklenmeyen bir hata oluştu.'}
+async function loadDashboard(user){
+  $('fatal').textContent='';show('loginView',false);show('dashboard',false);show('pendingView',false);
+  $('identity').textContent=user.email||'';
+  const {data:profiles,error:profileError}=await db.from('producer_profiles').select('id,studio_name,account_status,contact_email').eq('user_id',user.id).limit(2);
+  if(profileError)throw profileError;
+  if(!profiles?.length){show('pendingView',true);$('pendingView').querySelector('p').textContent='Bu kullanıcıya bağlı ortak profili bulunamadı. Yönetici tarafından ortak hesabı oluşturulduktan sonra giriş yapabilirsiniz.';return;}
+  if(profiles.length>1)throw new Error('Bu kullanıcıya birden fazla ortak profili bağlı. Güvenli görüntüleme için yönetici kontrolü gerekiyor.');
+  const profile=profiles[0];$('welcome').textContent=(profile.studio_name||'Ortak')+' · Ortak Paneli';
+  if(profile.account_status!=='active'){show('pendingView',true);$('pendingView').querySelector('h1').textContent='Ortak hesabınız henüz etkin değil';$('pendingView').querySelector('p').textContent='Hesap durumu: '+profile.account_status+'. Onay tamamlandığında panel verileriniz açılacak.';return;}
+  const pid=profile.id;
+  const [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes]=await Promise.all([
+    db.from('series').select('id,title,status,category,created_at').eq('producer_id',pid).order('created_at',{ascending:false}),
+    db.from('producer_series_view_stats').select('series_id,series_title,series_status,episode_count,play_starts,completed_plays,ad_impressions,ad_clicks,month_play_starts'),
+    db.from('license_agreements').select('id,series_id,agreement_status,territories,rights_granted,exclusive,start_date,end_date,revenue_share_percent,platform_share_percent,currency,signed_at').eq('producer_id',pid).order('created_at',{ascending:false}),
+    db.from('producer_revenue_batches').select('id,period_start,period_end,currency,status,eligible_revenue_amount,producer_amount,platform_amount,approved_at,paid_at').eq('producer_id',pid).order('period_start',{ascending:false}),
+    db.from('producer_payouts').select('id,batch_id,amount,currency,payout_status,created_at,paid_at,external_payment_reference').eq('producer_id',pid).order('created_at',{ascending:false}),
+    db.from('producer_revenue_items').select('id,series_id,source_type,gross_amount,eligible_revenue_amount,producer_amount,platform_amount,currency,source_period_start,source_period_end,producer_share_percent,platform_share_percent').eq('producer_id',pid).order('source_period_start',{ascending:false})
+  ]);
+  for(const r of [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes])if(r.error)throw r.error;
+  const series=seriesRes.data||[],stats=statsRes.data||[],agreements=agreementsRes.data||[],batches=batchesRes.data||[],payouts=payoutsRes.data||[],items=itemsRes.data||[];
+  const statMap=new Map(stats.map(x=>[x.series_id,x]));
+  const total=(key)=>stats.reduce((n,x)=>n+Number(x[key]||0),0);
+  $('plays').textContent=num(total('play_starts'));$('monthPlays').textContent=num(total('month_play_starts'));$('completes').textContent=num(total('completed_plays'));$('episodes').textContent=num(total('episode_count'));
+  $('seriesList').innerHTML=series.length?series.map(s=>{const x=statMap.get(s.id)||{};return '<article class="item"><div><b>'+esc(s.title)+'</b><div class="muted">'+esc(s.category||'Kategori belirtilmemiş')+' · '+esc(s.status)+'</div><div class="muted">Bölüm: '+num(x.episode_count)+' · Oynatma başlangıcı: '+num(x.play_starts)+' · Bu ay: '+num(x.month_play_starts)+' · Tamamlanan: '+num(x.completed_plays)+'</div></div><span class="status">Size ait</span></article>'}).join(''):'<div class="empty">Henüz hesabınıza bağlı dizi bulunmuyor.</div>';
+  $('agreements').innerHTML=agreements.length?agreements.map(a=>'<article class="item"><div><b>'+esc(a.series_id?(series.find(s=>s.id===a.series_id)?.title||'Dizi sözleşmesi'):'Genel ortaklık sözleşmesi')+'</b><div class="muted">Durum: '+esc(a.agreement_status)+' · '+Number(a.revenue_share_percent)+'% ortak / '+Number(a.platform_share_percent)+'% platform</div><div class="muted">Bölgeler: '+esc((a.territories||[]).join(', ')||'Belirtilmemiş')+' · '+(a.exclusive?'Münhasır':'Münhasır değil')+'</div></div><span class="amount">'+esc(a.currency||'TRY')+'</span></article>').join(''):'<div class="empty">Henüz sözleşme kaydı bulunmuyor.</div>';
+  const eligible=batches.reduce((n,b)=>n+Number(b.eligible_revenue_amount||0),0);
+  const earned=batches.reduce((n,b)=>n+Number(b.producer_amount||0),0);
+  const approved=batches.filter(b=>['approved','paid'].includes(b.status)).reduce((n,b)=>n+Number(b.producer_amount||0),0);
+  $('eligible').textContent=money(eligible);$('earned').textContent=money(earned);$('approved').textContent=money(approved);$('payoutCount').textContent=num(payouts.length);
+  $('revenueItems').innerHTML=items.length?'<div class="table-wrap"><table><thead><tr><th>Dönem</th><th>Dizi</th><th>Kaynak</th><th>Dağıtılabilir</th><th>Pay oranı</th><th>Ortak payı</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.source_period_start)+' – '+esc(i.source_period_end)+'</td><td>'+esc(series.find(s=>s.id===i.series_id)?.title||'—')+'</td><td>'+esc(i.source_type)+'</td><td>'+money(i.eligible_revenue_amount,i.currency)+'</td><td>'+Number(i.producer_share_percent)+'%</td><td class="amount">'+money(i.producer_amount,i.currency)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Henüz mutabakatı yapılmış gelir kalemi yok. Gerçek gelir kayıtları eklendiğinde burada kaynak ve dizi bazında görünecek.</div>';
+  $('payouts').innerHTML=payouts.length?payouts.map(p=>'<article class="item"><div><b>'+money(p.amount,p.currency)+'</b><div class="muted">'+esc(p.created_at?.slice(0,10)||'')+' · '+esc(p.payout_status)+'</div><div class="muted">'+(p.external_payment_reference?'Ödeme referansı: '+esc(p.external_payment_reference):'Ödeme referansı henüz yok')+'</div></div><span class="status">'+(p.paid_at?'Ödendi':'İşlem durumu')+'</span></article>').join(''):'<div class="empty">Henüz ödeme kaydı bulunmuyor.</div>';
+  show('dashboard',true);
+}
+async function handleSession(session){
+  if(!session){show('loginView',true);show('dashboard',false);show('pendingView',false);show('logout',false);$('identity').textContent='';return;}
+  show('logout',true);
+  try{await loadDashboard(session.user)}catch(e){$('fatal').textContent='Panel verileri yüklenemedi: '+errorText(e);show('dashboard',false);show('loginView',true);}
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Giriş yapılıyor…';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)$('loginError').textContent=errorText(error);$('loginBtn').disabled=false;$('loginBtn').textContent='Giriş Yap';});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();});
+db.auth.onAuthStateChange((_event,session)=>{handleSession(session)});
+const {data:{session}}=await db.auth.getSession();if(session)await handleSession(session);
+</script>
+</body>
+</html>
