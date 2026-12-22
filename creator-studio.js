@@ -81,10 +81,11 @@ async function loadData() {
   render();
 }
 function render() {
-  const selectable = state.series.filter((s) => s.status === 'draft' || s.status === 'review' || s.status === 'published');
+  const selectable = state.series.filter((s) => s.status === 'draft');
   $('episodeSeries').innerHTML = selectable.length
     ? selectable.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.title) + ' · ' + escapeHtml(s.status) + '</option>').join('')
-    : '<option value="">Önce bir dizi oluşturun</option>';
+    : '<option value="">Bölüm eklemek için taslak dizi oluşturun</option>';
+  $('episodeSeries').disabled = selectable.length === 0;
   $('seriesList').innerHTML = state.series.length ? state.series.map((series) => {
     const episodes = state.episodes.filter((e) => e.series_id === series.id);
     const canSubmit = series.status === 'draft' && episodes.some((e) => e.status === 'draft' && e.video_object_path);
@@ -119,6 +120,7 @@ async function createSeries(event) {
   });
   if (error) throw error;
   $('createSeriesForm').reset();
+  $('seriesSlug').dataset.edited = '';
   showMessage('Dizi taslağı oluşturuldu. Şimdi bölüm ekleyebilirsiniz.', 'success');
   await loadData();
   $('episodeSeries').value = data;
