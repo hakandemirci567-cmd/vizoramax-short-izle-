@@ -150,3 +150,33 @@ Bu bölüm, doğru projeye doğrudan bağlanılarak PostgreSQL kataloglarından 
 Üretici ve gelir sistemini doğrudan eski hedef migration'larla uygulamak güvenli değil. Önce mevcut `series`, `episodes`, `subscriptions` ve `payment_events` yapısına göre bir uyarlama şeması tasarlanmalı. Özellikle `series.producer_id` ilişkisi, üretici sahipliği, lisans sözleşmesi, %60 platform / %40 içerik üreticisi hesaplama defteri, değiştirilemez finans kayıtları ve yönetici MFA/AAL2 tek bir tutarlı model olarak hazırlanmalı. Bu model önce ayrı Supabase test ortamında doğrulanmalı; canlıya geçişten önce yedek ve geri dönüş planı alınmalı.
 
 **Canlı durum özeti:** Ortak marka tablosu eklendi ve doğrulandı. Üretici/gelir paylaşımı, özel medya depolama, Edge Function dağıtımı ve ana arayüz entegrasyonu henüz tamamlanmadı.
+
+
+## 9. İçerik üreticisi temel altyapısı — 22.12.2026
+
+Kullanıcının onayladığı sıraya göre ilk üretici temeli canlı `Vizoramax-izle` projesine uyarlanarak kuruldu. Migration: `20261222070000_producer_foundation_live_compatible.sql` (Supabase migration kaydı: `20261222040225`).
+
+### Eklenen yapı
+- `producer_profiles`: Auth kullanıcısına bağlı stüdyo/üretici profili; pending, active, suspended, rejected durumları; doğrulayan yönetici ve doğrulama zamanı alanları.
+- `license_agreements`: yapım hakları, bölgeler, münhasırlık, sözleşme referansı, imza, dönem ve gelir paylaşımı oranları. Varsayılan oran platform %60 / içerik üreticisi %40; özel sözleşme oranı saklanabilir.
+- `series.producer_id`: diziyi üretici profiline bağlayan nullable foreign key. Mevcut katalog kayıtları korunur.
+- `series.content_type` ve `series.original_language` alanları eklendi.
+- Dizi ve bölüm durumlarına `review` değeri eklendi; böylece daha önceki üretici portal RPC taslağının incelemeye gönderme akışı canlı kısıtlarla çelişmiyor.
+
+### Güvenlik
+- Her iki yeni tabloda RLS etkin.
+- Üretici yalnızca kendi profilini ve kendi sözleşmelerini okuyabilir.
+- Üretici profili açma/onaylama ve sözleşme yönetimi yalnızca admin + AAL2 MFA yetkisiyle yapılabilir.
+- Üreticinin dizi ve bölüm kayıtlarını okuma politikaları eklendi; doğrudan yazma yetkisi verilmedi.
+- Anon rolünün dizi/bölüm yazma ayrıcalıkları kaldırıldı; authenticated yazmaları mevcut admin RLS politikalarıyla sınırlı.
+
+### Doğrulama
+- `producer_profiles` ve `license_agreements` tabloları oluştu.
+- İkisinde de RLS etkin.
+- `series.producer_id` foreign key bağlantısı doğrulandı.
+- Dizi ve bölüm durum kontrolleri `review` değerini kabul ediyor.
+- Canlı Security Issues denetimi tamamlandı ve bulgu döndürmedi.
+- Denetim anında producer_profiles, license_agreements, series ve episodes tablolarında 0 kayıt vardı. Mevcut içerik/kullanıcı verisi değiştirilmedi.
+
+### Henüz tamamlanmadı
+Üretici başvuru/onay arayüzü, güvenli RPC işlemleri, dosya yükleme, özel Storage bucket'ları, içerik inceleme/audit kayıtları ve gelir hesaplama defteri henüz kurulmadı. Eski RPC ve gelir migration'ları doğrudan uygulanmamalı; çünkü `public.is_admin()` gibi canlıda bulunmayan fonksiyon adlarına ve farklı kolonlara bağımlılar. Sonraki aşamada bunlar `app_private.is_admin()` ve canlı tablo adlarına göre tek tek uyarlanacak.
