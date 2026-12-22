@@ -7,6 +7,7 @@ on:
       - "admin-partners.html"
       - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
+      - "supabase/migrations/**"
   push:
     branches:
       - "jarvis/platform-integration-audit"
@@ -14,6 +15,7 @@ on:
       - "admin-partners.html"
       - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
+      - "supabase/migrations/**"
 
 permissions:
   contents: read
@@ -74,7 +76,25 @@ jobs:
           node --check /tmp/admin-partners.mjs
           node --check /tmp/partner-portal.mjs
 
-      - name: Check changed partner page whitespace
+      - name: Validate migration filename versions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          seen = {}
+          for path in sorted(Path("supabase/migrations").glob("*.sql")):
+              version = path.name.split("_", 1)[0]
+              if not re.fullmatch(r"\\d{14}", version):
+                  raise SystemExit(f"Migration filename must start with a 14-digit version: {path.name}")
+              if version in seen:
+                  raise SystemExit(f"Duplicate migration version {version}: {seen[version]} and {path.name}")
+              seen[version] = path.name
+          print(f"Validated {len(seen)} migration filenames.")
+          PY
+
+      - name: Check changed partner and migration whitespace
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html .github/workflows/safe-branch-validation.yml
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html supabase/migrations .github/workflows/safe-branch-validation.yml
