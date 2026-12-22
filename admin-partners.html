@@ -16,7 +16,7 @@ input,textarea{width:100%;padding:13px;border:1px solid #42394b;border-radius:10
 button{border:0;border-radius:10px;padding:11px 16px;font:700 14px system-ui;cursor:pointer}
 .primary{background:linear-gradient(100deg,var(--gold),#f6d88d);color:#21180a}.secondary{background:#292431;color:#eee;border:1px solid #51465d}.danger{background:#49242c;color:#ffdce0;border:1px solid #7c3945}
 button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#292238;color:#e8d9ff;margin-top:14px}.error{color:#ff9da3;margin-top:12px}.success{color:#91dfb7;margin-top:12px}
+.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#292238;color:#e8d9ff;margin-top:14px}.error{color:#ff9da3;margin-top:12px}.success{color:#91dfb7;margin-top:12px}.qrbox{display:grid;place-items:center;gap:12px;margin:18px 0;padding:18px;background:#0d0c12;border:1px solid var(--line);border-radius:12px}.qrbox img{width:210px;height:210px;max-width:100%;background:#fff;padding:8px;border-radius:8px}.secret{display:block;word-break:break-all;color:var(--gold);font-size:13px}
 .application{display:grid;grid-template-columns:1fr auto;gap:12px}.apphead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{border:1px solid #66513a;color:#f0cc83;border-radius:30px;padding:3px 10px;font-size:12px}.details{grid-column:1/-1;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.details strong{display:block;color:#f2edf6;font-size:13px}.note{white-space:pre-wrap;grid-column:1/-1;background:#0d0c12;padding:12px;border-radius:10px;color:#c7bdce}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.count{color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:600px){header{padding:16px}main{margin:20px auto}.panel,.application{padding:16px}.application{grid-template-columns:1fr}.application>.actions{grid-column:1}.details{grid-column:1}}
@@ -28,6 +28,13 @@ button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:w
 <section id="loginView" class="panel login">
 <div class="eyebrow">Güvenli yönetici alanı</div><h1>Başvuru Yönetimi</h1><p class="sub">Giriş yaptıktan sonra yönetici hesabınız için ikinci doğrulama istenir.</p>
 <form id="loginForm"><label for="email">Yönetici e-postası</label><input id="email" type="email" autocomplete="username" required><label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button class="primary" id="loginBtn">Giriş yap</button></div></form><div id="loginError" class="error"></div>
+</section>
+<section id="enrollView" class="panel login hidden">
+<div class="eyebrow">İlk güvenlik kurulumu</div><h1>Yönetici MFA kurulumu</h1>
+<p class="sub">Authenticator uygulamanızla QR kodu tarayın. Ardından uygulamanın ürettiği altı haneli kodla kurulumu doğrulayın.</p>
+<div class="qrbox"><img id="totpQr" alt="Yönetici MFA QR kodu"><div class="muted">QR kodunu tarayamıyorsanız bu anahtarı elle girin:</div><code id="totpSecret" class="secret"></code></div>
+<form id="enrollForm"><label for="enrollOtp">Authenticator kodu</label><input id="enrollOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required><div class="actions"><button class="primary" id="enrollBtn">MFA kurulumunu tamamla</button><button type="button" class="secondary" id="cancelEnroll">İptal / çıkış</button></div></form>
+<div id="enrollError" class="error"></div>
 </section>
 <section id="mfaView" class="panel login hidden">
 <div class="eyebrow">İkinci doğrulama</div><h1>Kimliğinizi doğrulayın</h1><p id="mfaText" class="sub">Authenticator uygulamanızdaki altı haneli kodu girin.</p>
@@ -48,15 +55,39 @@ const msg=(id,text)=>{$(id).textContent=text||''};
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function date(v){return v?new Date(v).toLocaleString('tr-TR'):'—';}
 async function startSession(session){
-  show('loginView',false);show('dashboard',false);show('mfaView',false);
-  if(!session){show('loginView',true);return;}
+  show('loginView',false);show('dashboard',false);show('mfaView',false);show('enrollView',false);
+  if(!session){pendingEnrollment=null;show('loginView',true);return;}
   const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if(error){show('loginView',true);msg('loginError',error.message);return;}
-  if(data.currentLevel==='aal2'){await loadApplications();return;}
+  if(data.currentLevel==='aal2'){pendingEnrollment=null;await loadApplications();return;}
   const {data:factors,error:factorError}=await db.auth.mfa.listFactors();
   if(factorError){msg('loginError',factorError.message);show('loginView',true);return;}
   const verified=(factors.totp||[]).find(f=>f.status==='verified');
-  if(!verified){show('loginView',true);msg('loginError','Bu yönetici hesabında doğrulanmış TOTP cihazı yok. Önce Supabase Auth üzerinden yönetici hesabına MFA kurulmalıdır.');return;}
+  if(!verified){
+    if(pendingEnrollment){
+      $('totpQr').src=pendingEnrollment.totp.qr_code;
+      $('totpSecret').textContent=pendingEnrollment.totp.secret;
+      show('enrollView',true);
+      return;
+    }
+    const unverified=(factors.totp||[]).find(f=>f.status==='unverified');
+    if(unverified){
+      const {error:removeError}=await db.auth.mfa.unenroll({factorId:unverified.id});
+      if(removeError){show('loginView',true);msg('loginError',removeError.message);return;}
+    }
+    const {data:enrollment,error:enrollError}=await db.auth.mfa.enroll({
+      factorType:'totp',
+      friendlyName:'VizoraMax Yönetici'
+    });
+    if(enrollError){show('loginView',true);msg('loginError',enrollError.message);return;}
+    pendingEnrollment=enrollment;
+    pendingFactor=enrollment.id;
+    $('totpQr').src=enrollment.totp.qr_code;
+    $('totpSecret').textContent=enrollment.totp.secret;
+    show('enrollView',true);
+    return;
+  }
+  pendingEnrollment=null;
   pendingFactor=verified.id;
   const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:pendingFactor});
   if(challengeError){show('loginView',true);msg('loginError',challengeError.message);return;}
@@ -87,6 +118,24 @@ async function review(button,decision){
   finally{busy=false;}
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('loginError','');$('loginBtn').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await startSession(data.session);}catch(x){msg('loginError',x.message);}finally{$('loginBtn').disabled=false;}});
+$('enrollForm').addEventListener('submit',async e=>{
+  e.preventDefault();msg('enrollError','');$('enrollBtn').disabled=true;
+  try{
+    const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:pendingFactor});
+    if(challengeError)throw challengeError;
+    const {error}=await db.auth.mfa.verify({
+      factorId:pendingFactor,
+      challengeId:challenge.id,
+      code:$('enrollOtp').value.trim()
+    });
+    if(error)throw error;
+    pendingEnrollment=null;
+    const {data:{session}}=await db.auth.getSession();
+    await startSession(session);
+  }catch(x){msg('enrollError',x.message);}
+  finally{$('enrollBtn').disabled=false;}
+});
+$('cancelEnroll').addEventListener('click',async()=>{pendingEnrollment=null;await db.auth.signOut();show('enrollView',false);show('loginView',true);});
 $('mfaForm').addEventListener('submit',async e=>{e.preventDefault();msg('mfaError','');$('mfaBtn').disabled=true;try{const {error}=await db.auth.mfa.verify({factorId:pendingFactor,challengeId:pendingChallenge,code:$('otp').value.trim()});if(error)throw error;const {data:{session}}=await db.auth.getSession();await startSession(session);}catch(x){msg('mfaError',x.message);}finally{$('mfaBtn').disabled=false;}});
 $('cancelMfa').addEventListener('click',async()=>{await db.auth.signOut();show('mfaView',false);show('loginView',true);});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();});
