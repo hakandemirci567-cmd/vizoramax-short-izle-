@@ -297,3 +297,20 @@ Supabase Auth e-posta doğrulama ayarının açık olduğu ve kullanılan site k
 - `supabase/migrations/20261222041647_partner_applications_admin_review_grant.sql`
 
 Bu dosyalar `jarvis/platform-integration-audit` dalındadır. `main` dalı ve canlı web sitesi dağıtımı değiştirilmemiştir.
+
+
+## 14. Yönetici ortak başvuru inceleme ekranı — 22.12.2026
+
+- `admin-partners.html` eklendi. Yönetici e-posta/şifre girişi ve TOTP tabanlı MFA AAL2 doğrulaması olmadan başvuru listesi açılmaz.
+- Liste yalnızca bekleyen / incelemedeki başvuruları getirir. Stüdyo bilgileri, iletişim bilgileri ve başvuru açıklaması gösterilir.
+- Onay ve ret işlemlerinde yönetici notu eklenebilir. Ret, başvuru kaydını silmez; sonuç ve inceleme bilgileri korunur.
+- Onay, tek bir PostgreSQL fonksiyon çağrısıyla ve aynı veritabanı işlemi içinde yapılır: başvuru satırı kilitlenir, yalnızca bekleyen başvuru kabul edilir, etkin `producer_profiles` kaydı oluşturulur, başvuru `approved` yapılır. İşlemde hata olursa tüm değişiklik geri alınır.
+- İşlem fonksiyonu `auth.uid()`, `app_private.is_admin()` ve JWT AAL2 kontrolü yapar. `EXECUTE` yalnızca `authenticated` rolüne verildi; `anon` ve `PUBLIC` için kapalıdır. Fonksiyonun `SECURITY DEFINER` kullanımı, iki tabloyu atomik güncelleme ihtiyacından kaynaklanır ve yönetici/MFA denetimleri fonksiyon içinde zorunludur.
+- Canlı veritabanında fonksiyonun varlığı ve yetkileri kontrol edildi: anon EXECUTE yok, authenticated EXECUTE var. Yönetici olmayan kullanıcıyla gerçek API denemesi yapılmadı; şu anda başvuru ve kullanıcı sayısı sıfır.
+- Yönetici ekranı JavaScript sözdizimi kontrolünden geçti; yinelenen HTML kimliği ve eksik DOM referansı bulunmadı.
+
+### Dosyalar
+- `admin-partners.html`
+- `supabase/migrations/20261222070100_admin_review_partner_application.sql`
+
+Ekran henüz canlıya dağıtılmadı; yönetici hesabı ve TOTP ile uçtan uca test bekliyor.
