@@ -1,0 +1,71 @@
+name: Safe branch validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "admin-partners.html"
+      - ".github/workflows/safe-branch-validation.yml"
+  push:
+    branches:
+      - "jarvis/platform-integration-audit"
+    paths:
+      - "admin-partners.html"
+      - ".github/workflows/safe-branch-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-admin:
+    name: Validate admin page syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout proposed branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Extract module script and check JavaScript syntax
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.capture = attrs.get("type", "").lower() == "module"
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.capture:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      self.parts.append("".join(self.current))
+                      self.capture = False
+
+          parser = Scripts()
+          parser.feed(Path("admin-partners.html").read_text(encoding="utf-8"))
+          if len(parser.parts) != 1 or not parser.parts[0].strip():
+              raise SystemExit("Expected exactly one non-empty module script in admin-partners.html")
+          Path("/tmp/admin-partners.mjs").write_text(parser.parts[0], encoding="utf-8")
+          print("Extracted one module script.")
+          PY
+          node --check /tmp/admin-partners.mjs
+
+      - name: Check patch whitespace
+        run: git diff --check
