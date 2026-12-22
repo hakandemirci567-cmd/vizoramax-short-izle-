@@ -17,7 +17,7 @@ These function sources are prepared on `jarvis/platform-integration-audit`. They
 All buckets are private. There are no client-facing policies on `storage.objects`; upload and signed URL creation are performed by Edge Functions using the server SDK.
 
 ## Authentication
-The functions use `npm:@supabase/server` and validate user sessions inside the handler. `supabase/config.toml` sets `verify_jwt = false` because the project uses the newer publishable/secret API key model; this does **not** disable user authentication inside the function. Never add a secret key to the browser or repository.
+The functions use `npm:@supabase/server` and validate user sessions inside the handler. Gateway JWT verification remains enabled (`verify_jwt = true`) for every user-facing function; the publishable key is sent in `apikey` while the user's session JWT is sent in `Authorization`. The server SDK resolves the newer publishable/secret key model and provides an RLS-scoped user client plus a server-only admin client. Never add a secret key to the browser or repository.
 
 ## Video upload protocol
 - Video uploads use TUS resumable upload. The signed upload token is sent as `x-signature`; the returned endpoint is the project's direct Storage hostname.
