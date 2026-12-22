@@ -1,0 +1,10 @@
+# Edge Functions authenticate requests in their own handlers using @supabase/server.
+# Gateway JWT verification is disabled because the project uses publishable/secret API keys.
+[functions.create-media-upload]
+verify_jwt = false
+
+[functions.complete-media-upload]
+verify_jwt = false
+
+[functions.get-playback-url]
+verify_jwt = false
