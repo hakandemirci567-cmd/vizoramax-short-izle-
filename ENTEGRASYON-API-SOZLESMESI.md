@@ -1,6 +1,6 @@
 # VizoraMax Short — istemci/backend entegrasyon sözleşmesi
 
-**Durum:** Tasarım ve test sözleşmesi. Canlı sistemde işlem yapılmadı.
+**Durum:** Uygulama hazırlığı. Supabase'de özel video/kapak bucket'ları ve sunucuya özel upload-ticket tablosu oluşturuldu; Edge Function kaynakları çalışma dalında hazır, henüz deploy edilmedi.
 **Hedef dal:** `jarvis/platform-integration-audit`
 **Kapsam:** Mevcut statik web arayüzünün Supabase'e bağlanması öncesi istemci davranışları ve kabul testleri.
 
@@ -32,7 +32,8 @@ Video örneği:
   "series_id": "SERIES_UUID",
   "episode_id": "EPISODE_UUID",
   "file_name": "episode-01.mp4",
-  "content_type": "video/mp4"
+  "content_type": "video/mp4",
+  "file_size_bytes": 82400000
 }
 ```
 
@@ -42,17 +43,34 @@ Kapak örneği:
   "media_kind": "cover",
   "series_id": "SERIES_UUID",
   "file_name": "cover.webp",
-  "content_type": "image/webp"
+  "content_type": "image/webp",
+  "file_size_bytes": 640000
 }
 ```
 
-Başarılı yanıtta `bucket`, `path`, `token`, `upload_method` ve `expires_in` alanları döner. İstemci, verilen bucket/path/token ile Supabase Storage signed-upload akışını kullanmalıdır. Token veya signed URL uygulama loglarına yazılmamalıdır.
+Başarılı yanıtta `upload_id`, `bucket`, `path`, `token`, `upload_method`, video için `upload_endpoint` ve `expires_in` döner. Video dosyaları 6 MB üzeri olabileceği için TUS resumable upload kullanır; signed token `x-signature` başlığında gönderilir. Kapak görselleri `uploadToSignedUrl` kullanır. Token veya signed URL uygulama loglarına yazılmamalıdır.
 
-**Sunucu tarafı mevcut kontroller:** oturum doğrulama, aktif içerik üreticisi, sahip olunan dizi/bölüm, taslak bölüm, uzantı ve bildirilen MIME eşleşmesi.
+**Sunucu tarafı kontroller:** doğrulanmış oturum, aktif içerik üreticisi, sahip olunan dizi/bölüm, taslak bölüm, uzantı/MIME eşleşmesi, dosya boyutu, kullanıcı başına saatlik/günlük kota, 2 saatlik signed upload ticket ve sunucu tarafı upload ledger kaydı.
 
 **Yayın öncesi zorunlu ek kontroller:** istek boyutu ve kullanıcı başına limit; gerçek dosya imzası/MIME tespiti; tamamlanan nesnenin varlık/boyut doğrulaması; virüs taraması; süre/çözünürlük/codec probu; medya işleme kuyruğu. Uzantı ve istemcinin bildirdiği MIME tek başına güvenli doğrulama değildir.
 
-### 3.2 `get-playback-url`
+
+
+### 3.2 `complete-media-upload`
+
+**İstek:** POST, Bearer oturumu ve JSON gövdesi.
+
+```json
+{
+  "upload_id": "UPLOAD_UUID"
+}
+```
+
+Yükleme tamamlandıktan sonra bu endpoint nesnenin gerçekten bulunduğunu, boyut/MIME metadatasını ve dosya imzasını kontrol eder. Uygunsa `episodes.video_object_path` veya `series.poster_path` alanını günceller ve upload ledger kaydını tamamlandı olarak işaretler. Hatalı dosya silinir ve istek reddedilir.
+
+**Sınır:** Bu kontrol antivirüs taraması veya video transcoding değildir. Bu iki işlem tamamlanmadan içerik otomatik yayımlanamaz; bölüm taslakta/incelemede kalmalıdır.
+
+### 3.3 `get-playback-url`
 
 **İstek:** POST, Bearer oturumu ve JSON gövdesi.
 
@@ -64,7 +82,7 @@ Başarılı yanıtta `bucket`, `path`, `token`, `upload_method` ve `expires_in` 
 
 Başarılı yanıtta `playback_url`, `expires_in` (mevcut kodda 90 saniye) ve `episode_id` döner. İstemci URL'yi kalıcı depolamamalı; süre dolarsa aynı endpoint'ten yeniden istemelidir.
 
-**Sunucu tarafı mevcut kontroller:** geçerli oturum, yayımlanmış bölüm, yayımlanmış dizi, video yolu öneki ve private bucket üzerinden kısa süreli imzalı URL.
+**Sunucu tarafı kontroller:** e-posta doğrulanmış kullanıcı oturumu, yayımlanmış bölüm ve dizi, beklenen üretici/dizi/bölüm yol öneki, tamamlanmış upload ledger kaydı ve `series-source` özel bucket'ından 90 saniyelik imzalı URL.
 
 **Ürün kararı:** VIP şu an reklamsız üyelik olarak tanımlandığı için oynatma yetkisi VIP'e bağlanmamalı; ancak reklam gösterimi üyelik durumuna göre atlanmalıdır. VIP'e özel içerik kararı ileride alınırsa ayrı sunucu tarafı entitlement kontrolü eklenmeden içerik erişimi açılmamalıdır.
 
@@ -126,4 +144,4 @@ Aşağıdaki maddeler tamamlanmadan bu doküman bir canlıya geçiş onayı değ
 - [ ] Yedekleme, geri dönüş, log/uyarı ve hata izleme hazır.
 - [ ] Mobil Android ve farklı ekran boyutlarında player testi geçti.
 
-**Sonuç:** Entegrasyon önce mevcut veritabanı farklarının çözülmesi ve staging ortamında yapılmalıdır. Bu dosya yalnızca teknik sözleşmedir; migration, deploy, ödeme veya canlı veri işlemi yapmaz.
+**Sonuç:** Özel depolama bucket'ları ve upload ledger canlı Supabase projesinde hazırdır. Üç Edge Function kaynak dosyası yalnızca çalışma dalındadır; henüz deploy edilmedi. Gerçek hesaplarla staging upload, doğrulama, playback, TUS ve kötü amaçlı medya testleri tamamlanmadan canlı dağıtım yapılmamalıdır.
