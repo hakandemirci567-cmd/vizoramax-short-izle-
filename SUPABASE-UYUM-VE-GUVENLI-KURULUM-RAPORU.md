@@ -204,3 +204,35 @@ Tüm fonksiyonlarda oturum doğrulaması, üretici sahipliği ve aktif hesap kon
 - Video Storage henüz kurulmadı. Bu nedenle gerçek video yükleme, signed URL üretimi ve üretici portalının uçtan uca testi henüz mümkün değil. İncelemeye gönderme fonksiyonları video object path gerektirir.
 
 **Canlı değişiklik sınırı:** Bu aşamada yalnızca yeni RPC fonksiyonları eklendi. Mevcut kullanıcı, dizi, bölüm, ödeme ve abonelik kayıtlarına veri yazılmadı. Ana site ve `main` dalı değiştirilmedi.
+
+
+## 11. Ortak bazlı gelir defteri ve hakediş altyapısı — 22.12.2026
+
+Kullanıcının açık yetkisiyle gelir paylaşımı altyapısı canlı Supabase şemasına göre eklendi. GitHub çalışma dalına şu migration dosyası kaydedildi: `supabase/migrations/20261222080000_partner_revenue_ledger.sql` (commit `3a7447881b0b013e796a03c08c02cdcfce5c5a99`).
+
+### Eklenen tablolar
+- `producer_revenue_batches`: üretici/firma ve dönem bazında gelir mutabakatı; brüt gelir, iadeler/ters ibrazlar, doğrulanmış doğrudan ücretler, uygulanabilir dolaylı vergiler, dağıtılabilir gelir, platform ve üretici tutarları; taslak, mutabakat, onay, ödeme ve iptal durumları.
+- `producer_revenue_items`: her gelir kalemini ilgili üretici, lisans sözleşmesi, dizi ve gelir kaynağına bağlar. Reklam, VIP havuzu, sponsorluk, lisans ve diğer kaynak türlerini ayırır. Sözleşme oranlarını gelir satırında sabitler.
+- `producer_payouts`: onaylanmış hakedişten doğan ödeme kayıtlarını, durumunu ve harici ödeme referansını izler.
+
+### Firma ayrımı ve finansal güvenlik
+- Üç tabloda da RLS etkin.
+- İçerik üreticisi yalnızca kendi `producer_profiles.user_id` hesabına bağlı satırları okuyabilir. Yönetici erişimi `app_private.is_admin()` ve AAL2 şartına bağlıdır.
+- `authenticated` rolüne yalnızca SELECT yetkisi verildi; INSERT, UPDATE ve DELETE yetkileri yok. Finans kayıtları istemci tarafından değiştirilemez.
+- Gelir kalemi eklenirken batch, üretici, dizi, para birimi ve sözleşme eşleşmesi kontrol edilir. Sözleşmedeki üretici/platform oranı ile gelir satırındaki oran aynı olmalıdır.
+- Batch toplamları gelir kalemlerinden trigger ile hesaplanır.
+- Onaylanmış/ödenmiş batch ve bunlara bağlı gelir kalemleri kilitlenir. Ödenmiş payout kaydı değiştirilemez.
+- Payout tutarı onaylı üretici hakedişini aşamaz ve batch onaylanmadan ödeme kaydı oluşturulamaz.
+
+### Canlı doğrulama
+- Üç tablo canlı veritabanında mevcut.
+- Üçünde de RLS etkin; authenticated için SELECT açık, INSERT/UPDATE/DELETE kapalı.
+- Üç ayrı sahip-okuma politikası ve altı finansal koruma trigger'ı doğrulandı.
+- Denetim anında batch, gelir kalemi, payout ve üretici profili kayıtları 0. Sahte finansal veri veya ödeme oluşturulmadı.
+
+### Açık kalan işler ve dürüst durum
+Bu aşama **finansal defter ve firma bazlı okuma güvenliğinin temelidir; çalışan kazanç paneli değildir**. Gerçek gelir tutarları henüz ödeme sağlayıcısı mutabakatı ve reklam sağlayıcısı raporlarıyla beslenmiyor. VIP gelirinin dizi/ortaklara dağıtım yöntemi, vergi/ücret kesintilerinin sözleşme ve ülkeye göre nasıl ele alınacağı, reklam gelirinin doğrulanmış gösterimlerden nasıl tahakkuk edeceği ayrıca tanımlanmalı. Üretici paneli, ortak firma giriş/başvuru ekranı, aylık/dizi bazlı rapor arayüzü, yönetici onay ekranı ve ödeme entegrasyonu henüz yapılmadı.
+
+**Önemli güvenlik notu:** Security Advisor'da önceki altı üretici RPC'si için authenticated SECURITY DEFINER uyarısı devam ediyor. Yeni finansal tablolar bu uyarıları gidermiyor; uyarılar kapatılmış veya sistem tamamen güvenli ilan edilmiş değildir.
+
+**Canlı değişiklik sınırı:** Finans tabloları, politikalar ve trigger'lar eklendi. Mevcut kullanıcı, dizi, bölüm, sözleşme, abonelik veya ödeme kayıtları değiştirilmedi. Ana site ve `main` dalı korunuyor.
