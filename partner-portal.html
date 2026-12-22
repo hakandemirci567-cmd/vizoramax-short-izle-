@@ -57,6 +57,7 @@ h1{font-size:clamp(25px,4vw,36px);margin:28px 0 8px}.sub{color:var(--muted);line
 </section>
 <main id="dashboard" class="hidden">
 <h1 id="welcome">Ortak Paneli</h1><p class="sub">Yalnızca hesabınıza bağlı ortaklık ve dizilerin bilgileri gösterilir.</p>
+<div class="right" style="margin:0 0 16px"><a id="creatorStudioLink" class="btn hidden" href="./creator-studio.html">İçerik Stüdyosu</a></div>
 <div class="grid">
 <div class="stat"><label>Toplam oynatma başlangıcı</label><strong id="plays">—</strong></div>
 <div class="stat"><label>Bu ay oynatma başlangıcı</label><strong id="monthPlays">—</strong></div>
@@ -115,6 +116,7 @@ async function loadDashboard(user){
   const profile=profiles[0];$('welcome').textContent=(profile.studio_name||'Ortak')+' · Ortak Paneli';
   if(profile.account_status!=='active'){show('pendingView',true);$('pendingView').querySelector('h1').textContent='Ortak hesabınız henüz etkin değil';$('pendingView').querySelector('p').textContent='Hesap durumu: '+profile.account_status+'. Onay tamamlandığında panel verileriniz açılacak.';return;}
   const pid=profile.id;
+  show('creatorStudioLink',true);
   const [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes]=await Promise.all([
     db.from('series').select('id,title,status,category,created_at').eq('producer_id',pid).order('created_at',{ascending:false}),
     db.rpc('producer_series_view_stats'),
