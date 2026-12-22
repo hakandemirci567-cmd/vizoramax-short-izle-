@@ -267,3 +267,33 @@ Kullanıcının yetkisiyle güvenli çalışma dalına bağımsız `partner-port
 - `supabase/migrations/20261222083000_partner_dashboard_view_stats.sql`
 
 Her iki dosya `jarvis/platform-integration-audit` dalında. Ana dal ve canlı site değiştirilmedi.
+
+
+## 13. Ortak hesabı oluşturma, e-posta doğrulama ve başvuru — 22.12.2026
+
+Kullanıcının devam talebi kapsamında ortak portalına kendi kendine hesap oluşturma ve stüdyo başvurusu akışı eklendi.
+
+### Akış
+- Mevcut ortak girişi korunur; yeni kullanıcı “Ortak hesabı oluştur” ile e-posta/şifre kaydı başlatabilir.
+- Supabase Auth `signUp` kullanılır; e-posta doğrulama bağlantısı gönderilir. İstemci tarafında yalnızca publishable key kullanılır.
+- E-posta doğrulamasından sonra kullanıcı giriş yapar ve stüdyo/marka adı, yasal ad, telefon, web sitesi ve kısa tanıtım ile başvuru gönderir.
+- Başvuru `pending` durumunda kaydedilir. Ortak profili otomatik etkinleştirilmez; yönetici incelemesi ve ayrı ortak profili oluşturma/etkinleştirme adımı gerekir.
+- Başvuru sahibi yalnızca kendi başvurusunu okuyabilir. Kendi hesabı adına başvuru dışında durum veya inceleme alanlarını değiştiremez.
+- Yönetici inceleme erişimi `app_private.is_admin()` ve MFA AAL2 koşuluyla sınırlandırılır.
+
+### Veritabanı ve doğrulama
+- `public.partner_applications` tablosu canlı Supabase projesine eklendi.
+- RLS etkin; üç politika doğrulandı: başvuru sahibinin kendi kaydını okuması, kendi kullanıcı kimliğiyle yalnızca bekleyen başvuru oluşturması ve MFA AAL2 yöneticisinin inceleme yetkisi.
+- `authenticated` için SELECT, INSERT ve UPDATE yetkileri verildi; UPDATE yalnızca yönetici RLS politikasından geçebilir. DELETE yetkisi verilmedi.
+- Canlı tabloda şu an 0 başvuru var; gerçek e-posta adresiyle kayıt/doğrulama testi henüz yapılmadı.
+- Portalın JavaScript modülü sözdizimi kontrol edildi; eksik DOM kimliği veya yinelenen HTML kimliği bulunmadı.
+
+### Kalan canlı doğrulama
+Supabase Auth e-posta doğrulama ayarının açık olduğu ve kullanılan site kök adresinin Auth Redirect URL allowlist'inde bulunduğu Dashboard üzerinden ayrıca doğrulanmalıdır. Gerçek e-posta hesabı olmadan e-posta teslimi ve dönüş bağlantısı uçtan uca test edilmiş sayılmaz. Başvuru onayı için yönetici inceleme ekranı da sonraki adımdır.
+
+### Dosyalar
+- `partner-portal.html`
+- `supabase/migrations/20261222041609_partner_applications_signup.sql`
+- `supabase/migrations/20261222041647_partner_applications_admin_review_grant.sql`
+
+Bu dosyalar `jarvis/platform-integration-audit` dalındadır. `main` dalı ve canlı web sitesi dağıtımı değiştirilmemiştir.
