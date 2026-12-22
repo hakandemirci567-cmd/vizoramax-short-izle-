@@ -27,7 +27,7 @@ function reply(req: Request, body: unknown, status = 200): Response {
 function base64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 }
 
 function encodeJson(value: unknown): string {
@@ -43,9 +43,9 @@ async function createMuxPlaybackToken(playbackId: string, durationSeconds: numbe
   // then decode the PKCS#8 DER payload inside the PEM envelope.
   const pem = atob(encodedPrivateKey.trim());
   const pemBody = pem
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\\s+/g, "");
+    .replace("-----BEGIN PRIVATE KEY-----", "")
+    .replace("-----END PRIVATE KEY-----", "")
+    .replaceAll(" ", "").replaceAll("\n", "").replaceAll("\r", "").replaceAll("\t", "");
   if (!pemBody) throw new Error("Mux private key format is invalid");
 
   const derString = atob(pemBody);
