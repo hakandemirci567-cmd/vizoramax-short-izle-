@@ -1,5 +1,21 @@
 (() => {
   const addPartnerEntry = () => {
+    if (!document.getElementById('vz-live-catalog-entry')) {
+      const catalog = document.createElement('a');
+      catalog.id = 'vz-live-catalog-entry';
+      catalog.href = './catalog.html';
+      catalog.textContent = 'Gerçek Katalog';
+      catalog.setAttribute('aria-label', 'Supabase üzerinden yayınlanmış dizileri görüntüle');
+      catalog.style.cssText = [
+        'position:fixed','right:14px','bottom:184px','z-index:9999',
+        'display:inline-flex','align-items:center','justify-content:center',
+        'min-height:42px','padding:0 16px','border:1px solid #b28a42',
+        'border-radius:999px','background:linear-gradient(120deg,#3a2350,#21142e)',
+        'color:#fff','font:800 13px system-ui,sans-serif',
+        'text-decoration:none','box-shadow:0 8px 24px #0008'
+      ].join(';');
+      document.body.appendChild(catalog);
+    }
     if (!document.getElementById('vz-account-entry')) {
       const account = document.createElement('a');
       account.id = 'vz-account-entry';
