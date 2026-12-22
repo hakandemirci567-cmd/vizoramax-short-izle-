@@ -103,6 +103,9 @@ jobs:
       - name: Validate live catalog module
         run: node --input-type=module --check < catalog-client.js
 
+      - name: Validate main app entry script
+        run: node --check partner-entry.js
+
       - name: Type-check Supabase Edge Functions
         run: |
           deno check supabase/functions/create-media-upload/index.ts
