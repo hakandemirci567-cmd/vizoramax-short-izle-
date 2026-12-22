@@ -86,8 +86,8 @@ jobs:
           seen = {}
           for path in sorted(Path("supabase/migrations").glob("*.sql")):
               version = path.name.split("_", 1)[0]
-              if not re.fullmatch(r"\\d{14}", version):
-                  raise SystemExit(f"Migration filename must start with a 14-digit version: {path.name}")
+              if not re.fullmatch(r"\d{8}(\d{6})?", version):
+                  raise SystemExit(f"Migration filename must start with a 8- or 14-digit version: {path.name}")
               if version in seen:
                   raise SystemExit(f"Duplicate migration version {version}: {seen[version]} and {path.name}")
               seen[version] = path.name
