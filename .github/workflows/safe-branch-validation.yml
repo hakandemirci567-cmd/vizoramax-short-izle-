@@ -6,6 +6,8 @@ on:
     paths:
       - "admin-partners.html"
       - "partner-portal.html"
+      - "catalog.html"
+      - "catalog-client.js"
       - "auth.html"
       - "auth.js"
       - "index.html"
@@ -95,6 +97,9 @@ jobs:
 
       - name: Validate real account authentication module
         run: node --input-type=module --check < auth.js
+
+      - name: Validate live catalog module
+        run: node --input-type=module --check < catalog-client.js
 
       - name: Type-check Supabase Edge Functions
         run: |
