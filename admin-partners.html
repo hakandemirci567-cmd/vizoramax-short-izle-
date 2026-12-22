@@ -54,7 +54,7 @@ let pendingFactor=null,pendingChallenge=null,busy=false;
 const msg=(id,text)=>{$(id).textContent=text||''};
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function date(v){return v?new Date(v).toLocaleString('tr-TR'):'—';}
-async function startSession(session){
+async function runSession(session){
   show('loginView',false);show('dashboard',false);show('mfaView',false);show('enrollView',false);
   if(!session){pendingEnrollment=null;show('loginView',true);return;}
   const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -92,6 +92,12 @@ async function startSession(session){
   const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:pendingFactor});
   if(challengeError){show('loginView',true);msg('loginError',challengeError.message);return;}
   pendingChallenge=challenge.id;show('mfaView',true);$('otp').focus();
+}
+let sessionFlow=Promise.resolve();
+function startSession(session){
+  const next=sessionFlow.then(()=>runSession(session));
+  sessionFlow=next.catch(()=>{});
+  return next;
 }
 async function loadApplications(){
   show('mfaView',false);show('loginView',false);show('dashboard',true);msg('adminNotice','');$('applications').innerHTML='<div class="panel muted">Başvurular yükleniyor…</div>';
