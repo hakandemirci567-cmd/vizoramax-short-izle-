@@ -41,7 +41,10 @@ async function createMuxPlaybackToken(playbackId: string, durationSeconds: numbe
 
   // Mux returns the PEM private key base64-encoded. Decode the outer base64,
   // then decode the PKCS#8 DER payload inside the PEM envelope.
-  const pem = atob(encodedPrivateKey.trim());
+  const privateKeyValue = encodedPrivateKey.trim();
+  const pem = privateKeyValue.startsWith("-----BEGIN PRIVATE KEY-----")
+    ? privateKeyValue
+    : atob(privateKeyValue);
   const pemBody = pem
     .replace("-----BEGIN PRIVATE KEY-----", "")
     .replace("-----END PRIVATE KEY-----", "")
