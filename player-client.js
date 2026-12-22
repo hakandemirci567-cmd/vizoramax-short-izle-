@@ -16,7 +16,7 @@ function clearVideoSource(){
 async function setVideoSource(url,autoplay){
  const video=$('video');
  if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}
- if(/\\.m3u8(?:$|\\?)/i.test(url)){
+ if(url.toLowerCase().includes('.m3u8')){
   const Hls=window.Hls;
   if(Hls&&Hls.isSupported()){
    hlsInstance=new Hls({enableWorker:true,backBufferLength:30,maxBufferLength:30});
