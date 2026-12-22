@@ -1,112 +1,98 @@
-// VizoraMax Short — short-lived signed playback URL
-// Deploy as Supabase Edge Function: get-playback-url
-// Required secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withSupabase } from "npm:@supabase/server";
 
-const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-  .split(";").map((item) => item.trim()).filter(Boolean);
-const originIsAllowed = (origin: string | null) =>
-  !origin || (allowedOrigins.length > 0 && allowedOrigins.includes(origin));
+const allowedOrigins = new Set([
+  "https://hakandemirci567-cmd.github.io",
+  "https://www.vizoramaxshortizle.com",
+  "http://localhost:5173",
+  "http://localhost:3000",
+]);
 
-const corsHeaders = (origin: string | null) => {
-  if (!origin || !originIsAllowed(origin)) return { "Vary": "Origin" };
+function cors(req: Request): HeadersInit {
+  const origin = req.headers.get("origin") ?? "";
   return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
-};
+}
 
-Deno.serve(async (req) => {
-  const origin = req.headers.get("origin");
-  const cors = corsHeaders(origin);
-  if (!originIsAllowed(origin)) {
-    return new Response(JSON.stringify({ error: "Origin is not allowed" }), {
-      status: 403,
-      headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
-  }
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: cors });
-  }
-  const respond = (body: Record<string, unknown>, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
-
-  if (req.method !== "POST") return respond({ error: "Method not allowed" }, 405);
-  const authorization = req.headers.get("authorization") ?? "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!token) return respond({ error: "Authentication required" }, 401);
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceKey) {
-    return respond({ error: "Playback service is not configured" }, 500);
-  }
-
-  const authClient = createClient(supabaseUrl, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
+function reply(req: Request, body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
-  const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) return respond({ error: "Invalid session" }, 401);
+}
 
-  let payload: { episode_id?: unknown };
+Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
+  if (req.headers.get("origin") && !allowedOrigins.has(req.headers.get("origin")!)) {
+    return reply(req, { error: "Origin not allowed" }, 403);
+  }
+  if (req.method !== "POST") return reply(req, { error: "Method not allowed" }, 405);
+
   try {
-    payload = await req.json();
-  } catch {
-    return respond({ error: "Invalid JSON body" }, 400);
-  }
-  if (typeof payload.episode_id !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.episode_id)) {
-    return respond({ error: "A valid episode_id is required" }, 400);
-  }
+    const { data: { user }, error: userError } = await ctx.supabase.auth.getUser();
+    if (userError || !user || !user.email_confirmed_at) {
+      return reply(req, { error: "Verified account required" }, 403);
+    }
 
-  const admin = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+    const body = await req.json();
+    const episodeId = typeof body?.episode_id === "string" ? body.episode_id : "";
+    if (!episodeId) return reply(req, { error: "Episode ID required" }, 400);
 
-  const { data: episode, error: episodeError } = await admin
-    .from("episodes")
-    .select("id, series_id, status, video_asset_path")
-    .eq("id", payload.episode_id)
-    .maybeSingle();
-  if (episodeError) return respond({ error: "Could not verify episode" }, 500);
-  if (!episode || episode.status !== "published" || !episode.video_asset_path) {
-    return respond({ error: "Episode is not available" }, 404);
+    const admin = ctx.supabaseAdmin;
+    const { data: episode, error: episodeError } = await admin
+      .from("episodes")
+      .select("id, series_id, video_object_path, status")
+      .eq("id", episodeId)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (episodeError) throw episodeError;
+    if (!episode?.video_object_path) return reply(req, { error: "Episode not found" }, 404);
+
+    const { data: series, error: seriesError } = await admin
+      .from("series")
+      .select("id, producer_id, status")
+      .eq("id", episode.series_id)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (seriesError) throw seriesError;
+    if (!series?.producer_id) return reply(req, { error: "Series not found" }, 404);
+
+    const expectedPrefix = `${series.producer_id}/${series.id}/${episode.id}/`;
+    if (!episode.video_object_path.startsWith(expectedPrefix) ||
+        episode.video_object_path.includes("..") ||
+        episode.video_object_path.startsWith("/")) {
+      return reply(req, { error: "Media path is invalid" }, 404);
+    }
+
+    const { data: verifiedUpload, error: uploadError } = await admin
+      .from("media_upload_requests")
+      .select("id")
+      .eq("object_path", episode.video_object_path)
+      .eq("media_kind", "video")
+      .eq("status", "completed")
+      .maybeSingle();
+
+    if (uploadError) throw uploadError;
+    if (!verifiedUpload) return reply(req, { error: "Media is not verified for playback" }, 404);
+
+    const { data: signed, error: signedError } = await admin.storage
+      .from("series-source")
+      .createSignedUrl(episode.video_object_path, 90);
+
+    if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Could not sign playback URL");
+
+    return reply(req, {
+      playback_url: signed.signedUrl,
+      expires_in: 90,
+      episode_id: episode.id,
+    });
+  } catch (error) {
+    console.error("get-playback-url failed", error instanceof Error ? error.message : "unknown");
+    return reply(req, { error: "Could not create playback URL" }, 500);
   }
-
-  const { data: series, error: seriesError } = await admin
-    .from("series")
-    .select("id, producer_id, status")
-    .eq("id", episode.series_id)
-    .maybeSingle();
-  if (seriesError) return respond({ error: "Could not verify series" }, 500);
-  if (!series || series.status !== "published" || !series.producer_id) {
-    return respond({ error: "Series is not available" }, 404);
-  }
-
-  const expectedPrefix = `${series.producer_id}/${series.id}/${episode.id}/`;
-  if (!episode.video_asset_path.startsWith(expectedPrefix) ||
-      episode.video_asset_path.includes("..") ||
-      episode.video_asset_path.startsWith("/")) {
-    return respond({ error: "Media path is invalid" }, 500);
-  }
-
-  const { data: signed, error: signError } = await admin.storage
-    .from("vizoramax-private-videos")
-    .createSignedUrl(episode.video_asset_path, 90);
-  if (signError || !signed?.signedUrl) {
-    return respond({ error: "Playback URL could not be created" }, 500);
-  }
-
-  return respond({
-    playback_url: signed.signedUrl,
-    expires_in: 90,
-    episode_id: episode.id,
-  });
-});
+}));
