@@ -1,0 +1,156 @@
+name: Safe branch validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "admin-partners.html"
+      - "partner-portal.html"
+      - "creator-studio.html"
+      - "creator-studio.js"
+      - "catalog.html"
+      - "catalog-client.js"
+      - "player.html"
+      - "player-client.js"
+      - "auth.html"
+      - "auth.js"
+      - "index.html"
+      - "partner-entry.js"
+      - ".github/workflows/safe-branch-validation.yml"
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+  push:
+    branches:
+      - "jarvis/platform-integration-audit"
+    paths:
+      - "admin-partners.html"
+      - "partner-portal.html"
+      - "catalog.html"
+      - "catalog-client.js"
+      - "player.html"
+      - "player-client.js"
+      - "auth.html"
+      - "auth.js"
+      - "index.html"
+      - "partner-entry.js"
+      - ".github/workflows/safe-branch-validation.yml"
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-admin:
+    name: Validate partner pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout proposed branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Extract module scripts and check JavaScript syntax
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.capture = attrs.get("type", "").lower() == "module"
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.capture:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      self.parts.append("".join(self.current))
+                      self.capture = False
+
+          for filename in ("admin-partners.html", "partner-portal.html"):
+              parser = Scripts()
+              parser.feed(Path(filename).read_text(encoding="utf-8"))
+              if len(parser.parts) != 1 or not parser.parts[0].strip():
+                  raise SystemExit(f"Expected exactly one non-empty module script in {filename}")
+              output = Path("/tmp") / (Path(filename).stem + ".mjs")
+              output.write_text(parser.parts[0], encoding="utf-8")
+              print(f"Extracted module script from {filename}.")
+          PY
+          node --check /tmp/admin-partners.mjs
+          node --check /tmp/partner-portal.mjs
+
+      - name: Validate creator studio module
+        run: node --input-type=module --check < creator-studio.js
+
+      - name: Validate real account authentication module
+        run: node --input-type=module --check < auth.js
+
+      - name: Validate live catalog module
+        run: node --input-type=module --check < catalog-client.js
+
+      - name: Validate secure player module
+        run: node --input-type=module --check < player-client.js
+
+      - name: Validate main app entry script
+        run: node --check partner-entry.js
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/create-media-upload/index.ts
+          deno check supabase/functions/complete-media-upload/index.ts
+          deno check supabase/functions/get-playback-url/index.ts
+          deno check supabase/functions/get-series-artwork-url/index.ts
+          deno check supabase/functions/get-public-series-artwork-urls/index.ts
+
+      - name: Validate migration filename versions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          seen = {}
+          legacy = []
+          for path in sorted(Path("supabase/migrations").glob("*.sql")):
+              version = path.name.split("_", 1)[0]
+              if re.fullmatch(r"\d{14}", version):
+                  if version in seen:
+                      raise SystemExit(f"Duplicate migration version {version}: {seen[version]} and {path.name}")
+                  seen[version] = path.name
+              elif version == "20261219":
+                  legacy.append(path.name)
+              else:
+                  raise SystemExit(f"Unsupported migration filename version: {path.name}")
+          print(f"Validated {len(seen)} timestamped migration filenames.")
+          if legacy:
+              print(f"::warning::Found {len(legacy)} legacy date-only migration files with shared version 20261219. Do not run db push until migration history is reconciled.")
+          PY
+
+      - name: Check changed partner and migration whitespace
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html creator-studio.html creator-studio.js catalog.html catalog-client.js player.html player-client.js auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml

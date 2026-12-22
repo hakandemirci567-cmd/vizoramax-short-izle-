@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>VizoraMax Short | Ortak Başvuru Yönetimi</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#15141b;--line:#302b38;--gold:#e9bb55;--purple:#8b5bd6;--muted:#aaa3b2;--red:#e36c72;--green:#72c69b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#21172d 0,#09090d 55%);color:#f5f1f7;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(20px,calc((100% - 1040px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--gold)}a{color:var(--gold);text-decoration:none}
+main{max-width:1040px;margin:34px auto;padding:0 18px}.panel,.application{background:linear-gradient(145deg,#191720,#111016);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 14px 40px #0005}
+.login{max-width:440px;margin:48px auto}.eyebrow{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:25px;margin:6px 0 8px}h2{font-size:18px;margin:0 0 14px}.muted,.sub{color:var(--muted)}label{display:block;color:#d9d2df;margin:13px 0 6px}
+input,textarea{width:100%;padding:13px;border:1px solid #42394b;border-radius:10px;background:#0d0c12;color:white;font:inherit}
+button{border:0;border-radius:10px;padding:11px 16px;font:700 14px system-ui;cursor:pointer}
+.primary{background:linear-gradient(100deg,var(--gold),#f6d88d);color:#21180a}.secondary{background:#292431;color:#eee;border:1px solid #51465d}.danger{background:#49242c;color:#ffdce0;border:1px solid #7c3945}
+button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#292238;color:#e8d9ff;margin-top:14px}.error{color:#ff9da3;margin-top:12px}.success{color:#91dfb7;margin-top:12px}.qrbox{display:grid;place-items:center;gap:12px;margin:18px 0;padding:18px;background:#0d0c12;border:1px solid var(--line);border-radius:12px}.qrbox img{width:210px;height:210px;max-width:100%;background:#fff;padding:8px;border-radius:8px}.secret{display:block;word-break:break-all;color:var(--gold);font-size:13px}
+.application{display:grid;grid-template-columns:1fr auto;gap:12px}.apphead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{border:1px solid #66513a;color:#f0cc83;border-radius:30px;padding:3px 10px;font-size:12px}.details{grid-column:1/-1;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.details strong{display:block;color:#f2edf6;font-size:13px}.note{white-space:pre-wrap;grid-column:1/-1;background:#0d0c12;padding:12px;border-radius:10px;color:#c7bdce}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.count{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:600px){header{padding:16px}main{margin:20px auto}.panel,.application{padding:16px}.application{grid-template-columns:1fr}.application>.actions{grid-column:1}.details{grid-column:1}}
+</style>
+</head>
+<body>
+<header><div class="brand">VIZORA<span>MAX</span> SHORT <small class="muted">/ YÖNETİM</small></div><a href="./partner-portal.html">Ortak paneline dön</a></header>
+<main>
+<section id="loginView" class="panel login">
+<div class="eyebrow">Güvenli yönetici alanı</div><h1>Başvuru Yönetimi</h1><p class="sub">Giriş yaptıktan sonra yönetici hesabınız için ikinci doğrulama istenir.</p>
+<form id="loginForm"><label for="email">Yönetici e-postası</label><input id="email" type="email" autocomplete="username" required><label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button class="primary" id="loginBtn">Giriş yap</button></div></form><div id="loginError" class="error"></div>
+</section>
+<section id="enrollView" class="panel login hidden">
+<div class="eyebrow">İlk güvenlik kurulumu</div><h1>Yönetici MFA kurulumu</h1>
+<p class="sub">Authenticator uygulamanızla QR kodu tarayın. Ardından uygulamanın ürettiği altı haneli kodla kurulumu doğrulayın.</p>
+<div class="qrbox"><img id="totpQr" alt="Yönetici MFA QR kodu"><div class="muted">QR kodunu tarayamıyorsanız bu anahtarı elle girin:</div><code id="totpSecret" class="secret"></code></div>
+<form id="enrollForm"><label for="enrollOtp">Authenticator kodu</label><input id="enrollOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required><div class="actions"><button class="primary" id="enrollBtn">MFA kurulumunu tamamla</button><button type="button" class="secondary" id="cancelEnroll">İptal / çıkış</button></div></form>
+<div id="enrollError" class="error"></div>
+</section>
+<section id="mfaView" class="panel login hidden">
+<div class="eyebrow">İkinci doğrulama</div><h1>Kimliğinizi doğrulayın</h1><p id="mfaText" class="sub">Authenticator uygulamanızdaki altı haneli kodu girin.</p>
+<form id="mfaForm"><label for="otp">Doğrulama kodu</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required><div class="actions"><button class="primary" id="mfaBtn">Doğrula</button><button type="button" class="secondary" id="cancelMfa">Çıkış</button></div></form><div id="mfaError" class="error"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel toolbar"><div><div class="eyebrow">İçerik ortakları</div><h1>Ortaklık Başvuruları</h1><div class="sub">Onay, ortak profilini etkin olarak oluşturur. Reddetme başvuru kaydını korur.</div></div><div class="actions"><button class="secondary" id="refreshBtn">Yenile</button><button class="secondary" id="logoutBtn">Güvenli çıkış</button></div></div>
+<div id="adminNotice" class="notice hidden"></div><div id="applications"><div class="panel muted">Başvurular yükleniyor…</div></div>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://yqctoazgjnlrnhlukfmj.supabase.co','sb_publishable_38rlD_t6VQtDDNJsHVH7DA_I42_gyOF');
+const $=id=>document.getElementById(id);
+const show=(id,on)=>$(id).classList.toggle('hidden',!on);
+let pendingFactor=null,pendingChallenge=null,pendingEnrollment=null,busy=false;
+const msg=(id,text)=>{$(id).textContent=text||''};
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeHttpUrl(value){try{const u=new URL(String(value));return u.protocol==='https:'||u.protocol==='http:'?u.href:'';}catch{return '';}}
+function date(v){return v?new Date(v).toLocaleString('tr-TR'):'—';}
+async function runSession(session){
+  show('loginView',false);show('dashboard',false);show('mfaView',false);show('enrollView',false);
+  if(!session){pendingEnrollment=null;show('loginView',true);return;}
+  const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error){show('loginView',true);msg('loginError',error.message);return;}
+  if(data.currentLevel==='aal2'){pendingEnrollment=null;await loadApplications();return;}
+  const {data:factors,error:factorError}=await db.auth.mfa.listFactors();
+  if(factorError){msg('loginError',factorError.message);show('loginView',true);return;}
+  const verified=(factors.totp||[]).find(f=>f.status==='verified');
+  if(!verified){
+    if(pendingEnrollment){
+      $('totpQr').src=pendingEnrollment.totp.qr_code;
+      $('totpSecret').textContent=pendingEnrollment.totp.secret;
+      show('enrollView',true);
+      return;
+    }
+    const unverified=(factors.totp||[]).find(f=>f.status==='unverified');
+    if(unverified){
+      const {error:removeError}=await db.auth.mfa.unenroll({factorId:unverified.id});
+      if(removeError){show('loginView',true);msg('loginError',removeError.message);return;}
+    }
+    const {data:enrollment,error:enrollError}=await db.auth.mfa.enroll({
+      factorType:'totp',
+      friendlyName:'VizoraMax Yönetici'
+    });
+    if(enrollError){show('loginView',true);msg('loginError',enrollError.message);return;}
+    pendingEnrollment=enrollment;
+    pendingFactor=enrollment.id;
+    $('totpQr').src=enrollment.totp.qr_code;
+    $('totpSecret').textContent=enrollment.totp.secret;
+    show('enrollView',true);
+    return;
+  }
+  pendingEnrollment=null;
+  pendingFactor=verified.id;
+  const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:pendingFactor});
+  if(challengeError){show('loginView',true);msg('loginError',challengeError.message);return;}
+  pendingChallenge=challenge.id;show('mfaView',true);$('otp').focus();
+}
+let sessionFlow=Promise.resolve();
+function startSession(session){
+  const next=sessionFlow.then(()=>runSession(session));
+  sessionFlow=next.catch(()=>{});
+  return next;
+}
+async function loadApplications(){
+  show('mfaView',false);show('loginView',false);show('dashboard',true);msg('adminNotice','');$('applications').innerHTML='<div class="panel muted">Başvurular yükleniyor…</div>';
+  const {data,error}=await db.from('partner_applications').select('id,user_id,studio_name,legal_name,contact_email,phone,website_url,application_note,application_status,created_at').in('application_status',['pending','under_review']).order('created_at',{ascending:true});
+  if(error){$('applications').innerHTML='';show('adminNotice',true);msg('adminNotice','Başvurular alınamadı. Yönetici rolü, MFA AAL2 ve RLS yetkisini kontrol edin. '+error.message);return;}
+  msg('adminNotice',data.length?'Bekleyen başvuru sayısı: '+data.length:'Şu anda bekleyen başvuru yok.');
+  if(!data.length){$('applications').innerHTML='<div class="panel muted">Yeni başvuru bulunmuyor.</div>';return;}
+  $('applications').innerHTML=data.map(a=>'<article class="application" data-id="'+escapeHtml(a.id)+'"><div><div class="apphead"><h2>'+escapeHtml(a.studio_name)+'</h2><span class="status">'+escapeHtml(a.application_status)+'</span></div><div class="muted">Başvuru: '+date(a.created_at)+'</div></div><div class="actions"><button class="primary approve" type="button">Onayla</button><button class="danger reject" type="button">Reddet</button></div><div class="details"><div><strong>E-posta</strong>'+escapeHtml(a.contact_email)+'</div><div><strong>Yasal ad</strong>'+escapeHtml(a.legal_name||'—')+'</div><div><strong>Telefon</strong>'+escapeHtml(a.phone||'—')+'</div><div><strong>Web sitesi</strong>'+(safeHttpUrl(a.website_url)?'<a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeHttpUrl(a.website_url))+'">'+escapeHtml(safeHttpUrl(a.website_url))+'</a>':'—')+'</div><div><strong>Kullanıcı kimliği</strong>'+escapeHtml(a.user_id)+'</div></div>'+(a.application_note?'<div class="note">'+escapeHtml(a.application_note)+'</div>':'')+'<label>Yönetici notu <input class="reviewNote" maxlength="1000" placeholder="İsteğe bağlı"></label></article>').join('');
+  $('applications').querySelectorAll('.approve').forEach(b=>b.addEventListener('click',()=>review(b,'approved')));
+  $('applications').querySelectorAll('.reject').forEach(b=>b.addEventListener('click',()=>review(b,'rejected')));
+}
+async function review(button,decision){
+  if(busy)return;const card=button.closest('.application'),id=card.dataset.id,note=card.querySelector('.reviewNote').value.trim();
+  const label=decision==='approved'?'onaylamak':'reddetmek';
+  if(!confirm('Bu başvuruyu '+label+' istediğinize emin misiniz?'))return;
+  busy=true;card.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const {data,error}=await db.rpc('admin_review_partner_application',{p_application_id:id,p_decision:decision,p_review_note:note||null});
+    if(error)throw error;
+    card.remove();msg('adminNotice',decision==='approved'?'Başvuru onaylandı; ortak profili etkin olarak oluşturuldu.':'Başvuru reddedildi; kayıt arşiv için korundu.');
+    show('adminNotice',true);
+    if(!$('applications').querySelector('.application'))$('applications').innerHTML='<div class="panel muted">İncelenecek başka başvuru yok.</div>';
+  }catch(e){msg('adminNotice','İşlem tamamlanamadı: '+e.message);show('adminNotice',true);card.querySelectorAll('button').forEach(b=>b.disabled=false);}
+  finally{busy=false;}
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('loginError','');$('loginBtn').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await startSession(data.session);}catch(x){msg('loginError',x.message);}finally{$('loginBtn').disabled=false;}});
+$('enrollForm').addEventListener('submit',async e=>{
+  e.preventDefault();msg('enrollError','');$('enrollBtn').disabled=true;
+  try{
+    const {data:challenge,error:challengeError}=await db.auth.mfa.challenge({factorId:pendingFactor});
+    if(challengeError)throw challengeError;
+    const {error}=await db.auth.mfa.verify({
+      factorId:pendingFactor,
+      challengeId:challenge.id,
+      code:$('enrollOtp').value.trim()
+    });
+    if(error)throw error;
+    pendingEnrollment=null;
+    const {data:{session}}=await db.auth.getSession();
+    await startSession(session);
+  }catch(x){msg('enrollError',x.message);}
+  finally{$('enrollBtn').disabled=false;}
+});
+$('cancelEnroll').addEventListener('click',async()=>{pendingEnrollment=null;await db.auth.signOut();show('enrollView',false);show('loginView',true);});
+$('mfaForm').addEventListener('submit',async e=>{e.preventDefault();msg('mfaError','');$('mfaBtn').disabled=true;try{const {error}=await db.auth.mfa.verify({factorId:pendingFactor,challengeId:pendingChallenge,code:$('otp').value.trim()});if(error)throw error;const {data:{session}}=await db.auth.getSession();await startSession(session);}catch(x){msg('mfaError',x.message);}finally{$('mfaBtn').disabled=false;}});
+$('cancelMfa').addEventListener('click',async()=>{await db.auth.signOut();show('mfaView',false);show('loginView',true);});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();});
+$('refreshBtn').addEventListener('click',loadApplications);
+db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>startSession(session),0);});
+const {data:{session}}=await db.auth.getSession();if(session)await startSession(session);
+</script>
+</body>
+</html>

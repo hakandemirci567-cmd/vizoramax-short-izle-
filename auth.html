@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>VizoraMax Short | Üyelik ve Giriş</title>
+<style>
+:root{color-scheme:dark;--bg:#08060d;--panel:#15101e;--line:#352842;--gold:#f5bd48;--purple:#8c48e8;--muted:#b8aec5;--green:#69d5a2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#32164c 0,transparent 50%),var(--bg);color:#fff;font:15px Inter,system-ui,Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.wrap{width:min(100%,460px)}.brand{text-align:center;color:var(--gold);font-weight:900;letter-spacing:.12em;margin:0 0 20px}.brand small{display:block;color:#c8b9d8;font-size:10px;letter-spacing:.25em;margin-top:5px}
+.panel{background:linear-gradient(145deg,#1b1425,#100d17);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0008}
+h1{font-size:26px;margin:0 0 8px}p{color:var(--muted);line-height:1.6;margin:0 0 20px}.tabs{display:flex;gap:8px;margin:18px 0}.tab,.btn{border-radius:11px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}.tab{flex:1;border:1px solid var(--line);background:#0e0b14;color:#c8b9d8}.tab[aria-selected=true]{background:#281a37;border-color:var(--purple);color:#fff}.field{display:block;width:100%;padding:14px;border:1px solid #49365b;border-radius:11px;background:#0c0912;color:#fff;margin:8px 0 14px;font:inherit}.field:focus{outline:2px solid #8c48e8;outline-offset:1px}label{font-size:13px;color:#ded5e8}
+.btn{border:0;background:linear-gradient(120deg,#ffe18c,#e6a72d);color:#211500;width:100%;min-height:48px}.btn.secondary{background:#241a31;color:#e9dafa;border:1px solid #5b3c78;margin-top:10px}.textbtn{background:none;border:0;color:#d4b5ff;padding:8px 0;cursor:pointer;font:inherit}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.message{padding:12px 14px;border-radius:11px;background:#171021;border-left:3px solid var(--purple);color:#e3d8ee;line-height:1.55;margin:14px 0;white-space:pre-wrap}.error{border-left-color:#e36c72;color:#ffd1d6}.success{border-left-color:var(--green);color:#d4ffeb}.hidden{display:none!important}.fine{font-size:12px;color:#91869d;margin-top:16px;text-align:center}.user{overflow-wrap:anywhere;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">VIZORAMAX SHORT<small>HER HİKÂYE BİR DÜNYADIR</small></div>
+  <section class="panel">
+    <div id="authForms">
+      <h1>Hesabına giriş yap</h1>
+      <p>Üyeliğini güvenli şekilde yönet, listene ve izleme geçmişine hesabınla eriş.</p>
+      <div class="tabs" role="tablist" aria-label="Hesap işlemleri">
+        <button class="tab" id="loginTab" type="button" role="tab" aria-selected="true">Giriş Yap</button>
+        <button class="tab" id="signupTab" type="button" role="tab" aria-selected="false">Kayıt Ol</button>
+      </div>
+      <form id="loginForm">
+        <label for="loginEmail">E-posta</label><input class="field" id="loginEmail" type="email" autocomplete="username" required>
+        <label for="loginPassword">Şifre</label><input class="field" id="loginPassword" type="password" autocomplete="current-password" minlength="8" required>
+        <button class="btn" id="loginButton" type="submit">Giriş Yap</button>
+        <div class="row"><span></span><button class="textbtn" id="forgotButton" type="button">Şifremi unuttum</button></div>
+      </form>
+      <form id="signupForm" class="hidden">
+        <label for="signupEmail">E-posta</label><input class="field" id="signupEmail" type="email" autocomplete="email" required>
+        <label for="signupPassword">Şifre (en az 8 karakter)</label><input class="field" id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="signupPasswordAgain">Şifreyi tekrar gir</label><input class="field" id="signupPasswordAgain" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" id="signupButton" type="submit">Hesap Oluştur</button>
+      </form>
+      <form id="forgotForm" class="hidden">
+        <label for="forgotEmail">Hesap e-posta adresin</label><input class="field" id="forgotEmail" type="email" autocomplete="email" required>
+        <button class="btn" id="sendResetButton" type="submit">Şifre Sıfırlama Bağlantısı Gönder</button>
+        <button class="textbtn" id="backLoginButton" type="button">Giriş ekranına dön</button>
+      </form>
+      <form id="resetForm" class="hidden">
+        <label for="newPassword">Yeni şifre (en az 8 karakter)</label><input class="field" id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="newPasswordAgain">Yeni şifreyi tekrar gir</label><input class="field" id="newPasswordAgain" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" id="savePasswordButton" type="submit">Yeni Şifreyi Kaydet</button>
+      </form>
+    </div>
+    <div id="signedIn" class="hidden">
+      <h1>Giriş başarılı</h1>
+      <p>Hesabın güvenli şekilde açıldı.</p>
+      <div class="message success">Oturum açıldı: <span id="userEmail" class="user"></span></div>
+      <a class="btn" href="./" style="display:grid;place-items:center;text-decoration:none">VizoraMax Short'a Dön</a>
+      <button class="btn secondary" id="logoutButton" type="button">Güvenli Çıkış Yap</button>
+    </div>
+    <div id="notice" class="message hidden" role="status" aria-live="polite"></div>
+    <div id="error" class="message error hidden" role="alert"></div>
+  </section>
+  <div class="fine">Güvenli oturum ve e-posta doğrulaması Supabase Auth tarafından yönetilir.</div>
+</main>
+<script type="module" src="./auth.js"></script>
+</body>
+</html>

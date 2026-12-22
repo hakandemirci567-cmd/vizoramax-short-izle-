@@ -40,3 +40,13 @@ Fonksiyonlar aktif yapımcı hesabını ve içerik sahipliğini doğrular. Doğr
 - Slug çakışmaları veritabanı unique kısıtıyla engellenir.
 - Bölüm numarası çakışmaları mevcut unique kısıtıyla engellenir.
 - Medya depolama ve lisans doğrulaması tamamlanmadan bu metadata akışı tek başına yayın için yeterli değildir.
+
+
+## İçerik Stüdyosu (çalışma dalı entegrasyonu)
+
+- Etkin ve e-posta doğrulaması tamamlanmış içerik üreticisi hesabı, ortak panelinden `creator-studio.html` sayfasına geçebilir.
+- Stüdyo, yalnızca oturum sahibine ait dizi/bölüm taslaklarını RLS ile okur; yeni dizi ve bölüm kayıtlarını güvenli `producer_create_series` ve `producer_create_episode` RPC'leri üzerinden oluşturur.
+- Afiş ve bölüm videosu yüklemesi, sunucu tarafında üretilen tek kullanımlık yükleme bileti ile yapılır. Büyük video dosyalarında TUS yükleme, 6 MB parçalar, tekrar deneme ve ilerleme göstergesi kullanılır. Afişler imzalı Storage yüklemesi kullanır.
+- Yükleme sonrası `complete-media-upload` doğrulaması çağrılır. Yalnızca doğrulaması tamamlanan video bölümü incelemeye gönderilebilir. İçerik üreticisi yayın yapamaz; yayın kararı yönetici tarafında kalır.
+- Bu arayüz Edge Function'ların dağıtılmış ve Storage bucket'larının hazır olduğunu varsaymaz. Servis yoksa açık hata verir; yüklenmiş gibi davranmaz.
+- Kod yalnızca `jarvis/platform-integration-audit` dalına eklenmiştir. Migration uygulanmadı, Edge Function dağıtılmadı, canlı site veya ana dal değiştirilmedi.

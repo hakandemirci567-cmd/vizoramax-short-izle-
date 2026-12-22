@@ -17,7 +17,7 @@ Authorization başlığında kullanıcının Supabase access token'ı bulunmalı
 - İstemci doğrudan service role anahtarını görmez.
 - Bölüm ve dizi yayın durumu sunucu tarafında doğrulanır.
 - Medya yolu, beklenen yapımcı/dizi/bölüm klasörleriyle eşleşmelidir.
-- URL 90 saniye sonra sona erer.
+- İmzalı video URL'si 600 saniye (10 dakika) sonra sona erer.
 - Özel bucket üzerinde anonim okuma açılmaz.
 - CORS için `ALLOWED_ORIGINS` secret'ına izin verilen web origin'leri noktalı virgülle ayrılarak girilmelidir. Native mobil isteklerde Origin olmayabilir.
 

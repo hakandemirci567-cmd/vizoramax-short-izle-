@@ -1,0 +1,16 @@
+# User-facing functions require a valid JWT at the gateway and again through @supabase/server.
+[functions.create-media-upload]
+verify_jwt = true
+
+[functions.complete-media-upload]
+verify_jwt = true
+
+[functions.get-playback-url]
+verify_jwt = true
+
+[functions.get-series-artwork-url]
+verify_jwt = true
+
+# Public catalogue artwork is limited to verified covers of published series.
+[functions.get-public-series-artwork-urls]
+verify_jwt = false
