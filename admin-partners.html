@@ -50,7 +50,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const db=createClient('https://yqctoazgjnlrnhlukfmj.supabase.co','sb_publishable_38rlD_t6VQtDDNJsHVH7DA_I42_gyOF');
 const $=id=>document.getElementById(id);
 const show=(id,on)=>$(id).classList.toggle('hidden',!on);
-let pendingFactor=null,pendingChallenge=null,busy=false;
+let pendingFactor=null,pendingChallenge=null,pendingEnrollment=null,busy=false;
 const msg=(id,text)=>{$(id).textContent=text||''};
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function date(v){return v?new Date(v).toLocaleString('tr-TR'):'—';}
