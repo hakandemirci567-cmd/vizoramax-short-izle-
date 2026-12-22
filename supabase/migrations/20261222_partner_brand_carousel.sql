@@ -1,6 +1,17 @@
 -- VizoraMax Short: verified partner-brand carousel
--- Apply only after reviewing the migration in Supabase.
--- Only confirmed partners with explicit brand-use permission may be publicly listed.
+-- Apply only after checking the target database and reviewing this migration.
+-- Public visibility requires both active status and confirmed brand-use permission.
+
+begin;
+
+-- Fail before changing anything if the admin authorization function is absent.
+do $$
+begin
+  if to_regprocedure('public.is_admin()') is null then
+    raise exception 'Required function public.is_admin() is missing; apply and verify the admin security migration first.';
+  end if;
+end;
+$$;
 
 create table if not exists public.brand_partners (
   id uuid primary key default gen_random_uuid(),
@@ -42,23 +53,23 @@ comment on table public.brand_partners is
 comment on column public.brand_partners.permission_confirmed is
   'Must be true only after written permission / active partnership rights are verified.';
 
--- Explicit table privileges complement (do not replace) row-level security.
 grant select on public.brand_partners to anon, authenticated;
 grant insert, update, delete on public.brand_partners to authenticated;
 
--- Keep updated_at accurate when an administrator edits a partner record.
 create or replace function public.set_brand_partners_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at = now();
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists brand_partners_set_updated_at on public.brand_partners;
 create trigger brand_partners_set_updated_at
 before update on public.brand_partners
 for each row execute function public.set_brand_partners_updated_at();
+
+commit;
