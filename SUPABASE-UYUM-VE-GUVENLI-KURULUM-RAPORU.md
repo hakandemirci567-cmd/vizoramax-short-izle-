@@ -236,3 +236,34 @@ Bu aşama **finansal defter ve firma bazlı okuma güvenliğinin temelidir; çal
 **Önemli güvenlik notu:** Security Advisor'da önceki altı üretici RPC'si için authenticated SECURITY DEFINER uyarısı devam ediyor. Yeni finansal tablolar bu uyarıları gidermiyor; uyarılar kapatılmış veya sistem tamamen güvenli ilan edilmiş değildir.
 
 **Canlı değişiklik sınırı:** Finans tabloları, politikalar ve trigger'lar eklendi. Mevcut kullanıcı, dizi, bölüm, sözleşme, abonelik veya ödeme kayıtları değiştirilmedi. Ana site ve `main` dalı korunuyor.
+
+
+## 12. Ortak paneli ve dizi izlenme görünümü — 22.12.2026
+
+Kullanıcının yetkisiyle güvenli çalışma dalına bağımsız `partner-portal.html` ortak paneli eklendi. Ana `index.html` değiştirilmedi.
+
+### Panel özellikleri
+- Supabase Auth e-posta/şifre girişi ve çıkış.
+- Oturum açan kullanıcının `producer_profiles.user_id` bağı üzerinden yalnızca kendi ortak profili.
+- Profil etkin değilse bekleme/inceleme durumu; etkinse panelin açılması.
+- Yalnızca kendi dizileri, durumları ve bölüm sayıları.
+- Dizi bazında oynatma başlangıcı, bu ay oynatma başlangıcı, tamamlanan oynatma ve reklam olayları sayıları.
+- Sözleşmeler, sözleşme paylaşım oranları ve bölge bilgileri.
+- Hakediş dönemleri, dağıtılabilir gelir, ortak payı, ödeme kayıtları ve kaynak bazlı gelir kalemleri.
+- Gerçek gelir kaydı yoksa tahmin üretmek yerine boş durum mesajı.
+
+### İzlenme gizliliği
+İlk denetimde güvenlik linter'ı SECURITY DEFINER görünümünü hata olarak işaretledi. Bu yaklaşım kaldırıldı. Yerine:
+- `app_private.get_producer_series_view_stats()` fonksiyonu eklendi; SECURITY DEFINER uygulaması API'ye açık olmayan `app_private` şemasında kalır ve `auth.uid()` ile oturum sahibinin profiline bağlı dizileri filtreler.
+- `public.producer_series_view_stats()` yalnızca SECURITY INVOKER sarmalayıcıdır ve toplulaştırılmış sayaçları döndürür.
+- Ham playback event satırları için ortaklara yeni SELECT politikası verilmedi; izleyici kimliği veya ham izleme kayıtları panelden açılmaz.
+- Güvenlik danışmanı yeniden çalıştırıldı: SECURITY DEFINER view hatası artık yok. Önceden bulunan altı üretici RPC uyarısı devam ediyor; yeni istatistik RPC'si için SECURITY DEFINER uyarısı eklenmedi.
+
+### Canlı doğrulama sınırı
+İstatistik fonksiyonu ve panel dosyası canlı şema ile uyumlu şekilde hazırlandı. Ancak mevcut veritabanında üretici profili, ortak dizisi ve playback event sayıları sıfır; bu nedenle gerçek bir ortak hesabıyla uçtan uca oturum testi ve gerçek izlenme sayısı doğrulaması henüz yapılamadı. Panelde gerçek kullanıcı oturumu ve veri olduğunda değerler görünür.
+
+### Dosyalar
+- `partner-portal.html`
+- `supabase/migrations/20261222083000_partner_dashboard_view_stats.sql`
+
+Her iki dosya `jarvis/platform-integration-audit` dalında. Ana dal ve canlı site değiştirilmedi.
