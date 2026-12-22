@@ -41,3 +41,24 @@ comment on table public.brand_partners is
   'Public carousel of partner brands; public visibility requires active status and confirmed brand-use permission.';
 comment on column public.brand_partners.permission_confirmed is
   'Must be true only after written permission / active partnership rights are verified.';
+
+-- Explicit table privileges complement (do not replace) row-level security.
+grant select on public.brand_partners to anon, authenticated;
+grant insert, update, delete on public.brand_partners to authenticated;
+
+-- Keep updated_at accurate when an administrator edits a partner record.
+create or replace function public.set_brand_partners_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+drop trigger if exists brand_partners_set_updated_at on public.brand_partners;
+create trigger brand_partners_set_updated_at
+before update on public.brand_partners
+for each row execute function public.set_brand_partners_updated_at();
