@@ -1,4 +1,4 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 
 const allowedOrigins = new Set([
   "https://hakandemirci567-cmd.github.io",
