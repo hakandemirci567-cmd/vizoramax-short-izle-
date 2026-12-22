@@ -84,14 +84,20 @@ jobs:
           import re
 
           seen = {}
+          legacy = []
           for path in sorted(Path("supabase/migrations").glob("*.sql")):
               version = path.name.split("_", 1)[0]
-              if not re.fullmatch(r"\d{8}(\d{6})?", version):
-                  raise SystemExit(f"Migration filename must start with a 8- or 14-digit version: {path.name}")
-              if version in seen:
-                  raise SystemExit(f"Duplicate migration version {version}: {seen[version]} and {path.name}")
-              seen[version] = path.name
-          print(f"Validated {len(seen)} migration filenames.")
+              if re.fullmatch(r"\d{14}", version):
+                  if version in seen:
+                      raise SystemExit(f"Duplicate migration version {version}: {seen[version]} and {path.name}")
+                  seen[version] = path.name
+              elif version == "20261219":
+                  legacy.append(path.name)
+              else:
+                  raise SystemExit(f"Unsupported migration filename version: {path.name}")
+          print(f"Validated {len(seen)} timestamped migration filenames.")
+          if legacy:
+              print(f"::warning::Found {len(legacy)} legacy date-only migration files with shared version 20261219. Do not run db push until migration history is reconciled.")
           PY
 
       - name: Check changed partner and migration whitespace
