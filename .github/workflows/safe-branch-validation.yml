@@ -130,4 +130,4 @@ jobs:
       - name: Check changed partner and migration whitespace
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html supabase/migrations .github/workflows/safe-branch-validation.yml
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml
