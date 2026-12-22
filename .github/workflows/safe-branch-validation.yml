@@ -8,6 +8,8 @@ on:
       - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
       - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
   push:
     branches:
       - "jarvis/platform-integration-audit"
@@ -16,6 +18,8 @@ on:
       - "partner-portal.html"
       - ".github/workflows/safe-branch-validation.yml"
       - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
 
 permissions:
   contents: read
@@ -34,6 +38,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
       - name: Extract module scripts and check JavaScript syntax
         shell: bash
@@ -75,6 +84,13 @@ jobs:
           PY
           node --check /tmp/admin-partners.mjs
           node --check /tmp/partner-portal.mjs
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/create-media-upload/index.ts
+          deno check supabase/functions/complete-media-upload/index.ts
+          deno check supabase/functions/get-playback-url/index.ts
+          deno check supabase/functions/get-series-artwork-url/index.ts
 
       - name: Validate migration filename versions
         shell: bash
