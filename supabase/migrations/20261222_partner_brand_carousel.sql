@@ -1,14 +1,17 @@
 -- VizoraMax Short: verified partner-brand carousel
--- Apply only after checking the target database and reviewing this migration.
--- Public visibility requires both active status and confirmed brand-use permission.
+-- Compatible with the live VizoraMax-izle authorization helper.
+-- Public visibility requires an active partnership and confirmed brand-use permission.
+-- Admin writes require both the database admin role and Supabase MFA AAL2.
 
 begin;
 
--- Fail before changing anything if the admin authorization function is absent.
 do $$
 begin
-  if to_regprocedure('public.is_admin()') is null then
-    raise exception 'Required function public.is_admin() is missing; apply and verify the admin security migration first.';
+  if to_regprocedure('app_private.is_admin()') is null then
+    raise exception 'Required function app_private.is_admin() is missing; no changes applied.';
+  end if;
+  if not has_schema_privilege('authenticated', 'app_private', 'USAGE') then
+    raise exception 'authenticated role lacks USAGE on app_private; review schema grants before applying.';
   end if;
 end;
 $$;
@@ -45,14 +48,21 @@ create policy brand_partners_admin_manage
   on public.brand_partners
   for all
   to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (
+    app_private.is_admin()
+    and (select auth.jwt() ->> 'aal') = 'aal2'
+  )
+  with check (
+    app_private.is_admin()
+    and (select auth.jwt() ->> 'aal') = 'aal2'
+  );
 
 comment on table public.brand_partners is
   'Public carousel of partner brands; public visibility requires active status and confirmed brand-use permission.';
 comment on column public.brand_partners.permission_confirmed is
   'Must be true only after written permission / active partnership rights are verified.';
 
+revoke all on public.brand_partners from anon, authenticated;
 grant select on public.brand_partners to anon, authenticated;
 grant insert, update, delete on public.brand_partners to authenticated;
 
@@ -66,6 +76,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function public.set_brand_partners_updated_at() from public, anon, authenticated;
 
 drop trigger if exists brand_partners_set_updated_at on public.brand_partners;
 create trigger brand_partners_set_updated_at
