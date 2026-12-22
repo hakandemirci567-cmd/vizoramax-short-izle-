@@ -20,6 +20,10 @@ on:
     paths:
       - "admin-partners.html"
       - "partner-portal.html"
+      - "auth.html"
+      - "auth.js"
+      - "index.html"
+      - "partner-entry.js"
       - ".github/workflows/safe-branch-validation.yml"
       - "supabase/migrations/**"
       - "supabase/functions/**"
