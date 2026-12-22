@@ -23,8 +23,8 @@ Dolayısıyla katalog bağlantısı başarılı olduğunda doğru şekilde boş 
 
 ## Henüz tamamlanmayan parçalar
 
-- Kapalı `series-artwork` bucket içindeki afişler için `get-series-artwork-url` Edge Function henüz dağıtılmadı. Bu nedenle bu sayfa afiş dosyalarını doğrudan açmaz.
-- Gerçek video oynatma ve imzalı HLS URL akışı bu katalog sayfasında henüz bağlanmadı. Bölümler listelenir, ancak sahte oynatıcı açılmaz.
+- Kapalı `series-artwork` bucket içindeki afişler için ayrı `get-public-series-artwork-urls` Edge Function kaynak kodu eklendi. İşlev yalnızca yayınlanmış dizileri, tamamlanmış yükleme kayıtlarını ve beklenen üretici/dizi/afiş yolunu doğruladıktan sonra 15 dakikalık imzalı URL üretir. Katalog istemcisi bu işlevi çağırır; işlev dağıtılmamışsa katalog harfli görsel yer tutucularıyla çalışmaya devam eder. İşlev henüz Supabase'e dağıtılmadı.
+- Gerçek video oynatma ve imzalı HLS URL akışı bu katalog sayfasında henüz bağlanmadı. Mevcut `get-playback-url` işlevi de henüz dağıtılmadı. Bölümler listelenir, ancak sahte oynatıcı açılmaz.
 - İçerik eklenmesi ve yayınlanması için üretici/yönetici iş akışı ve gerçek video dönüştürme hattı tamamlanmalıdır.
 
 ## Güvenli dağıtım
