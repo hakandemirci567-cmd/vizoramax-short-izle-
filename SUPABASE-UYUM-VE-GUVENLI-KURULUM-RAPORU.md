@@ -78,3 +78,30 @@ Kurulum kılavuzu SQL dosyalarını elle, sırayla çalıştırmayı tarif ediyo
 Bu rapor ve doğrulama betiği salt-okunur inceleme içindir. Supabase projesine bağlanıp herhangi bir SQL çalıştırıldığı iddia edilmemektedir. GitHub'da dosya bulunması migration'ın Supabase'e uygulandığı anlamına gelmez. `service_role` anahtarı tarayıcıya, mobil uygulamaya veya sohbet mesajına konulmamalıdır.
 
 **Karar:** Mevcut veritabanı için şu anda güvenli olan işlem inceleme ve fark tespitidir; migration uygulamak veya eski şemayı silip yeniden kurmak değildir.
+
+
+## 7. Ek kod güvenlik incelemesi (22.12.2026)
+
+Aşağıdaki notlar GitHub'daki SQL ve Edge Function kaynak kodlarının statik okunmasına dayanır. Canlı Supabase davranışı veya deploy edilmiş fonksiyonlar üzerinde test yapılmış değildir.
+
+### Olumlu kontroller
+- Upload ve playback Edge Function'ları kullanıcı Bearer token'ını `auth.getUser(token)` ile doğruluyor.
+- Service-role anahtarı yalnızca Edge Function ortam değişkeninden okunuyor; istemci koduna gömülmemiş.
+- Upload işlemi aktif içerik üreticisi hesabını ve serinin/bölümün sahipliğini kontrol ediyor.
+- Video ve kapak dosyaları ayrı private bucket'lara hedefleniyor; dosya yolları üretici/dizi/bölüm kimliklerine göre kapsamlandırılıyor.
+- Playback yalnızca yayımlanmış dizi ve bölüme kısa ömürlü (90 saniye) imzalı URL üretiyor.
+- İçerik üreticisi RPC fonksiyonlarında `PUBLIC` ve `anon` yürütme yetkileri kaldırılıp `authenticated` rolüne açıkça veriliyor.
+- Finansal trigger fonksiyonlarının doğrudan istemci yürütme izinleri kaldırılmış; payout bağlantısı, para birimi ve batch tutarı kontrolleri mevcut.
+
+### Açık geliştirme / test maddeleri
+
+1. **Rate limit ve kötüye kullanım koruması kaynak kodunda görünmüyor.** Upload bileti ve playback URL istekleri için kullanıcı/IP bazlı limit, eşzamanlı istek sınırı ve anormal kullanım alarmı eklenmeli. Gateway limitleri de ayrıca yapılandırılıp test edilmeli.
+2. **Medya doğrulaması yalnızca uzantı ve bildirilen MIME türüne dayalı.** Gerçek dosya içeriği sunucu tarafında probelanmalı; zararlı dosya taraması, süre/çözünürlük kontrolü ve standart HLS transcode hattı eklenmeli. Kullanıcıdan gelen süre metadata'sı tek başına güvenilir kabul edilmemeli.
+3. **Upload bileti oluşturulması ile tamamlanan upload arasında tamamlanma doğrulaması gerekir.** İmzalı yükleme URL'si verilmesi dosyanın gerçekten ve eksiksiz yüklendiğini kanıtlamaz. Bölüm incelemeye gönderilirken mevcut Storage nesnesinin varlığı kontrol ediliyor; buna ek olarak boyut, MIME ve medya oynatılabilirliği doğrulanmalı.
+4. **CORS tek başına erişim kontrolü değildir.** Kodda Origin başlığı olmayan istemcilere de izin veriliyor; bu native istemciler için makul olabilir. Güvenlik Bearer token ve sahiplik kontrollerine dayanmalı; bu kontroller korunmalı. Origin allowlist, rate limit veya kimlik doğrulamanın yerine geçmez.
+5. **VIP erişim kuralı ürün kararıyla netleştirilmeli.** Şu an playback fonksiyonu geçerli oturumu ve yayın durumunu kontrol ediyor; VIP üyelik durumunu sorgulamıyor. VIP yalnızca reklamsız üyelik olarak kalacaksa bu beklenen davranış olabilir. Bazı diziler/bölümler VIP'e özel olacaksa ayrıca entitlement kontrolü gerekir.
+6. **Başlangıç şeması tekrar çalıştırılabilir migration değildir.** `schema.sql` içinde politikalar doğrudan `create policy` ile kuruluyor; mevcut politikalarla tekrar çalıştırıldığında çakışma yaşanabilir. Bu dosya yalnızca temiz test veritabanında, tek seferlik başlangıç şeması olarak kullanılmalı.
+7. **Service-role istisnası operasyonel olarak sınırlandırılmalı.** Service-role RLS'yi aşar. İnteraktif yönetici işlemleri MFA/AAL2 kontrolünü atlayacak biçimde service-role kullanan istemci/endpoint üzerinden yürütülmemeli; yalnızca doğrulanmış sunucu işleri için kullanılmalı.
+
+### Kod incelemesi sonucu
+Şu aşamada mevcut kaynak kodda doğrudan ve güvenle uygulanabilecek bir düzeltme yerine, ortam yapılandırması ve test gerektiren açıklar öne çıkıyor. Rate limit sağlayıcısı, gerçek medya işleme hattı ve VIP erişim kararı belirlenmeden varsayımsal kod eklemek doğru değil. Bu nedenle ana uygulama ve Edge Function kaynakları değiştirilmedi.
