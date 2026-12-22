@@ -180,3 +180,27 @@ Kullanıcının onayladığı sıraya göre ilk üretici temeli canlı `Vizorama
 
 ### Henüz tamamlanmadı
 Üretici başvuru/onay arayüzü, güvenli RPC işlemleri, dosya yükleme, özel Storage bucket'ları, içerik inceleme/audit kayıtları ve gelir hesaplama defteri henüz kurulmadı. Eski RPC ve gelir migration'ları doğrudan uygulanmamalı; çünkü `public.is_admin()` gibi canlıda bulunmayan fonksiyon adlarına ve farklı kolonlara bağımlılar. Sonraki aşamada bunlar `app_private.is_admin()` ve canlı tablo adlarına göre tek tek uyarlanacak.
+
+
+## 10. Üretici portal RPC işlemleri — 22.12.2026
+
+Canlı şemaya uyarlanmış `20261222071000_producer_portal_rpcs_live.sql` migration'ı GitHub çalışma dalına kaydedildi ve Supabase'te `20261222040352` sürümüyle başarıyla uygulandı.
+
+### Eklenen işlemler
+- `producer_create_series`: yalnızca aktif üretici kendi taslak dizisini açabilir.
+- `producer_update_series_draft`: yalnızca kendi taslak dizisini güncelleyebilir.
+- `producer_create_episode`: yalnızca kendi taslak dizisine taslak bölüm ekleyebilir.
+- `producer_update_episode_draft`: yalnızca kendi taslak bölümünü güncelleyebilir.
+- `producer_submit_series_for_review`: en az bir video nesne yolu yüklenmiş taslak bölümü olan diziyi incelemeye gönderir.
+- `producer_submit_episode_for_review`: video nesne yolu bulunan bölümü incelemeye gönderir.
+
+Tüm fonksiyonlarda oturum doğrulaması, üretici sahipliği ve aktif hesap kontrolü bulunur. Fonksiyonlar `SECURITY DEFINER` ve boş `search_path` ile tanımlıdır. Anon/public EXECUTE yetkileri kaldırılmış; authenticated rolüne amaçlanan RPC erişimi verilmiştir. Fonksiyonlar doğrudan yayınlama yapmaz; yayın kararı admin tarafındadır.
+
+### Canlı doğrulama ve sınırlama
+- Altı fonksiyonun tamamı canlı veritabanında bulundu ve `SECURITY DEFINER` / boş search_path özellikleri doğrulandı.
+- RLS politikaları yeni üretici ve sözleşme tablolarında etkin.
+- Üretici, sözleşme, dizi ve bölüm kayıt sayıları denetim anında 0; test için sahte kullanıcı/içerik oluşturulmadı.
+- Supabase Security Advisor, authenticated kullanıcıların bu altı SECURITY DEFINER RPC'yi çağırabilmesi nedeniyle altı uyarı üretti. Bu RPC'ler üretici portalının amaçlanan API yüzeyi olmakla birlikte uyarılar sıfırlandı diye sunulmamalı. Sonraki güvenlik aşamasında mümkünse özel şemaya taşıma veya dar kapsamlı güvenli RPC katmanı ve gerçek kullanıcı/rol testleriyle bu tasarım tekrar değerlendirilecek.
+- Video Storage henüz kurulmadı. Bu nedenle gerçek video yükleme, signed URL üretimi ve üretici portalının uçtan uca testi henüz mümkün değil. İncelemeye gönderme fonksiyonları video object path gerektirir.
+
+**Canlı değişiklik sınırı:** Bu aşamada yalnızca yeni RPC fonksiyonları eklendi. Mevcut kullanıcı, dizi, bölüm, ödeme ve abonelik kayıtlarına veri yazılmadı. Ana site ve `main` dalı değiştirilmedi.
