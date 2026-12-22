@@ -125,12 +125,17 @@ function openSeries(id) {
   $('dialogMeta').textContent = categoryLabel(item.category) + ' · ' + episodes.length + ' bölüm';
   $('dialogSynopsis').textContent = item.synopsis || 'Bu dizi için henüz tanıtım metni eklenmemiş.';
   $('episodes').innerHTML = episodes.length ? episodes.map((episode) =>
-    '<div class="episode"><div><strong>BÖLÜM ' +
+    '<button type="button" class="episode" data-episode="' + escapeHtml(episode.id) + '"><span><strong>BÖLÜM ' +
     String(episode.episode_number).padStart(2, '0') + '</strong><small>' +
     escapeHtml(episode.title) + (episode.duration_seconds ? ' · ' +
     Math.floor(episode.duration_seconds / 60) + ' dk' : '') +
-    '</small></div><span class="meta">Yayında</span></div>'
+    '</small></span><span class="watch-label">İZLE ›</span></button>'
   ).join('') : '<p class="meta">Bu dizi için henüz yayınlanmış bölüm yok.</p>';
+  $('episodes').querySelectorAll('[data-episode]').forEach((button) => {
+    button.addEventListener('click', () => {
+      location.href = './player.html?episode=' + encodeURIComponent(button.dataset.episode);
+    });
+  });
   $('modal').classList.add('open');
 }
 $('closeDialog').addEventListener('click', () => $('modal').classList.remove('open'));
