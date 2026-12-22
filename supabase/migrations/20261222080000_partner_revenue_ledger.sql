@@ -82,16 +82,19 @@ alter table public.producer_revenue_batches enable row level security;
 alter table public.producer_revenue_items enable row level security;
 alter table public.producer_payouts enable row level security;
 
+drop policy if exists producer_revenue_batches_read_owner_admin on public.producer_revenue_batches;
 create policy producer_revenue_batches_read_owner_admin on public.producer_revenue_batches
 for select to authenticated using (
   (app_private.is_admin() and (select auth.jwt()->>'aal')='aal2')
   or exists(select 1 from public.producer_profiles p where p.id=producer_revenue_batches.producer_id and p.user_id=(select auth.uid()))
 );
+drop policy if exists producer_revenue_items_read_owner_admin on public.producer_revenue_items;
 create policy producer_revenue_items_read_owner_admin on public.producer_revenue_items
 for select to authenticated using (
   (app_private.is_admin() and (select auth.jwt()->>'aal')='aal2')
   or exists(select 1 from public.producer_profiles p where p.id=producer_revenue_items.producer_id and p.user_id=(select auth.uid()))
 );
+drop policy if exists producer_payouts_read_owner_admin on public.producer_payouts;
 create policy producer_payouts_read_owner_admin on public.producer_payouts
 for select to authenticated using (
   (app_private.is_admin() and (select auth.jwt()->>'aal')='aal2')
@@ -120,6 +123,7 @@ begin
   if sp is distinct from new.producer_id then raise exception 'Revenue item series must belong to the same producer'; end if;
   return new;
 end; $$;
+drop trigger if exists validate_revenue_item_links on public.producer_revenue_items;
 create trigger validate_revenue_item_links before insert or update of batch_id,producer_id,agreement_id,series_id,currency,producer_share_percent,platform_share_percent,source_period_start,source_period_end
 on public.producer_revenue_items for each row execute function app_private.validate_revenue_item_links();
 
@@ -144,6 +148,7 @@ begin
   where b.id=bid and b.status in ('draft','reconciled');
   if tg_op='DELETE' then return old; else return new; end if;
 end; $$;
+drop trigger if exists refresh_revenue_batch_totals on public.producer_revenue_items;
 create trigger refresh_revenue_batch_totals after insert or update or delete on public.producer_revenue_items
 for each row execute function app_private.refresh_revenue_batch_totals();
 
@@ -159,6 +164,7 @@ begin
   if reserved+new.amount>earned then raise exception 'Reserved payouts cannot exceed approved producer earnings'; end if;
   return new;
 end; $$;
+drop trigger if exists validate_producer_payout on public.producer_payouts;
 create trigger validate_producer_payout before insert or update of batch_id,producer_id,amount,currency,payout_status
 on public.producer_payouts for each row execute function app_private.validate_producer_payout();
 
@@ -172,6 +178,7 @@ begin
   if old.status='paid' and new.status<>'paid' then raise exception 'Paid batch status is final'; end if;
   return new;
 end; $$;
+drop trigger if exists guard_revenue_batch_lock on public.producer_revenue_batches;
 create trigger guard_revenue_batch_lock before update on public.producer_revenue_batches for each row execute function app_private.guard_revenue_batch_lock();
 
 create or replace function app_private.guard_revenue_item_lock()
@@ -185,6 +192,7 @@ begin
   if st in ('approved','paid','void') then raise exception 'Items in approved batches are immutable'; end if;
   if tg_op='DELETE' then return old; else return new; end if;
 end; $$;
+drop trigger if exists guard_revenue_item_lock on public.producer_revenue_items;
 create trigger guard_revenue_item_lock before insert or update or delete on public.producer_revenue_items for each row execute function app_private.guard_revenue_item_lock();
 
 create or replace function app_private.guard_paid_payout_lock()
@@ -196,6 +204,7 @@ begin
     then raise exception 'Paid payout record is immutable'; end if;
   return new;
 end; $$;
+drop trigger if exists guard_paid_payout_lock on public.producer_payouts;
 create trigger guard_paid_payout_lock before update on public.producer_payouts for each row execute function app_private.guard_paid_payout_lock();
 
 revoke all on function app_private.validate_revenue_item_links() from public,anon,authenticated;
