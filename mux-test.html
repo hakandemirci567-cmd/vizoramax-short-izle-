@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>VizoraMax | Mux Oynatma Testi</title>
+<style>
+:root{color-scheme:dark;--bg:#08060d;--panel:#15101e;--line:#3b2b4c;--gold:#f5bd48;--purple:#8c48e8;--muted:#c5b9d1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#32164c,transparent 55%),var(--bg);color:#fff;font:15px system-ui,Arial,sans-serif;padding:22px}
+main{width:min(100%,520px);margin:0 auto}.brand{text-align:center;color:var(--gold);font-weight:900;letter-spacing:.12em;margin:10px 0 22px}.panel{background:linear-gradient(145deg,#1b1425,#100d17);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 48px #0008}
+h1{font-size:23px;margin:0 0 8px}p{color:var(--muted);line-height:1.55}.status{padding:12px;border-radius:10px;background:#0c0912;border-left:3px solid var(--purple);margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{border-color:#e36c72;color:#ffd1d6}.status.ok{border-color:#69d5a2;color:#d4ffeb}
+button,a.button{display:block;width:100%;border:0;border-radius:11px;padding:14px;margin-top:12px;background:linear-gradient(120deg,#ffe18c,#e6a72d);color:#211500;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+button.secondary{background:#241a31;color:#e9dafa;border:1px solid #5b3c78}
+video{display:block;width:100%;max-height:72vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px;margin-top:16px}
+small{display:block;color:#93879e;margin-top:14px;line-height:1.5}
+.hidden{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand">VIZORAMAX SHORT</div>
+  <section class="panel">
+    <h1>Mux dikey video testi</h1>
+    <p>Bu geçici sayfa, hesabındaki mevcut Supabase oturumunu kullanarak test bölümünün imzalı oynatma adresini ister. Şifren veya oturum anahtarın ekrana yazdırılmaz ve hiçbir yere gönderilmez.</p>
+    <div id="status" class="status">Oturum kontrol ediliyor…</div>
+    <a id="login" class="button hidden" href="./auth.html">Supabase hesabımla giriş yap</a>
+    <button id="test" class="hidden" type="button">37 saniyelik test videosunu oynat</button>
+    <video id="video" class="hidden" controls playsinline webkit-playsinline preload="metadata"></video>
+    <button id="retry" class="secondary hidden" type="button">Yeniden dene</button>
+    <small>Bu sayfa yalnızca teknik test içindir. Test tamamlanınca geçici test kaydı ve sayfa kaldırılacaktır.</small>
+  </section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+
+const SUPABASE_URL = 'https://yqctoazgjnlrnhlukfmj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_38rlD_t6VQtDDNJsHVH7DA_I42_gyOF';
+const EPISODE_ID = '305e86b9-7641-4a72-8116-0005a0a8df7f';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+});
+const $ = (id) => document.getElementById(id);
+let hls = null;
+
+function message(text, kind='') {
+  $('status').textContent = text;
+  $('status').className = 'status' + (kind ? ' ' + kind : '');
+}
+function clearPlayer() {
+  if (hls) { hls.destroy(); hls = null; }
+  $('video').pause();
+  $('video').removeAttribute('src');
+  $('video').load();
+  $('video').classList.add('hidden');
+}
+async function checkSession() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) { message('Oturum kontrol edilemedi. Sayfayı yenileyip tekrar dene.', 'error'); return; }
+  if (!data.session?.user) {
+    message('Henüz giriş yapılmamış. Önce hesabınla giriş yapmalısın.');
+    $('login').classList.remove('hidden');
+    $('test').classList.add('hidden');
+    return;
+  }
+  if (!data.session.user.email_confirmed_at) {
+    message('E-posta doğrulaması tamamlanmış bir hesap gerekiyor.', 'error');
+    return;
+  }
+  $('login').classList.add('hidden');
+  $('test').classList.remove('hidden');
+  message('Hesap oturumu bulundu: ' + (data.session.user.email || 'doğrulanmış kullanıcı') + '\nTest için hazır.', 'ok');
+}
+async function runTest() {
+  $('test').disabled = true;
+  $('retry').classList.add('hidden');
+  clearPlayer();
+  message('Supabase üzerinden imzalı oynatma adresi isteniyor…');
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error('Oturum bulunamadı. Önce giriş yap.');
+    const { data, error } = await supabase.functions.invoke('get-playback-url', {
+      body: { episode_id: EPISODE_ID }
+    });
+    if (error) {
+      let detail = error.message || 'Fonksiyon çağrısı başarısız.';
+      if (error.context) {
+        try { const payload = await error.context.json(); if (payload?.error) detail = payload.error; } catch {}
+      }
+      throw new Error(detail);
+    }
+    if (!data?.playback_url || data.playback_provider !== 'mux') {
+      throw new Error(data?.error || 'Mux oynatma adresi alınamadı.');
+    }
+    const video = $('video');
+    video.classList.remove('hidden');
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = data.playback_url;
+    } else if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true });
+      hls.loadSource(data.playback_url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_event, info) => {
+        if (info.fatal) message('Video akışı açılamadı. HLS oynatma hatası oluştu.', 'error');
+      });
+    } else {
+      throw new Error('Bu tarayıcı HLS oynatmayı desteklemiyor.');
+    }
+    message('İmzalı Mux adresi başarıyla alındı. Video oynatıcı hazır. Oynat düğmesine bas.', 'ok');
+    $('retry').classList.remove('hidden');
+    try { await video.play(); } catch { /* Mobil tarayıcı kullanıcıdan oynat düğmesine basmasını isteyebilir. */ }
+  } catch (error) {
+    message('Test başarısız: ' + (error?.message || 'Bilinmeyen hata'), 'error');
+    $('retry').classList.remove('hidden');
+  } finally {
+    $('test').disabled = false;
+  }
+}
+$('test').addEventListener('click', runTest);
+$('retry').addEventListener('click', runTest);
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) checkSession();
+});
+await checkSession();
+</script>
+</body>
+</html>
