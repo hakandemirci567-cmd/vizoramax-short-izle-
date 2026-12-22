@@ -8,6 +8,8 @@ on:
       - "partner-portal.html"
       - "catalog.html"
       - "catalog-client.js"
+      - "player.html"
+      - "player-client.js"
       - "auth.html"
       - "auth.js"
       - "index.html"
@@ -24,6 +26,8 @@ on:
       - "partner-portal.html"
       - "catalog.html"
       - "catalog-client.js"
+      - "player.html"
+      - "player-client.js"
       - "auth.html"
       - "auth.js"
       - "index.html"
@@ -103,6 +107,9 @@ jobs:
       - name: Validate live catalog module
         run: node --input-type=module --check < catalog-client.js
 
+      - name: Validate secure player module
+        run: node --input-type=module --check < player-client.js
+
       - name: Validate main app entry script
         run: node --check partner-entry.js
 
@@ -141,4 +148,4 @@ jobs:
       - name: Check changed partner and migration whitespace
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html catalog.html catalog-client.js auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html catalog.html catalog-client.js player.html player-client.js auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml
