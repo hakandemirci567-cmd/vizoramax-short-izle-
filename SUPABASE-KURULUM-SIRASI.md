@@ -48,3 +48,13 @@ Mevcut migration dosyalarının adları aynı gün önekiyle başlıyor ve benze
 
 ## Canlıya geçiş kapısı
 Bu kurulum tek başına platformu canlıya hazır yapmaz. Önce test yapımcı hesabı, test izleyici hesabı, MFA, upload, playback, yayın onayı, yedekleme ve log testleri tamamlanır. Ödeme sağlayıcısı, VIP erişim/ülke fiyatlandırması, reklam olay doğrulaması, video transcode/HLS ve CDN henüz ayrı entegrasyon aşamalarıdır.
+
+## Migration geçmişi için önemli uyarı
+
+22.12.2026 tarihli canlı Supabase projesinin migration geçmişinde şu anda 12 adet kayıtlı sürüm bulunuyor: `20261222040018` ile `20261222042917` arasındaki ortaklık, üretici, MFA/RLS ve özel medya kurulumları. Depodaki bu 12 sürümün dosya adları canlı geçmişle eşleştirildi.
+
+Buna ek olarak:
+- `20261219_*.sql` biçiminde 11 eski dosya var. Hepsi aynı 8 haneli sürüm önekini kullanıyor ve canlı Supabase migration geçmişinde ayrı kayıtları bulunmuyor. Bazılarında tekrar çalıştırıldığında çakışabilecek `CREATE POLICY` ifadeleri var.
+- `20261222080000_partner_revenue_ledger.sql` ve `20261222083000_partner_dashboard_view_stats.sql` dosyaları canlı migration geçmişinde kayıtlı değil; buna rağmen ilgili tablolar ve istatistik fonksiyonu canlı veritabanında mevcut.
+
+**Bu nedenle migration geçmişi uzlaştırılmadan `supabase db push` veya otomatik migration dağıtımı yapılmamalıdır.** Eski dosyalar tarihsel kurulum kaynağı olarak korunuyor; temiz staging kurulumu için önce tekil sürümlü bir baseline ve canlı geçmişle uyumlu migration planı hazırlanmalıdır. Bu uyarı canlı veritabanında herhangi bir değişiklik yapıldığı anlamına gelmez.
