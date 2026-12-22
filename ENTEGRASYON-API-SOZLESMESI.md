@@ -158,4 +158,4 @@ Aşağıdaki maddeler tamamlanmadan bu doküman bir canlıya geçiş onayı değ
 - [ ] Yedekleme, geri dönüş, log/uyarı ve hata izleme hazır.
 - [ ] Mobil Android ve farklı ekran boyutlarında player testi geçti.
 
-**Sonuç:** Özel depolama bucket'ları ve upload ledger canlı Supabase projesinde hazırdır. Üç Edge Function kaynak dosyası yalnızca çalışma dalındadır; henüz deploy edilmedi. Gerçek hesaplarla staging upload, doğrulama, playback, TUS ve kötü amaçlı medya testleri tamamlanmadan canlı dağıtım yapılmamalıdır.
+**Sonuç:** Özel depolama bucket'ları ve upload ledger canlı Supabase projesinde hazırdır. Dört Edge Function kaynak dosyası yalnızca çalışma dalındadır; henüz deploy edilmedi. Gerçek hesaplarla staging upload, doğrulama, playback, TUS ve kötü amaçlı medya testleri tamamlanmadan canlı dağıtım yapılmamalıdır.
