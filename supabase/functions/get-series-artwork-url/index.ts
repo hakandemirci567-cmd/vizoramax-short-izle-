@@ -79,6 +79,8 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       .from("media_upload_requests")
       .select("id")
       .eq("object_path", series.poster_path)
+      .eq("producer_id", series.producer_id)
+      .eq("series_id", series.id)
       .eq("media_kind", "cover")
       .eq("status", "completed")
       .maybeSingle();
