@@ -86,6 +86,20 @@ Başarılı yanıtta `playback_url`, `expires_in` (mevcut kodda 90 saniye) ve `e
 
 **Ürün kararı:** VIP şu an reklamsız üyelik olarak tanımlandığı için oynatma yetkisi VIP'e bağlanmamalı; ancak reklam gösterimi üyelik durumuna göre atlanmalıdır. VIP'e özel içerik kararı ileride alınırsa ayrı sunucu tarafı entitlement kontrolü eklenmeden içerik erişimi açılmamalıdır.
 
+### 3.4 `get-series-artwork-url`
+
+**İstek:** POST, Bearer oturumu ve JSON gövdesi.
+
+```json
+{
+  "series_id": "SERIES_UUID"
+}
+```
+
+Yayımlanmış dizilerin kapakları veya içerik üreticisinin kendi taslak dizisinin kapağı için `series-artwork` özel bucket'ından 90 saniyelik imzalı URL döner. İstemci URL'yi kalıcı depolamamalı; süresi dolunca yeniden istemelidir.
+
+**Depolama ayrımı:** `series-source` ham video yüklemeleri, `series-artwork` özel kapak görselleri içindir. `series-streams` ileride transcoding sonrası HLS playlist/segmentleri için ayrılmıştır; henüz medya işleme servisi bağlı değildir.
+
 ## 4. İstemci akışlarının beklenen davranışı
 
 ### Oturum
