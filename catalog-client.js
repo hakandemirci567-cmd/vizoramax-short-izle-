@@ -75,7 +75,10 @@ function renderCatalog() {
     const count = (episodesBySeries[item.id] || []).length;
     const initial = escapeHtml(item.title.trim().slice(0, 1).toLocaleUpperCase('tr-TR'));
     return '<button class="series" data-series="' + escapeHtml(item.id) + '">' +
-      '<div class="poster" aria-hidden="true">' + initial + '</div>' +
+      '<div class="poster" aria-hidden="true">' +
+      (item.posterUrl
+        ? '<img src="' + escapeHtml(item.posterUrl) + '" alt="" loading="lazy" decoding="async">'
+        : initial) + '</div>' +
       '<div class="series-info"><div class="series-title">' + escapeHtml(item.title) +
       '</div><div class="meta">' + escapeHtml(categoryLabel(item.category)) +
       ' · ' + count + ' bölüm</div></div></button>';
@@ -84,6 +87,36 @@ function renderCatalog() {
     button.addEventListener('click', () => openSeries(button.dataset.series));
   });
 }
+async function loadArtworkUrls() {
+  const ids = series.map((item) => item.id);
+  const urlsBySeries = new Map();
+  for (let offset = 0; offset < ids.length; offset += 20) {
+    const batch = ids.slice(offset, offset + 20);
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'get-public-series-artwork-urls',
+        { body: { series_ids: batch } }
+      );
+      if (error) {
+        console.info('Published artwork endpoint is not available yet.');
+        return;
+      }
+      for (const poster of (data?.posters || [])) {
+        if (poster?.series_id && poster?.poster_url) {
+          urlsBySeries.set(poster.series_id, poster.poster_url);
+        }
+      }
+    } catch (_) {
+      // Keep the catalogue usable with its designed initials if artwork is unavailable.
+      return;
+    }
+  }
+  series = series.map((item) => ({
+    ...item,
+    posterUrl: urlsBySeries.get(item.id) || null
+  }));
+}
+
 function openSeries(id) {
   const item = series.find((entry) => entry.id === id);
   if (!item) return;
@@ -137,6 +170,7 @@ async function loadCatalog() {
         (episodesBySeries[episode.series_id] ||= []).push(episode);
       }
     }
+    await loadArtworkUrls();
     renderFilters();
     renderCatalog();
     $('status').textContent = series.length
