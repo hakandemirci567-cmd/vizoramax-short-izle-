@@ -121,7 +121,7 @@ async function loadDashboard(user){
     db.from('license_agreements').select('id,series_id,agreement_status,territories,rights_granted,exclusive,start_date,end_date,revenue_share_percent,platform_share_percent,currency,signed_at').eq('producer_id',pid).order('created_at',{ascending:false}),
     db.from('producer_revenue_batches').select('id,period_start,period_end,currency,status,eligible_revenue_amount,producer_amount,platform_amount,approved_at,paid_at').eq('producer_id',pid).in('status',['reconciled','approved','paid']).order('period_start',{ascending:false}),
     db.from('producer_payouts').select('id,batch_id,amount,currency,payout_status,created_at,paid_at,external_payment_reference').eq('producer_id',pid).order('created_at',{ascending:false}),
-    db.from('producer_revenue_items').select('id,series_id,source_type,gross_amount,eligible_revenue_amount,producer_amount,platform_amount,currency,source_period_start,source_period_end,producer_share_percent,platform_share_percent').eq('producer_id',pid).order('source_period_start',{ascending:false})
+    db.from('producer_revenue_items').select('id,batch_id,series_id,source_type,gross_amount,eligible_revenue_amount,producer_amount,platform_amount,currency,source_period_start,source_period_end,producer_share_percent,platform_share_percent').eq('producer_id',pid).order('source_period_start',{ascending:false})
   ]);
   for(const r of [seriesRes,statsRes,agreementsRes,batchesRes,payoutsRes,itemsRes])if(r.error)throw r.error;
   const series=seriesRes.data||[],stats=statsRes.data||[],agreements=agreementsRes.data||[],batches=batchesRes.data||[],payouts=payoutsRes.data||[],allItems=itemsRes.data||[];
