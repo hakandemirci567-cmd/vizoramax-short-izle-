@@ -7,6 +7,7 @@ These function sources are prepared on `jarvis/platform-integration-audit`. They
 - `create-media-upload`: requires a verified user and active producer account; creates a 2-hour signed upload ticket, enforces per-user upload quotas, and records the ticket in the server-only `media_upload_requests` table.
 - `complete-media-upload`: verifies ticket ownership/expiry, object existence, actual size, MIME metadata and initial file signature; then records the object path on the draft episode or series.
 - `get-playback-url`: requires a verified user, checks that the episode and series are published and that the upload ledger is complete, then returns a 90-second signed URL from the private `series-source` bucket.
+- `get-series-artwork-url`: returns a 90-second signed poster URL for a published series or its owning producer's draft series.
 - `get-series-artwork-url`: signs a private poster URL for a published series or the owning producer's draft series.
 
 ## Storage buckets
@@ -14,7 +15,7 @@ These function sources are prepared on `jarvis/platform-integration-audit`. They
 - `series-artwork`: private cover images, 10 MiB per object.
 - `series-streams`: private HLS output bucket reserved for the future transcoding pipeline. No transcoder writes to it yet.
 
-All buckets are private. There are no client-facing policies on `storage.objects`; upload and signed URL creation are performed by Edge Functions using the server SDK.
+All buckets are private. There are no client-facing policies on `storage.objects`; upload and signed URL creation are performed by Edge Functions using the server SDK. All four functions require a valid user JWT at the gateway and use `withSupabase({ auth: 'user' })` inside the handler.
 
 ## Authentication
 The functions use `npm:@supabase/server` and validate user sessions inside the handler. Gateway JWT verification remains enabled (`verify_jwt = true`) for every user-facing function; the publishable key is sent in `apikey` while the user's session JWT is sent in `Authorization`. The server SDK resolves the newer publishable/secret key model and provides an RLS-scoped user client plus a server-only admin client. Never add a secret key to the browser or repository.
