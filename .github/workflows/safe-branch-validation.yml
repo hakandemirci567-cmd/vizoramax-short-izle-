@@ -6,6 +6,8 @@ on:
     paths:
       - "admin-partners.html"
       - "partner-portal.html"
+      - "creator-studio.html"
+      - "creator-studio.js"
       - "catalog.html"
       - "catalog-client.js"
       - "player.html"
@@ -101,6 +103,9 @@ jobs:
           node --check /tmp/admin-partners.mjs
           node --check /tmp/partner-portal.mjs
 
+      - name: Validate creator studio module
+        run: node --input-type=module --check < creator-studio.js
+
       - name: Validate real account authentication module
         run: node --input-type=module --check < auth.js
 
@@ -148,4 +153,4 @@ jobs:
       - name: Check changed partner and migration whitespace
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html catalog.html catalog-client.js player.html player-client.js auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml
+        run: git diff --check "$BASE_SHA" "$GITHUB_SHA" -- admin-partners.html partner-portal.html creator-studio.html creator-studio.js catalog.html catalog-client.js player.html player-client.js auth.html auth.js index.html partner-entry.js supabase/migrations .github/workflows/safe-branch-validation.yml
