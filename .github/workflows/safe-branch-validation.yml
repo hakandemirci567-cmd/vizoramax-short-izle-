@@ -112,6 +112,7 @@ jobs:
           deno check supabase/functions/complete-media-upload/index.ts
           deno check supabase/functions/get-playback-url/index.ts
           deno check supabase/functions/get-series-artwork-url/index.ts
+          deno check supabase/functions/get-public-series-artwork-urls/index.ts
 
       - name: Validate migration filename versions
         shell: bash
