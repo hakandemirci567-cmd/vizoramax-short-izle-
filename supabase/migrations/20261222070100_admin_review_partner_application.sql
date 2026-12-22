@@ -20,7 +20,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if p_decision not in ('approved', 'rejected') then
+  if p_decision is null or p_decision not in ('approved', 'rejected') then
     raise exception 'Geçersiz karar.';
   end if;
 
