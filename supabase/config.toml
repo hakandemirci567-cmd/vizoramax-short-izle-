@@ -10,3 +10,7 @@ verify_jwt = true
 
 [functions.get-series-artwork-url]
 verify_jwt = true
+
+# Public catalogue artwork is limited to verified covers of published series.
+[functions.get-public-series-artwork-urls]
+verify_jwt = false
