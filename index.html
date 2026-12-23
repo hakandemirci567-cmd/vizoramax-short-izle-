@@ -134,7 +134,7 @@ cpanel:()=>{const a=S.apps[0],so='<button class="k" style="flex:0 0 auto;padding
 maker:()=>{const n=S.mk,l=all().filter(x=>x.by===n),p=PR[n]||{b:['',''],f:0},f=S.fol.includes(n),bio=S.bio[n]||p.b[li()]||p.b[1],vw=l.reduce((a,x)=>a+x.v,0);return`${hdr('')}<div style="text-align:center;padding:0 24px"><div style="display:flex;justify-content:center">${av(n,88)}</div><div style="margin-top:12px;font-size:22px;font-weight:700">${n}${p.ok?' <span style="color:var(--g)">✓</span>':''}</div>${p.ok?`<div class="m" style="font-size:12px">${t('official')}</div>`:''}<div style="display:flex;justify-content:center;gap:28px;margin:16px 0"><div><b style="font-size:18px;color:var(--g)">${l.length}</b><div class="m" style="font-size:11px">${t('nser')}</div></div><div><b style="font-size:18px;color:var(--g)">${fmt((p.f||0)+(f?1:0))}</b><div class="m" style="font-size:11px">${t('folw')}</div></div><div><b style="font-size:18px;color:#ff8da1">${fmt(vw)}</b><div class="m" style="font-size:11px">${t('live')}</div></div></div><p style="font-size:14px;line-height:21px;color:#d6cce8;margin:0 0 16px">${bio}</p>${f?`<button class="ol" style="width:auto;margin:0;padding:0 28px" data-a="follow:${encodeURIComponent(n)}">✓ ${t('foling')}</button>`:`<button class="gb" style="padding:0 32px" data-a="follow:${encodeURIComponent(n)}">${t('folb')}</button>`}</div><div class="pad" style="padding-top:12px">${l.map(card).join('')}</div>`},
 creator:()=>`${hdr(t('creator'))}<div style="display:flex;margin:0 20px;border-bottom:1px solid #ffffff22">${['p','a'].map(k=>`<button data-a="ctab:${k}" style="flex:1;background:none;border:0;border-bottom:2px solid ${S.cr===k?'var(--g)':'transparent'};padding:10px;font-weight:700;color:${S.cr===k?'var(--g)':'var(--m)'}">${t(k==='p'?'cp':'ca')}</button>`).join('')}</div><div class="pad" style="padding-top:14px">${S.cr==='p'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="cd"><div class="m" style="font-size:11px">${t('views')}</div><b style="font-size:20px;color:var(--g)">1,2 Mn</b></div><div class="cd"><div class="m" style="font-size:11px">${t('earn')}</div><b style="font-size:18px;color:var(--g)">₺[TUTAR]</b></div></div><button class="gb" style="width:100%;margin-top:14px;height:52px" data-a="toast:demo">${t('up')}</button><div style="margin-top:14px">${D.slice(0,3).map(card).join('')}</div><div class="cd m" style="margin-top:10px">%[PAY ORANI] · [PERİYOT]</div>`:`<input class="inp" placeholder="${t('name')}"><input class="inp" placeholder="${t('studio')}"><input class="inp" placeholder="${t('mail')}"><input class="inp" placeholder="${t('link')}"><label style="display:flex;gap:10px;margin:14px 0;font-size:13px;color:#d6cce8"><input type="checkbox" style="width:20px;height:20px;accent-color:#f5b83d">${t('agree')}</label><button class="gb" style="width:100%;height:52px" data-a="apply">${t('send')}</button><button class="rw" style="justify-content:center;border:0;color:var(--g);font-weight:700;margin-top:6px" data-a="cl">Onaylı üreticiyim, giriş yap</button>`}</div>`,
 acct:()=>`${hdr(t('priv'))}<div class="pad">${row('user','VIP','','go:vip')}${row('dl',t('dl'),'','sheet:dl')}${row('lock',t('cT'),'','sheet:consent')}<button class="rw" data-a="sheet:del" style="color:#ff6b81;font-weight:600"><span style="flex:1">${t('del')}</span></button><p class="m">${t('delD')}</p></div>`,
-player:()=>{const p=S.P,s=sr(p.id),sv=S.list.includes(s.id),b=(i,l,a,f)=>`<div><button class="ib" data-a="${a}" aria-label="${l}">${ic(i,24,f||'none')}</button>${l}</div>`;return`<div class="pl" data-a="pp" id="pl"><img class="bg kb" src="${bgOf(s)}" alt=""><div class="sd"></div><div class="wm">Vizoramax · ID ${S.uid}<br>${S.uid}</div>
+player:()=>{const p=S.P,s=sr(p.id),sv=S.list.includes(s.id),b=(i,l,a,f)=>`<div><button class="ib" data-a="${a}" aria-label="${l}">${ic(i,24,f||'none')}</button>${l}</div>`;return`<div class="pl" data-a="pp" id="pl"><img class="bg kb" src="${bgOf(s)}" alt=""><video id="vz-video" playsinline webkit-playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#000"></video><div class="sd" style="z-index:2"></div><div class="wm">Vizoramax · ID ${S.uid}<br>${S.uid}</div>
 <div style="position:absolute;left:8px;right:8px;top:10px;display:flex;align-items:center;gap:8px"><button class="ib f" data-a="back" aria-label="${t('exit')}">${ic('back',26)}</button><div><b>${s.t}</b><div class="m" style="font-size:11px" id="pe">${t('ep')} ${p.ep}/${s.n}</div></div></div>
 ${p.paused?`<div style="position:absolute;left:50%;top:44%;margin:-32px 0 0 -32px;width:64px;height:64px;border-radius:50%;background:#000a;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></div>`:''}
 <div class="rail">${b('heart',t('list'),'tg:'+s.id,sv?'#f5b83d':'')}${b('list',t('eps'),'sheet:eps')}${b('tr',t('sub'),'sheet:set')}${b('spd',S.speed+'x','sheet:set')}${b('share',t('share'),'share')}${b('flag',t('rep'),'sheet:rep')}</div>
@@ -153,7 +153,7 @@ case'rep':return h(`<div class="t">${t('rep')}</div>${['r1','r2','r3','r4'].map(
 case'auth':return h(`<div class="t">${t('login')}</div><input class="inp" id="em" type="email" placeholder="${t('mail')}"><input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="${t('pass')}"><button class="gb" style="width:100%;height:52px;margin-top:14px" data-a="login">${t('login').split(' /')[0]}</button><button class="ol" data-a="toast:demo">Google</button><button class="ol" data-a="toast:demo">Apple</button>`);
 case'del':return h(`<div class="t">${t('del')}</div><p class="m">${t('delD')}</p><button class="gb" style="width:100%;height:52px;margin-top:14px;background:#ff6b81;border-color:#ffc0cb" data-a="delete">${t('del')}</button><button class="ol" data-a="close">${t('cancel')}</button>`)}
 return''}
-function draw(){const main=['home','cats','list','prof'].includes(S.v),full=S.v==='player'||S.v==='ad';$('#v').className=full?'full':'';$('#v').innerHTML=V[S.v]();$('#nv').style.display=main?'flex':'none';$('#nv').innerHTML=[['home','home'],['cats','grid'],['list','heart'],['prof','user']].map(([k,i])=>`<button data-a="tab2:${k}" class="${S.v===k?'on':''}">${ic(i,26)}${t(k)}</button>`).join('');$('#ov').innerHTML=ov();if(S.v==='player')subUpd()}
+function draw(){const main=['home','cats','list','prof'].includes(S.v),full=S.v==='player'||S.v==='ad';$('#v').className=full?'full':'';$('#v').innerHTML=V[S.v]();$('#nv').style.display=main?'flex':'none';$('#nv').innerHTML=[['home','home'],['cats','grid'],['list','heart'],['prof','user']].map(([k,i])=>`<button data-a="tab2:${k}" class="${S.v===k?'on':''}">${ic(i,26)}${t(k)}</button>`).join('');$('#ov').innerHTML=ov();if(S.v==='player'){subUpd();if(typeof vzLoadPlayback==='function')vzLoadPlayback()}}
 function subUpd(){const e=$('#sb');if(!e)return;const k='s'+(Math.floor(S.P.p/25)%4+1);e.textContent=S.subOn?st(k):''}
 function toast(k){const e=$('#ts');e.textContent=t(k);e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
 function go(v){if(!['home','cats','list','prof'].includes(v))S.stack.push(S.v);else S.stack=[];S.v=v;draw()}
@@ -194,6 +194,33 @@ A.logout=async()=>{try{const x=await vzClient().auth.signOut();if(x.error)throw 
 A.signout=A.logout;
 const vzLocalToggle=A.tg;
 A.tg=async(id)=>{if(!vzAuthUser){vzLocalToggle(id);vzMessage('Favorileri hesabınıza kaydetmek için giriş yapın.');return}const exists=S.list.includes(id),sb=vzClient();if(exists){const x=await sb.from('favorites').delete().eq('user_id',vzAuthUser.id).eq('series_id',id);if(x.error){vzMessage(x.error.message);return}S.list=S.list.filter(v=>v!==id)}else{const x=await sb.from('favorites').insert({user_id:vzAuthUser.id,series_id:id});if(x.error){vzMessage(x.error.message);return}S.list=[...S.list,id]}draw()};
+
+let vzPlaybackEpisode=null,vzPlaybackRequest=0,vzLastHistoryWrite=0;
+async function vzLoadPlayback(){
+ const video=$('#vz-video');if(!video||!vzSupabase||!vzAuthUser)return;
+ const s=sr(S.P.id),ep=s&&Array.isArray(s.episodes)?s.episodes.find(x=>Number(x.episode_number)===Number(S.P.ep)):null;
+ if(!ep){video.removeAttribute('src');video.load();return}
+ if(vzPlaybackEpisode===ep.id&&video.src)return;
+ const request=++vzPlaybackRequest;
+ try{
+  const result=await vzSupabase.functions.invoke('get-playback-url',{body:{episode_id:ep.id}});
+  if(request!==vzPlaybackRequest||S.v!=='player')return;
+  if(result.error||!result.data||result.data.error)throw new Error((result.data&&result.data.error)||result.error?.message||'Bölüm bağlantısı alınamadı.');
+  if(!result.data.playback_url)throw new Error('Video adresi alınamadı.');
+  vzPlaybackEpisode=ep.id;video.src=result.data.playback_url;video.load();
+  video.onloadedmetadata=()=>{if(S.v==='player'&&!S.P.paused)video.play().catch(()=>vzMessage('Videoyu başlatmak için ekrana dokunun.'))};
+  video.ontimeupdate=()=>{
+   const duration=video.duration||Number(ep.duration_seconds)||0;
+   if(duration>0){S.P.p=Math.min(100,video.currentTime/duration*100);const bar=$('#pb');if(bar)bar.style.width=S.P.p+'%'}
+   if(vzAuthUser&&Date.now()-vzLastHistoryWrite>15000){vzLastHistoryWrite=Date.now();vzSupabase.from('watch_history').upsert({user_id:vzAuthUser.id,episode_id:ep.id,position_seconds:Math.floor(video.currentTime),updated_at:new Date().toISOString()}).then(x=>{if(x.error)console.warn('Watch history:',x.error.message)})}
+  };
+  video.onended=()=>{S.P.p=100;step(1)};
+  if(!S.P.paused)video.play().catch(()=>{});
+ }catch(e){console.error('Playback:',e);vzMessage(e.message||'Video oynatılamadı.')}
+}
+const vzOriginalPause=A.pp;
+A.pp=()=>{const video=$('#vz-video');S.P.paused=!S.P.paused;if(video){if(S.P.paused)video.pause();else video.play().catch(()=>vzMessage('Oynatma başlatılamadı.'))}draw()};
+
 vzStart();
 
 addEventListener('hashchange',rt);draw();chk();rt();
