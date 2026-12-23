@@ -172,9 +172,9 @@ document.addEventListener('change',e=>{if(e.target.id==='lg'&&e.target.files[0])
 let y0=null;const vv=$('#v');vv.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});vv.addEventListener('touchend',e=>{if(S.v!=='player'||y0===null)return;const d=e.changedTouches[0].clientY-y0;y0=null;if(d<-70)step(1);else if(d>70)step(-1)},{passive:true});
 let wl=0;vv.addEventListener('wheel',e=>{if(S.v!=='player'||Date.now()-wl<700)return;wl=Date.now();step(e.deltaY>0?1:-1)},{passive:true});
 document.addEventListener('keydown',e=>{if(S.v==='player'){if(e.key==='ArrowDown')step(1);if(e.key==='ArrowUp')step(-1);if(e.key===' ')A.pp()}});
-setInterval(()=>{if(S.v==='player'&&!S.P.paused&&!S.sh&&!S.sec){S.P.p+=S.speed*100/120;if(S.P.p>=100){S.P.p=100;step(1);return}const b=$('#pb');if(b)b.style.width=S.P.p+'%';subUpd()}},100);
+
 setInterval(()=>{if(S.v==='ad'&&S.ad.n>0){S.ad.n--;const k=$('#sk');if(k)k.textContent=S.ad.n>0?S.ad.n+' '+t('skipin'):t('skip')}},1000);
-setInterval(()=>{D.forEach(s=>s.v=Math.max(100,s.v+Math.round((Math.random()-.5)*40)));document.querySelectorAll('[data-lv]').forEach(e=>{const k=e.dataset.lv;e.textContent=fmt(k==='total'?tot():sr(k).v)})},3000);
+
 function chk(){const b=document.createElement('div');b.className='adsbox ad-banner pub_300x250';b.style.cssText='position:absolute;left:-99px;width:10px;height:10px';b.innerHTML='&nbsp;';document.body.appendChild(b);setTimeout(()=>{const h=b.offsetHeight===0||getComputedStyle(b).display==='none';b.remove();if(h&&!S.vip){if(S.sec!=='blk')S.strikes++;S.sec=S.strikes>=3?'ban':'blk'}else if(S.sec==='blk')S.sec=null;draw()},150)}
 function rt(){const h=location.hash;if(h==='#yonetici'||h==='#uretici'){S.men=h==='#yonetici'?'admin':'creator';S.v='login';S.stack=[];S.sh=null;draw()}}
 
@@ -248,7 +248,8 @@ A.resetpass=async()=>{
 
 A.signin=vzAuthenticate;A.login=vzAuthenticate;
 A.logout=async()=>{try{const x=await vzClient().auth.signOut();if(x.error)throw x.error;S.v='home';S.stack=[];draw()}catch(e){vzMessage(e.message||'Çıkış yapılamadı.')}};
-A.signout=A.logout;A.buy=()=>{vzMessage('VIP satın alma henüz etkinleştirilmedi. Ödeme altyapısı tamamlanmadan üyelik açılmaz.');go('vip')};
+A.signout=A.logout;
+A.spd=(x)=>{const video=$('#vz-video');if(video)S.P.resumeAt=video.currentTime;S.speed=Number(x)||1;S.sh=null;draw()};A.goep=(n)=>{S.P.ep=Number(n);S.P.p=0;S.P.resumeAt=0;vzPlaybackEpisode=null;S.sh=null;draw()};A.buy=()=>{vzMessage('VIP satın alma henüz etkinleştirilmedi. Ödeme altyapısı tamamlanmadan üyelik açılmaz.');go('vip')};
 const vzLocalToggle=A.tg;
 A.tg=async(id)=>{if(!vzAuthUser){S.men='member';S.v='login';S.stack=[];draw();vzMessage('Favorilerinizi kaydetmek için giriş yapın.');return}const exists=S.list.includes(id),sb=vzClient();if(exists){const x=await sb.from('favorites').delete().eq('user_id',vzAuthUser.id).eq('series_id',id);if(x.error){vzMessage(x.error.message);return}S.list=S.list.filter(v=>v!==id)}else{const x=await sb.from('favorites').insert({user_id:vzAuthUser.id,series_id:id});if(x.error){vzMessage(x.error.message);return}S.list=[...S.list,id]}draw()};
 
@@ -276,7 +277,7 @@ async function vzLoadPlayback(){
  }catch(e){console.error('Playback:',e);vzMessage(e.message||'Video oynatılamadı.')}
 }
 const vzOriginalPause=A.pp;
-A.pp=()=>{const video=$('#vz-video');S.P.paused=!S.P.paused;if(video){if(S.P.paused)video.pause();else video.play().catch(()=>vzMessage('Oynatma başlatılamadı.'))}draw()};
+A.pp=()=>{const video=$('#vz-video');S.P.paused=!S.P.paused;if(video){if(S.P.paused)video.pause();else video.play().catch(()=>vzMessage('Oynatma başlatılamadı.'))}let overlay=$('#vz-pause-overlay');if(S.P.paused&&!overlay){overlay=document.createElement('div');overlay.id='vz-pause-overlay';overlay.style.cssText='position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#000a;border:1px solid #ffffff55;display:flex;align-items:center;justify-content:center;z-index:8;color:#fff;font-size:25px';overlay.textContent='Ⅱ';$('#pl')?.appendChild(overlay)}else if(!S.P.paused&&overlay)overlay.remove()};
 
 D.splice(0,D.length);S.hist=[];S.list=[];S.brandPartners=[];S.P={id:null,ep:1,paused:true,p:0};vzStart();
 
