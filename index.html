@@ -248,9 +248,9 @@ A.resetpass=async()=>{
 
 A.signin=vzAuthenticate;A.login=vzAuthenticate;
 A.logout=async()=>{try{const x=await vzClient().auth.signOut();if(x.error)throw x.error;S.v='home';S.stack=[];draw()}catch(e){vzMessage(e.message||'Çıkış yapılamadı.')}};
-A.signout=A.logout;
+A.signout=A.logout;A.buy=()=>{vzMessage('VIP satın alma henüz etkinleştirilmedi. Ödeme altyapısı tamamlanmadan üyelik açılmaz.');go('vip')};
 const vzLocalToggle=A.tg;
-A.tg=async(id)=>{if(!vzAuthUser){vzLocalToggle(id);vzMessage('Favorileri hesabınıza kaydetmek için giriş yapın.');return}const exists=S.list.includes(id),sb=vzClient();if(exists){const x=await sb.from('favorites').delete().eq('user_id',vzAuthUser.id).eq('series_id',id);if(x.error){vzMessage(x.error.message);return}S.list=S.list.filter(v=>v!==id)}else{const x=await sb.from('favorites').insert({user_id:vzAuthUser.id,series_id:id});if(x.error){vzMessage(x.error.message);return}S.list=[...S.list,id]}draw()};
+A.tg=async(id)=>{if(!vzAuthUser){S.men='member';S.v='login';S.stack=[];draw();vzMessage('Favorilerinizi kaydetmek için giriş yapın.');return}const exists=S.list.includes(id),sb=vzClient();if(exists){const x=await sb.from('favorites').delete().eq('user_id',vzAuthUser.id).eq('series_id',id);if(x.error){vzMessage(x.error.message);return}S.list=S.list.filter(v=>v!==id)}else{const x=await sb.from('favorites').insert({user_id:vzAuthUser.id,series_id:id});if(x.error){vzMessage(x.error.message);return}S.list=[...S.list,id]}draw()};
 
 let vzPlaybackEpisode=null,vzPlaybackRequest=0,vzLastHistoryWrite=0;
 async function vzLoadPlayback(){
