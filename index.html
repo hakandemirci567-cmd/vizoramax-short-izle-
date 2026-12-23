@@ -152,8 +152,8 @@ function draw(){const main=['home','cats','list','prof'].includes(S.v),full=S.v=
 function subUpd(){const e=$('#sb');if(!e)return;const k='s'+(Math.floor(S.P.p/25)%4+1);e.textContent=S.subOn?st(k):''}
 function toast(k){const e=$('#ts');e.textContent=t(k);e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
 function go(v){if(!['home','cats','list','prof'].includes(v))S.stack.push(S.v);else S.stack=[];S.v=v;draw()}
-function play(id,ep){S.P={id,ep:+ep,paused:false,p:0};S.hist=[{id,ep:+ep},...S.hist.filter(h=>h.id!==id)];S.stack.push(S.v);S.v='player';S.sh=null;draw()}
-function step(d){const s=sr(S.P.id),n=S.P.ep+d;if(n<1||n>s.n)return;if(d>0&&!S.vip&&S.P.ep%3===0){S.ad={n:5,to:n};S.stack.push('player');S.v='ad';draw();return}S.P.ep=n;S.P.p=0;S.hist=[{id:s.id,ep:n},...S.hist.filter(h=>h.id!==s.id)];draw()}
+function play(id,ep){const saved=S.hist.find(h=>h.id===id&&Number(h.ep)===Number(ep));S.P={id,ep:+ep,paused:false,p:0,resumeAt:saved?.position||0};S.hist=[{id,ep:+ep,position:saved?.position||0},...S.hist.filter(h=>h.id!==id)];S.stack.push(S.v);S.v='player';S.sh=null;draw()}
+function step(d){const s=sr(S.P.id),n=S.P.ep+d;if(n<1||n>s.n)return;if(d>0&&!S.vip&&S.P.ep%3===0){S.ad={n:5,to:n};S.stack.push('player');S.v='ad';draw();return}S.P.ep=n;S.P.p=0;S.P.resumeAt=0;vzPlaybackEpisode=null;S.hist=[{id:s.id,ep:n,position:0},...S.hist.filter(h=>h.id!==s.id)];draw()}
 const A={go,back(){S.sh=null;S.v=S.stack.pop()||'home';if(S.v==='ad')S.v='home';draw()},open(id){S.sel=id;go('detail')},play,pp(){S.P.paused=!S.P.paused;draw()},sheet(n){S.sh=n;draw()},close(){S.sh=null;draw()},
 lang(l){S.lang=l;S.sl=l;draw()},sl(l){S.sl=l;draw()},subtog(){S.subOn=!S.subOn;draw()},sz(i){S.sz=+i;draw()},spd(x){S.speed=+x;draw()},tab2(k){go(k)},tab(k){S.tab=k;draw()},ctab(k){S.cr=k;draw()},plan(p){S.plan=p;draw()},
 find(){S.gen=null;S.q='';go('search')},cat(g){S.gen=g;S.q='';go('search')},tg(id){S.list=S.list.includes(id)?S.list.filter(x=>x!==id):[...S.list,id];draw()},buy(){S.vip=true;toast('vipOn');draw()},goep(n){S.P.ep=+n;S.P.p=0;S.sh=null;draw()},
@@ -274,7 +274,7 @@ async function vzUploadProducerFile(kind,seriesId,episodeId){const inputId=kind=
 A.uploadCover=async(seriesId)=>{try{await vzUploadProducerFile('cover',seriesId,null)}catch(e){vzMessage(e.message||'Afiş yüklenemedi.')}};
 A.uploadVideo=async(seriesId,episodeId)=>{try{await vzUploadProducerFile('video',seriesId,episodeId)}catch(e){vzMessage(e.message||'Video yüklenemedi.')}};
 A.submitReview=async(seriesId)=>{try{await vzProducerCall({action:'submit_review',series_id:seriesId});await vzLoadCreatorData();draw();vzMessage('Dizi yönetici incelemesine gönderildi.')}catch(e){vzMessage(e.message||'İncelemeye gönderilemedi.')}};
-A.spd=(x)=>{const video=$('#vz-video');if(video)S.P.resumeAt=video.currentTime;S.speed=Number(x)||1;S.sh=null;draw()};A.goep=(n)=>{S.P.ep=Number(n);S.P.p=0;S.P.resumeAt=0;vzPlaybackEpisode=null;S.sh=null;draw()};A.buy=()=>{vzMessage('VIP satın alma henüz etkinleştirilmedi. Ödeme altyapısı tamamlanmadan üyelik açılmaz.');go('vip')};
+A.spd=(x)=>{const video=$('#vz-video');if(video)S.P.resumeAt=video.currentTime;S.speed=Number(x)||1;if(video)video.playbackRate=S.speed;S.sh=null;draw()};A.goep=(n)=>{S.P.ep=Number(n);S.P.p=0;S.P.resumeAt=0;vzPlaybackEpisode=null;S.sh=null;draw()};A.buy=()=>{vzMessage('VIP satın alma henüz etkinleştirilmedi. Ödeme altyapısı tamamlanmadan üyelik açılmaz.');go('vip')};
 const vzLocalToggle=A.tg;
 A.tg=async(id)=>{if(!vzAuthUser){S.men='member';S.v='login';S.stack=[];draw();vzMessage('Favorilerinizi kaydetmek için giriş yapın.');return}const exists=S.list.includes(id),sb=vzClient();if(exists){const x=await sb.from('favorites').delete().eq('user_id',vzAuthUser.id).eq('series_id',id);if(x.error){vzMessage(x.error.message);return}S.list=S.list.filter(v=>v!==id)}else{const x=await sb.from('favorites').insert({user_id:vzAuthUser.id,series_id:id});if(x.error){vzMessage(x.error.message);return}S.list=[...S.list,id]}draw()};
 
@@ -290,11 +290,11 @@ async function vzLoadPlayback(){
   if(request!==vzPlaybackRequest||S.v!=='player')return;
   if(result.error||!result.data||result.data.error)throw new Error((result.data&&result.data.error)||result.error?.message||'Bölüm bağlantısı alınamadı.');
   if(!result.data.playback_url)throw new Error('Video adresi alınamadı.');
-  vzPlaybackEpisode=ep.id;if(typeof Hls!=='undefined'&&Hls.isSupported()){if(window.vzHls)window.vzHls.destroy();window.vzHls=new Hls({enableWorker:true});window.vzHls.loadSource(result.data.playback_url);window.vzHls.attachMedia(video)}else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=result.data.playback_url;video.load()}else throw new Error('Bu tarayıcı HLS video oynatmayı desteklemiyor.');
+  vzPlaybackEpisode=ep.id;const isHls=result.data.playback_provider==='mux'||/\.m3u8(?:\?|$)/i.test(result.data.playback_url);if(isHls&&typeof Hls!=='undefined'&&Hls.isSupported()){if(window.vzHls)window.vzHls.destroy();window.vzHls=new Hls({enableWorker:true});window.vzHls.loadSource(result.data.playback_url);window.vzHls.attachMedia(video)}else if(isHls&&video.canPlayType('application/vnd.apple.mpegurl')){video.src=result.data.playback_url;video.load()}else if(!isHls){if(window.vzHls){window.vzHls.destroy();window.vzHls=null}video.src=result.data.playback_url;video.load()}else throw new Error('Bu tarayıcı HLS video oynatmayı desteklemiyor.');
   video.onloadedmetadata=()=>{if(S.P.resumeAt>5&&S.P.resumeAt<(video.duration||Infinity)-5){video.currentTime=S.P.resumeAt;S.P.resumeAt=0}if(S.v==='player'&&!S.P.paused)video.play().catch(()=>vzMessage('Videoyu başlatmak için ekrana dokunun.'))};
   video.ontimeupdate=()=>{
    const duration=video.duration||Number(ep.duration_seconds)||0;
-   if(duration>0){S.P.p=Math.min(100,video.currentTime/duration*100);const bar=$('#pb');if(bar)bar.style.width=S.P.p+'%'}
+   if(duration>0){S.P.p=Math.min(100,video.currentTime/duration*100);S.P.resumeAt=video.currentTime;const bar=$('#pb');if(bar)bar.style.width=S.P.p+'%'}
    if(vzAuthUser&&Date.now()-vzLastHistoryWrite>15000){vzLastHistoryWrite=Date.now();vzSupabase.from('watch_history').upsert({user_id:vzAuthUser.id,episode_id:ep.id,position_seconds:Math.floor(video.currentTime),updated_at:new Date().toISOString()}).then(x=>{if(x.error)console.warn('Watch history:',x.error.message)})}
   };
   video.onended=()=>{S.P.p=100;step(1)};
