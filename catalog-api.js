@@ -52,3 +52,17 @@ export function publicPosterUrl(path) {
   // Signed image delivery will be provided by a server-side media endpoint.
   return null;
 }
+
+
+// Load the public catalogue and its published episode metadata for the existing UI.
+export async function getPublishedCatalog() {
+  const series = await getPublishedSeries();
+  return Promise.all(series.map(async row => {
+    const episodes = await getPublishedEpisodes(row.id);
+    return {
+      ...row,
+      poster_url: publicPosterUrl(row.poster_path),
+      episodes,
+    };
+  }));
+}
