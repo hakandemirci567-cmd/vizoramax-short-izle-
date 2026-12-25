@@ -1,5 +1,7 @@
 import { supabase } from './supabase-client.js';
 
+const APP_AUTH_REDIRECT_URL = 'https://hakandemirci567-cmd.github.io/vizoramax-short-izle-/';
+
 function normalizeEmail(email) {
   return String(email ?? '').trim().toLowerCase();
 }
@@ -15,7 +17,7 @@ export async function signUpWithEmail({ email, password, displayName = '' }) {
   if (!cleanEmail || !cleanEmail.includes('@')) throw new Error('Geçerli bir e-posta adresi girin.');
   requirePassword(password);
 
-  const redirectTo = new URL('./', window.location.href).toString();
+  const redirectTo = APP_AUTH_REDIRECT_URL;
   const { data, error } = await supabase.auth.signUp({
     email: cleanEmail,
     password,
