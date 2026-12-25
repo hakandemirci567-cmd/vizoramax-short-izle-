@@ -133,13 +133,51 @@ export async function getWatchHistory(limit = 30) {
   const safeLimit = Math.max(1, Math.min(100, Number(limit) || 30));
   const { data, error } = await supabase
     .from('watch_history')
-    .select('episode_id,position_seconds,updated_at')
+    .select('episode_id,position_seconds,updated_at,episodes!inner(series_id,episode_number)')
     .eq('user_id', user.id)
     .order('updated_at', { ascending: false })
     .limit(safeLimit);
 
   if (error) throw error;
+  return (data ?? []).map(row => ({
+    episodeId: row.episode_id,
+    seriesId: row.episodes?.series_id,
+    episodeNumber: row.episodes?.episode_number,
+    positionSeconds: row.position_seconds,
+    updatedAt: row.updated_at,
+  })).filter(row => row.seriesId && row.episodeNumber);
+}
+
+export async function getFavorites() {
+  const user = await getVerifiedUser();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from('favorites')
+    .select('series_id,created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
   return data ?? [];
+}
+
+export async function setFavorite(seriesId, isFavorite) {
+  if (!seriesId) throw new Error('Dizi kimliği gereklidir.');
+  const user = await getVerifiedUser();
+  if (!user) throw new Error('Listem için giriş yapmalısınız.');
+
+  if (isFavorite) {
+    const { error } = await supabase
+      .from('favorites')
+      .upsert({ user_id: user.id, series_id: seriesId }, { onConflict: 'user_id,series_id' });
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from('favorites')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('series_id', seriesId);
+    if (error) throw error;
+  }
 }
 
 export async function saveWatchProgress({ episodeId, positionSeconds }) {
