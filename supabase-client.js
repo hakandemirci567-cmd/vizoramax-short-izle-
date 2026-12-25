@@ -10,3 +10,14 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     detectSessionInUrl: true,
   },
 });
+
+// Public catalogue requests use a separate anonymous session so catalogue
+// browsing remains public even if a visitor has an unverified auth session.
+export const publicSupabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    storageKey: 'vizoramax-public-catalogue',
+  },
+});
