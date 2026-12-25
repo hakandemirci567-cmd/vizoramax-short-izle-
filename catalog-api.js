@@ -45,24 +45,39 @@ export async function getPublishedSeriesWithEpisodes(seriesId) {
   return { ...seriesResult.data, episodes };
 }
 
-export function publicPosterUrl(path) {
-  if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
-  // Private artwork is deliberately not exposed by the public catalogue API.
-  // Signed image delivery will be provided by a server-side media endpoint.
-  return null;
+async function getSignedPosterUrls(paths) {
+  const requested = [...new Set(paths.filter((path) =>
+    typeof path === 'string' && path.length > 0 && !/^https?:\\/\\//i.test(path)
+  ))];
+  if (!requested.length) return {};
+
+  const { data, error } = await publicSupabase.functions.invoke('get-public-artwork-urls', {
+    body: { paths: requested },
+  });
+  if (error || !data?.artwork) {
+    console.warn('Poster artwork could not be signed; catalogue metadata remains available.', error);
+    return {};
+  }
+  return data.artwork;
 }
 
+export function publicPosterUrl(path, signedUrls = {}) {
+  if (!path) return null;
+  if (/^https?:\\/\\//i.test(path)) return path;
+  return signedUrls[path] ?? null;
+}
 
 // Load the public catalogue and its published episode metadata for the existing UI.
 export async function getPublishedCatalog() {
   const series = await getPublishedSeries();
-  return Promise.all(series.map(async row => {
-    const episodes = await getPublishedEpisodes(row.id);
-    return {
-      ...row,
-      poster_url: publicPosterUrl(row.poster_path),
-      episodes,
-    };
+  const [episodesBySeries, signedPosters] = await Promise.all([
+    Promise.all(series.map((row) => getPublishedEpisodes(row.id))),
+    getSignedPosterUrls(series.map((row) => row.poster_path)),
+  ]);
+
+  return series.map((row, index) => ({
+    ...row,
+    poster_url: publicPosterUrl(row.poster_path, signedPosters),
+    episodes: episodesBySeries[index],
   }));
 }
