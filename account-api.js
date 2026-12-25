@@ -60,7 +60,7 @@ export async function resendSignupConfirmation(email) {
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email: cleanEmail,
-    options: { emailRedirectTo: new URL('./', window.location.href).toString() },
+    options: { emailRedirectTo: APP_AUTH_REDIRECT_URL },
   });
   if (error) throw error;
 }
@@ -70,7 +70,7 @@ export async function sendPasswordReset(email) {
   if (!cleanEmail || !cleanEmail.includes('@')) throw new Error('Geçerli bir e-posta adresi girin.');
 
   const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-    redirectTo: new URL('./', window.location.href).toString(),
+    redirectTo: APP_AUTH_REDIRECT_URL,
   });
   if (error) throw error;
 }
