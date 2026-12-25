@@ -47,7 +47,7 @@ export async function getPublishedSeriesWithEpisodes(seriesId) {
 
 async function getSignedPosterUrls(paths) {
   const requested = [...new Set(paths.filter((path) =>
-    typeof path === 'string' && path.length > 0 && !/^https?:\\/\\//i.test(path)
+    typeof path === 'string' && path.length > 0 && !/^https?:\/\//i.test(path)
   ))];
   if (!requested.length) return {};
 
@@ -63,7 +63,7 @@ async function getSignedPosterUrls(paths) {
 
 export function publicPosterUrl(path, signedUrls = {}) {
   if (!path) return null;
-  if (/^https?:\\/\\//i.test(path)) return path;
+  if (/^https?:\/\//i.test(path)) return path;
   return signedUrls[path] ?? null;
 }
 
