@@ -1,10 +1,10 @@
-import { supabase } from './supabase-client.js';
+import { publicSupabase } from './supabase-client.js';
 
 const SERIES_FIELDS = 'id,slug,title,synopsis,poster_path,category,status,sort_order,content_type,original_language';
 const EPISODE_FIELDS = 'id,series_id,episode_number,title,synopsis,duration_seconds,status,published_at';
 
 export async function getPublishedSeries() {
-  const { data, error } = await supabase
+  const { data, error } = await publicSupabase
     .from('series')
     .select(SERIES_FIELDS)
     .eq('status', 'published')
@@ -18,7 +18,7 @@ export async function getPublishedSeries() {
 export async function getPublishedEpisodes(seriesId) {
   if (!seriesId) throw new Error('Dizi kimliği gerekli.');
 
-  const { data, error } = await supabase
+  const { data, error } = await publicSupabase
     .from('episodes')
     .select(EPISODE_FIELDS)
     .eq('series_id', seriesId)
@@ -31,7 +31,7 @@ export async function getPublishedEpisodes(seriesId) {
 
 export async function getPublishedSeriesWithEpisodes(seriesId) {
   const [seriesResult, episodes] = await Promise.all([
-    supabase
+    publicSupabase
       .from('series')
       .select(SERIES_FIELDS)
       .eq('id', seriesId)
@@ -43,4 +43,12 @@ export async function getPublishedSeriesWithEpisodes(seriesId) {
   if (seriesResult.error) throw new Error('Dizi bilgisi yüklenemedi: ' + seriesResult.error.message);
   if (!seriesResult.data) return null;
   return { ...seriesResult.data, episodes };
+}
+
+export function publicPosterUrl(path) {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  // Private artwork is deliberately not exposed by the public catalogue API.
+  // Signed image delivery will be provided by a server-side media endpoint.
+  return null;
 }
