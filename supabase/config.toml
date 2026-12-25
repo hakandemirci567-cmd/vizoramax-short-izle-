@@ -1,0 +1,2 @@
+[functions.get-public-artwork-urls]
+verify_jwt = false
